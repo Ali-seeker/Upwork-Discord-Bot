@@ -47,6 +47,7 @@ E:\Upwork-Discord-Bot\
 ├── brain.md                       # 🧠 Canonical project knowledge
 ├── claude.md                      # 🤖 Agent rulebook & platform guide (this file)
 ├── SCALING_STRATEGY.md            # 🚀 30+ platform scaling strategy & operational blueprint
+├── LAPTOP_RUNNER_GUIDE.md         # 💻 Windows laptop 24/7 setup guide (sleep & lid close settings)
 ├── jobs.db                        # 🗄️ SQLite database containing platform tables (WAL mode active)
 │
 ├── utils/                         # 🧰 Global shared utilities

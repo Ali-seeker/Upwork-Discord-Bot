@@ -47,6 +47,7 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 ├── monitor.py                     # 📊 Status dashboard (:5000/status) with port collision fallback
 ├── ecosystem.config.js            # ⚙️ PM2 production configuration for clustered scaling
 ├── SCALING_STRATEGY.md            # 🚀 Canonical 30+ platform scaling blueprint
+├── LAPTOP_RUNNER_GUIDE.md         # 💻 Windows laptop 24/7 setup guide (sleep & lid close settings)
 ├── requirements.txt               # 📦 Project dependencies
 ├── brain.md                       # 🧠 System architecture documentation
 ├── claude.md                      # 🤖 Agent rulebook & new platform addition blueprint

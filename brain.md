@@ -136,6 +136,7 @@ E:\Upwork-Discord-Bot\
 ├── brain.md                       # 🧠 CANONICAL ARCHITECTURE & KNOWLEDGE (this file).
 ├── claude.md                      # 🤖 AGENT RULEBOOK & NEW PLATFORM ADDITION BLUEPRINT.
 ├── SCALING_STRATEGY.md            # 🚀 30+ PLATFORM SCALING STRATEGY & OPERATIONAL BLUEPRINT.
+├── LAPTOP_RUNNER_GUIDE.md         # 💻 WINDOWS LAPTOP 24/7 SETUP GUIDE (sleep & lid close settings).
 ├── jobs.db                        # 🗄️ SQLITE DATABASE containing platform tables (WAL mode active).
 │
 ├── utils/                         # 🧰 GLOBAL SHARED UTILITIES
