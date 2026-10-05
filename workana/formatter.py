@@ -49,21 +49,29 @@ def format_workana_job_message(
 
     embed.add_field(name="Exact Posted", value=exact_posted, inline=True)
     embed.add_field(name="Relative", value=rel_posted, inline=True)
-    embed.add_field(name="Budget", value=budget, inline=True)
+    embed.add_field(name="💰 Budget", value=budget, inline=True)
 
-    embed.add_field(name="Proposals", value=f"📥 {proposals_count}", inline=True)
-    embed.add_field(name="Client", value=f"{client_name} ({client_country})", inline=True)
-    embed.add_field(name="Payment", value="💳 Verified" if payment_verified else "⏳ Unverified", inline=True)
+    # Compulsory: Proposals
+    embed.add_field(name="📬 Proposals", value=f"📥 {proposals_count}", inline=True)
+
+    # Compulsory: Skill Level
+    exp_level = job.get("experience_level", "Intermediate")
+    embed.add_field(name="🎯 Skill Level", value=exp_level, inline=True)
+
+    # Compulsory: Client Information
+    verif_str = "💳 Verified" if payment_verified else "⚠️ Unverified"
+    client_info = f"{client_name} ({client_country}) • {verif_str}"
+    embed.add_field(name="👤 Client Info", value=client_info[:1024], inline=True)
 
     if job.get("is_translated"):
         orig_lang = job.get("original_language", "Foreign")
         embed.add_field(name="Language", value=f"🌐 Translated ({orig_lang} ➔ English)", inline=True)
 
     if matched_query:
-        embed.add_field(name="Keyword", value=f"`{matched_query}`", inline=True)
+        embed.add_field(name="🏷️ Keyword", value=f"`{matched_query}`", inline=True)
 
     if skills:
-        embed.add_field(name="Skills", value=skills[:1024], inline=False)
+        embed.add_field(name="🛠️ Skills", value=skills[:1024], inline=False)
 
     footer_text = f"Workana • {client_country}"
     if client_rating != "New Client":
@@ -77,7 +85,7 @@ def format_workana_job_message(
 
 def format_workana_thread_details(job: dict) -> str:
     """
-    Builds a detailed Markdown message for the project's discussion thread.
+    Builds a detailed Markdown message for the project's discussion thread with full, untruncated data.
     """
     title = job.get("title", "Untitled Workana Project")
     job_url = job.get("url", "https://www.workana.com")
@@ -90,6 +98,7 @@ def format_workana_thread_details(job: dict) -> str:
     client_rating = job.get("client_rating", "New Client")
     payment_verified = job.get("payment_verified", False)
     proposals_count = job.get("proposals_count", "0")
+    experience_level = job.get("experience_level", "Intermediate")
     matched_query = job.get("query_label", "Workana")
     is_translated = job.get("is_translated", False)
     orig_lang = job.get("original_language", "original language")
@@ -98,18 +107,22 @@ def format_workana_thread_details(job: dict) -> str:
     lines = [
         f"## 🌐 [{title}]({job_url})",
         "",
-        f"**💰 Budget:** {budget}",
-        f"**📥 Proposals Received:** {proposals_count}",
-        f"**👤 Client:** {client_name} ({client_country})",
-        f"**⭐ Client Rating:** {client_rating}",
-        f"**💳 Payment Method:** {'✅ Verified' if payment_verified else '⚠️ Unverified'}",
-        f"**🕒 Posted:** {posted_time}",
-        f"**🏷️ Matched Keyword:** `{matched_query}`",
-        f"**🛠️ Required Skills:** {skills}",
+        "### 👤 Client Details",
+        f"- **Client:** {client_name} ({client_country})",
+        f"- **Client Rating:** {client_rating}",
+        f"- **Payment Method:** {'💳 Verified' if payment_verified else '⚠️ Unverified'}",
+        "",
+        "### 💰 Project Details & Specifications",
+        f"- **Budget:** {budget}",
+        f"- **Proposals Received:** {proposals_count}",
+        f"- **Skill / Experience Level:** {experience_level}",
+        f"- **Posted:** {posted_time}",
+        f"- **Matched Keyword:** `{matched_query}`",
+        f"- **Required Skills:** {skills}",
     ]
 
     if is_translated:
-        lines.append(f"**🌐 Language:** Auto-translated from **{orig_lang}** to English")
+        lines.append(f"- **Language:** Auto-translated from **{orig_lang}** to English")
 
     lines.extend([
         "",
@@ -118,14 +131,11 @@ def format_workana_thread_details(job: dict) -> str:
     ])
 
     if is_translated and orig_desc and orig_desc != description:
-        preview_orig = orig_desc[:1200].strip()
-        if len(orig_desc) > 1200:
-            preview_orig += "..."
         lines.extend([
             "",
             "---",
             f"### 🔤 Original Text ({orig_lang}):",
-            f"> {preview_orig.replace(chr(10), chr(10) + '> ')}",
+            f"> {orig_desc.replace(chr(10), chr(10) + '> ')}",
         ])
 
     lines.extend([

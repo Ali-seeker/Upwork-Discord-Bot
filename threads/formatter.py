@@ -105,13 +105,10 @@ def format_threads_thread_details(job: dict) -> str:
     ])
 
     if is_translated and orig_desc and orig_desc != description:
-        preview_orig = orig_desc[:1200].strip()
-        if len(orig_desc) > 1200:
-            preview_orig += "..."
         lines.extend([
             "",
             f"### 🔤 Original Text ({orig_lang}):",
-            preview_orig,
+            orig_desc,
         ])
 
     lines.extend([

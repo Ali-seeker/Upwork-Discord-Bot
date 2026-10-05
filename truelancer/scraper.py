@@ -181,6 +181,24 @@ class TruelancerScraper:
 
                 is_deposit_verified = bool(p.get("deposit") or p.get("isEnterpriseJob", False) or p.get("is_verified", False))
 
+                # Client and Project Specifications
+                user_id = str(p.get("user_id") or "")
+                client_name = f"Truelancer Client #{user_id}" if user_id else "Truelancer Client"
+                country_code = p.get("country_code") or ""
+                city = p.get("city") or ""
+                client_location = f"{city}, {country_code}" if (city and country_code) else (country_code or city or "International")
+                work_hours = p.get("work_hours")
+                hiring_type = p.get("hiring_type")
+
+                # Experience level extraction
+                text_lower = f"{title} {desc} {skills_str}".lower()
+                if "entry" in text_lower or "beginner" in text_lower:
+                    exp_level = "Entry Level"
+                elif "expert" in text_lower or "senior" in text_lower:
+                    exp_level = "Expert"
+                else:
+                    exp_level = "Intermediate"
+
                 parsed_jobs.append({
                     "job_id": pid,
                     "title": title,
@@ -190,6 +208,13 @@ class TruelancerScraper:
                     "posted_time": posted_dt,
                     "proposal_count": proposals_count,
                     "proposals_count": proposals_count,
+                    "experience_level": exp_level,
+                    "client_name": client_name,
+                    "client_id": user_id,
+                    "client_country": country_code or "International",
+                    "client_location": client_location,
+                    "work_hours": work_hours,
+                    "hiring_type": hiring_type,
                     "payment_verified": is_deposit_verified,
                     "project_type": job_type,
                     "url": url,

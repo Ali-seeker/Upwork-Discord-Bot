@@ -46,25 +46,28 @@ def format_99freelas_job_message(
 
     embed.add_field(name="Exact Posted", value=exact_posted, inline=True)
     embed.add_field(name="Relative", value=rel_posted, inline=True)
-    embed.add_field(name="Budget / Preço", value=budget, inline=True)
-    embed.add_field(name="Propostas", value=f"📥 {proposals_count}", inline=True)
-    embed.add_field(name="Nível", value=experience_level, inline=True)
+    embed.add_field(name="💰 Budget / Preço", value=budget, inline=True)
+    embed.add_field(name="📬 Proposals / Propostas", value=f"📥 {proposals_count}", inline=True)
+    embed.add_field(name="🎯 Skill Level / Nível", value=experience_level, inline=True)
+
+    verif_str = "💳 Verificado" if job.get("payment_verified") else "⚠️ Não Verificado"
+    client_info = f"{client_name} • {verif_str}" if client_name else verif_str
+    embed.add_field(name="👤 Cliente / Client", value=client_info[:1024], inline=True)
 
     if job.get("is_translated"):
         orig_lang = job.get("original_language", "Portuguese")
         embed.add_field(name="Language", value=f"🌐 Translated ({orig_lang} ➔ English)", inline=True)
 
     if query_label:
-        embed.add_field(name="Keyword", value=f"`{query_label}`", inline=True)
-
-    if client_name:
-        embed.add_field(name="Cliente", value=client_name[:256], inline=True)
+        embed.add_field(name="🏷️ Keyword", value=f"`{query_label}`", inline=True)
 
     if skills:
-        embed.add_field(name="Habilidades", value=skills[:1024], inline=False)
+        embed.add_field(name="🛠️ Habilidades", value=skills[:1024], inline=False)
 
-    footer_text = f"99freelas • {query_label}" if query_label else "99freelas Job Alerts"
-    embed.set_footer(text=footer_text)
+    footer_text = f"99freelas • {client_name}"
+    if query_label:
+        footer_text += f" • {query_label}"
+    embed.set_footer(text=footer_text[:2048])
     embed.timestamp = posted_dt if posted_dt else discord.utils.utcnow()
 
     content = "🔄 **[UPDATED]** This 99freelas job was updated!" if is_updated else ""
@@ -73,7 +76,7 @@ def format_99freelas_job_message(
 
 def format_99freelas_thread_details(job: dict) -> str:
     """
-    Builds a detailed Markdown message for the job's discussion thread.
+    Builds a detailed Markdown message for the job's discussion thread with full, untruncated data.
     """
     title = job.get("title", "Untitled Job")
     job_url = job.get("url", "https://www.99freelas.com.br")
@@ -83,6 +86,7 @@ def format_99freelas_thread_details(job: dict) -> str:
     experience_level = job.get("experience_level", "Não especificado")
     proposals_count = job.get("proposals_count", "0")
     client_name = job.get("client_name", "Anônimo")
+    payment_verified = job.get("payment_verified", False)
     epoch_sec = job.get("epoch_sec", 0)
 
     if epoch_sec and epoch_sec > 0:
@@ -93,17 +97,21 @@ def format_99freelas_thread_details(job: dict) -> str:
     lines = [
         f"## 🇧🇷 [{title}]({job_url})",
         "",
-        f"**💰 Budget / Orçamento:** {budget}",
-        f"**📊 Experience Level:** {experience_level}",
-        f"**📥 Proposals Sent:** {proposals_count}",
-        f"**👤 Client:** {client_name}",
-        f"**🕒 Posted:** {time_info}",
-        f"**🛠️ Skills:** {skills}",
+        "### 👤 Client Details / Detalhes do Cliente",
+        f"- **Cliente:** {client_name}",
+        f"- **Pagamento:** {'💳 Verificado' if payment_verified else '⚠️ Não Verificado'}",
+        "",
+        "### 💰 Project Details & Specifications",
+        f"- **Budget / Orçamento:** {budget}",
+        f"- **Proposals Received / Propostas:** {proposals_count}",
+        f"- **Experience / Skill Level:** {experience_level}",
+        f"- **Posted Exact:** {time_info}",
+        f"- **Skills / Habilidades:** {skills}",
     ]
 
     if job.get("is_translated"):
         orig_lang = job.get("original_language", "Portuguese")
-        lines.append(f"**🌐 Language:** Translated from **{orig_lang}** to English")
+        lines.append(f"- **Language:** Auto-translated from **{orig_lang}** to English")
 
     lines.extend([
         "",
@@ -112,13 +120,14 @@ def format_99freelas_thread_details(job: dict) -> str:
     ])
 
     if job.get("is_translated") and job.get("original_description"):
-        orig_desc = job.get("original_description", "")[:1000]
-        lines.extend([
-            "",
-            "---",
-            f"**Original Text ({job.get('original_language', 'Original')}):**",
-            f"> {orig_desc.replace(chr(10), chr(10) + '> ')}",
-        ])
+        orig_desc = job.get("original_description", "")
+        if orig_desc and orig_desc != description:
+            lines.extend([
+                "",
+                "---",
+                f"### 🔤 Original Text ({job.get('original_language', 'Original')}):",
+                f"> {orig_desc.replace(chr(10), chr(10) + '> ')}",
+            ])
 
     lines.extend([
         "",

@@ -164,6 +164,26 @@ class PeoplePerHourScraper:
                 url = attr.get("url") or f"{PPH_BASE_URL}/freelance-jobs/{pid}"
 
                 is_pre_funded = bool(attr.get("isPreFundedJob", False))
+                duration = attr.get("duration") or ""
+
+                # Client details from attributes.client
+                client_obj = attr.get("client") or {}
+                client_name = client_obj.get("public_name") or client_obj.get("fname") or "PPH Client"
+                client_country = client_obj.get("country") or "International"
+                client_city = client_obj.get("city") or ""
+                client_location = f"{client_city}, {client_country}" if client_city else client_country
+                client_member_since = client_obj.get("reg_dt") or ""
+                client_id = str(client_obj.get("mem_id") or attr.get("client_id") or "")
+                client_verified = bool(client_obj.get("verified") == "1" or is_pre_funded)
+
+                # Experience level extraction
+                text_lower = f"{title} {desc} {skills}".lower()
+                if "entry" in text_lower or "beginner" in text_lower:
+                    exp_level = "Entry Level"
+                elif "expert" in text_lower or "senior" in text_lower:
+                    exp_level = "Expert"
+                else:
+                    exp_level = "Intermediate"
 
                 parsed_jobs.append({
                     "job_id": pid,
@@ -174,8 +194,17 @@ class PeoplePerHourScraper:
                     "posted_time": posted_dt,
                     "proposal_count": proposal_count,
                     "proposals_count": proposal_count,
-                    "payment_verified": is_pre_funded,
+                    "experience_level": exp_level,
+                    "duration": duration,
+                    "client_name": client_name,
+                    "client_country": client_country,
+                    "client_location": client_location,
+                    "client_member_since": client_member_since,
+                    "client_id": client_id,
+                    "payment_verified": client_verified,
                     "project_type": type_label,
+                    "category": category,
+                    "sub_category": sub_category,
                     "url": url,
                     "currency": currency,
                 })

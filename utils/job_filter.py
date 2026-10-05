@@ -182,14 +182,74 @@ def check_experience_level(job: dict) -> Tuple[bool, str]:
     if raw_level:
         return False, f"Experience level '{raw_level}' is not Intermediate"
 
-    return False, "Experience level is not specified as Intermediate"
+def check_client_info(job: dict) -> Tuple[bool, str]:
+    """
+    Validates that the project contains client information (location/country,
+    client name, rating, spend history, member status, or verification).
+    """
+    # Check client location / country
+    loc = job.get("client_location") or job.get("client_country") or job.get("client_city") or ""
+    if loc and str(loc).strip().lower() not in ("unknown", "none", "", "null"):
+        return True, f"Client location: {loc}"
+
+    # Check client name / user
+    name = job.get("client_name") or job.get("client_id") or job.get("user_id") or ""
+    if name and str(name).strip().lower() not in ("unknown", "none", "", "null", "anônimo"):
+        return True, f"Client identifier: {name}"
+
+    # Check client spending / feedback / rating
+    if job.get("client_total_spent") or job.get("client_rating") or job.get("client_hire_rate"):
+        return True, "Client history/ratings available"
+
+    # Check client dict if nested (e.g. PeoplePerHour)
+    client_obj = job.get("client")
+    if isinstance(client_obj, dict):
+        if client_obj.get("country") or client_obj.get("public_name") or client_obj.get("mem_id"):
+            return True, f"Client details present ({client_obj.get('public_name', 'Client')})"
+
+    # Check payment verification status
+    if job.get("payment_verified") is True:
+        return True, "Client payment is verified"
+
+    return False, "Missing client information"
+
+
+def check_description(job: dict) -> Tuple[bool, str]:
+    """
+    Validates that a non-empty, meaningful full description is present.
+    """
+    desc = job.get("description") or job.get("full_description") or ""
+    if not desc or not isinstance(desc, str):
+        return False, "Job description is missing"
+
+    cleaned_desc = desc.strip()
+    if len(cleaned_desc) < 20:
+        return False, f"Job description is too short ({len(cleaned_desc)} chars)"
+
+    lower_desc = cleaned_desc.lower()
+    if lower_desc in (
+        "no description",
+        "no description provided.",
+        "no description available.",
+        "none",
+        "n/a",
+    ):
+        return False, "Job description is a placeholder"
+
+    return True, f"Full description present ({len(cleaned_desc)} chars)"
 
 
 def is_job_eligible(job: dict, platform: str = "") -> Tuple[bool, str]:
     """
-    Evaluates all 4 mandatory criteria for freelance jobs.
-    Returns (True, "OK") if all 4 checks pass, or (False, reason) if any check fails.
+    Evaluates all mandatory criteria for freelance jobs:
+    1. Budget <= 100
+    2. Proposals < 5
+    3. Client Payment Verified
+    4. Skill Level == Intermediate
+    5. Client Information present
+    6. Full Description present
 
+    Returns (True, "OK") if all checks pass, or (False, reason) if any check fails.
     Social platforms (facebook, threads) should NOT call this function.
     """
     p_name = platform.lower() if platform else "freelance"
@@ -214,4 +274,15 @@ def is_job_eligible(job: dict, platform: str = "") -> Tuple[bool, str]:
     if not exp_ok:
         return False, f"Failed experience check: {exp_reason}"
 
-    return True, "All checks passed (Budget <= 100, Proposals < 5, Payment Verified, Intermediate Level)"
+    # 5. Client Information check
+    client_ok, client_reason = check_client_info(job)
+    if not client_ok:
+        return False, f"Failed client info check: {client_reason}"
+
+    # 6. Full Description check
+    desc_ok, desc_reason = check_description(job)
+    if not desc_ok:
+        return False, f"Failed description check: {desc_reason}"
+
+    return True, "All checks passed (Budget <= 100, Proposals < 5, Payment Verified, Intermediate Level, Client Info, Full Description)"
+

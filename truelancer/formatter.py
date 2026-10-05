@@ -22,7 +22,11 @@ def format_truelancer_job_message(
     skills = job.get("skills", "")
     description = job.get("description", "")
     posted_time = job.get("posted_time", "")
-    proposals_count = job.get("proposal_count", "0")
+    proposals_count = job.get("proposal_count") or job.get("proposals_count", "0")
+    experience_level = job.get("experience_level", "Intermediate")
+    client_name = job.get("client_name", "Truelancer Client")
+    client_country = job.get("client_country") or job.get("client_location", "International")
+    payment_verified = job.get("payment_verified", False)
 
     posted_dt, exact_posted, rel_posted = parse_posted_time(posted_time)
 
@@ -39,18 +43,31 @@ def format_truelancer_job_message(
 
     embed.add_field(name="Exact Posted", value=exact_posted, inline=True)
     embed.add_field(name="Relative", value=rel_posted, inline=True)
-    embed.add_field(name="Budget", value=budget, inline=True)
-    embed.add_field(name="Type", value=project_type, inline=True)
-    embed.add_field(name="Proposals", value=proposals_count, inline=True)
+    embed.add_field(name="💰 Budget", value=budget, inline=True)
+
+    # Compulsory: Proposals
+    embed.add_field(name="📬 Proposals", value=f"📥 {proposals_count}", inline=True)
+
+    # Compulsory: Skill Level
+    embed.add_field(name="🎯 Skill Level", value=experience_level, inline=True)
+
+    # Compulsory: Client Information
+    verif_str = "💳 Deposit Verified" if payment_verified else "⚠️ Unverified"
+    client_info = f"{client_country} • {verif_str}"
+    embed.add_field(name="👤 Client Info", value=client_info[:1024], inline=True)
+
+    embed.add_field(name="📁 Type", value=project_type, inline=True)
 
     if query_label:
-        embed.add_field(name="Keyword", value=f"`{query_label}`", inline=True)
+        embed.add_field(name="🏷️ Keyword", value=f"`{query_label}`", inline=True)
 
     if skills:
-        embed.add_field(name="Skills", value=skills[:1024], inline=False)
+        embed.add_field(name="🛠️ Skills", value=skills[:1024], inline=False)
 
-    footer_text = f"Truelancer • {query_label}" if query_label else "Truelancer Job Alerts"
-    embed.set_footer(text=footer_text)
+    footer_text = f"Truelancer • {client_country}"
+    if query_label:
+        footer_text += f" • {query_label}"
+    embed.set_footer(text=footer_text[:2048])
     embed.timestamp = posted_dt if posted_dt else discord.utils.utcnow()
 
     content = "🔄 **[UPDATED]** This Truelancer project was updated!" if is_updated else ""
@@ -59,7 +76,7 @@ def format_truelancer_job_message(
 
 def format_truelancer_thread_details(job: dict) -> str:
     """
-    Builds the detailed discussion thread text for a Truelancer project.
+    Builds the detailed discussion thread text for a Truelancer project with full, untruncated data.
     """
     title = job.get("title", "Untitled Project")
     job_url = job.get("url", "https://www.truelancer.com")
@@ -68,24 +85,55 @@ def format_truelancer_thread_details(job: dict) -> str:
     skills = job.get("skills", "")
     description = job.get("description", "No description provided.")
     posted_time = job.get("posted_time", "")
-    proposals_count = job.get("proposal_count", "0")
+    proposals_count = job.get("proposal_count") or job.get("proposals_count", "0")
+    experience_level = job.get("experience_level", "Intermediate")
+    client_name = job.get("client_name", "Truelancer Client")
+    client_id = job.get("client_id", "")
+    client_country = job.get("client_country", "International")
+    client_location = job.get("client_location", client_country)
+    work_hours = job.get("work_hours")
+    hiring_type = job.get("hiring_type")
+    payment_verified = job.get("payment_verified", False)
+    currency = job.get("currency", "USD")
 
     _, exact_posted, rel_posted = parse_posted_time(posted_time)
 
     parts = [
         f"## 📋 [{title}]({job_url})",
         "",
-        "### 💰 Project Overview",
-        f"- **Budget:** {budget}",
-        f"- **Project Type:** {project_type}",
-        f"- **Proposals Received:** {proposals_count}",
-        f"- **Posted Exact:** {exact_posted} ({rel_posted})",
-        f"- **Apply Directly:** [Open on Truelancer]({job_url})",
+        "### 📝 Full Description",
+        description,
+        "",
+        "### 👤 Client Details",
+        f"- **Client:** {client_name}",
     ]
 
-    if skills:
-        parts.extend(["", "### 🛠️ Required Skills", f"`{skills}`"])
+    if client_id:
+        parts.append(f"- **User ID:** {client_id}")
+    parts.append(f"- **Location / Country:** {client_location}")
+    parts.append(f"- **Payment / Deposit:** {'💳 Verified Deposit' if payment_verified else '⚠️ Unverified'}")
 
-    parts.extend(["", "### 📝 Full Description", description])
+    parts.extend([
+        "",
+        "### 💰 Project Details & Specifications",
+        f"- **Budget:** {budget}",
+        f"- **Currency:** {currency}",
+        f"- **Project Type:** {project_type}",
+        f"- **Proposals Received:** {proposals_count}",
+        f"- **Skill / Experience Level:** {experience_level}",
+        f"- **Posted Exact:** {exact_posted} ({rel_posted})",
+    ])
+
+    if work_hours:
+        parts.append(f"- **Estimated Work Hours:** {work_hours} hrs")
+    if hiring_type:
+        parts.append(f"- **Hiring Timeline:** {hiring_type}")
+    if skills:
+        parts.append(f"- **Required Skills:** `{skills}`")
+
+    parts.extend([
+        "",
+        f"🔗 **[Open & Apply on Truelancer]({job_url})**",
+    ])
 
     return "\n".join(parts)

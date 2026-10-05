@@ -283,10 +283,22 @@ All platforms poll the freshest, most recently posted jobs first:
 - **Truelancer:** Search queries fetch active open jobs ordered by newest published first.
 - **Threads:** Search queries fetch recent public posts sorted by `filter=recent` with exact unix epoch timestamps (`taken_at`).
 
-When jobs are sent to Discord:
-1. **Dynamic Discord Timestamps:** Parsed timestamps are rendered using Discord markdown `<t:UNIX:f>` (exact date & time) and `<t:UNIX:R>` (dynamic relative time like `5 minutes ago`), automatically localized to the viewer's device timezone.
-2. **Official Embed Timestamp:** `embed.timestamp` is set directly to the job's published time, rendering in the Discord embed footer.
-3. **Exact Thread Timestamps:** Job discussion threads display the exact posted time and relative age.
+---
+
+## 🛡️ Compulsory Job Fields & Quality Filters
+
+Before any freelance job is broadcast to Discord, it is validated by `utils.job_filter.is_job_eligible(job, platform)` against mandatory quality rules:
+1. 💰 **Budget <= 100:** Budget ceiling must be numeric and `<= 100` (e.g. `$50`, `$15-$45/hr`, `£80`, `$100`). Unspecified or higher budgets are rejected.
+2. 📬 **Proposals < 5:** Strictly fewer than 5 bids / quotes / applicants (`0`, `1`, `2`, `3`, or `4`).
+3. 🎯 **Skill Level == Intermediate:** Only Intermediate / Mid-Level jobs are eligible (`intermediate`, `intermediário`, `mid-level`, `pleno`).
+4. 💳 **Client Payment Verified:** The client must have a verified payment method, pre-funded deposit, or escrow on file.
+5. 👤 **Client Information Present:** Client location / country, client name, rating, or spend history must be present and verified.
+6. 📝 **Full Description Present:** Meaningful, substantive project description (>= 20 characters) must be present.
+
+### 📢 Full Untruncated Discord Data Forwarding
+Every piece of information extracted from the platform is forwarded to Discord:
+- **Discord Embed:** Displays `💰 Budget`, `📬 Proposals`, `🎯 Skill Level`, `👤 Client Info` (Location/Country + Payment Verification), `Exact & Relative Timestamps`, `🏷️ Keyword`, and `🛠️ Skills / Category`.
+- **Detail Discussion Thread:** Auto-created under the post, containing the **100% Full, Untruncated Job Description** (chunked cleanly via `utils.discord_helpers.split_message`), **Complete Client Details** (Name, Location, Spend, Rating, Reviews, Payment status), and **Full Job Specifications** (Budget, Type, Duration, Skills, URL).
 
 ---
 

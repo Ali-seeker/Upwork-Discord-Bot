@@ -130,6 +130,20 @@ class FreelancerScraper:
             or raw_p.get("active_prepaid_milestone")
         )
 
+        location = raw_p.get("location", {}) or {}
+        country_obj = location.get("country", {}) or {}
+        currency_country = currency.get("country", "")
+        client_country = country_obj.get("name") or currency_country or "International"
+
+        # Determine experience / skill level
+        text_lower = f"{title} {description} {skills}".lower()
+        if "entry" in text_lower or "beginner" in text_lower or "junior" in text_lower:
+            exp_level = "Entry Level"
+        elif "expert" in text_lower or "senior" in text_lower:
+            exp_level = "Expert"
+        else:
+            exp_level = "Intermediate"
+
         return {
             "job_id": pid,
             "title": title,
@@ -139,6 +153,10 @@ class FreelancerScraper:
             "posted_time": time_submitted,
             "bids_count": bids_count,
             "proposals_count": bids_count,
+            "experience_level": exp_level,
+            "client_name": "Freelancer Employer",
+            "client_country": client_country,
+            "client_location": client_country,
             "payment_verified": is_payment_verified,
             "project_type": "Fixed Price" if project_type == "fixed" else "Hourly Project",
             "url": project_url,

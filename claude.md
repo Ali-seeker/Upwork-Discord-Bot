@@ -84,19 +84,27 @@ E:\Upwork-Discord-Bot\
 
 ---
 
-## 4. Mandatory Freelance Job Filtering Rules (All Current & Future 30+ Platforms)
+## 4. Mandatory Freelance Job Requirements & Quality Filters (All Current & Future 30+ Platforms)
 
-Before ANY freelance job is sent to Discord, it MUST pass **ALL 4** of the following criteria evaluated via `utils.job_filter.is_job_eligible(job, platform)`:
+Before ANY freelance job is sent to Discord, it MUST satisfy **ALL COMPULSORY FIELDS & CRITERIA** evaluated via `utils.job_filter.is_job_eligible(job, platform)`:
 
 1. 💰 **Budget <= 100**: The numeric value of the job budget / rate ceiling must be `<= 100` (e.g., `$50`, `$15-$45/hr`, `£80`, `$100`, `Menos de USD 50`). Projects with budget `> 100`, or where budget is missing/negotiable ("A combinar", "Negotiable"), **MUST be ignored**.
-2. 🎯 **Skill Level == Intermediate**: The required experience / skill level must be Intermediate (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Jobs for Entry Level / Beginners or Experts / Seniors **MUST be ignored**.
-3. 💳 **Client Payment Verified**: The client must have a verified payment method or pre-funded deposit on file (`payment_verified == True`, `isPreFundedJob == True`, or escrow/deposit). Unverified clients **MUST be ignored**.
-4. 📬 **Proposals < 5**: The project must have strictly fewer than 5 proposals / bids / quotes / applicants (`0`, `1`, `2`, `3`, or `4`). Jobs with 5 or more proposals **MUST be ignored**.
+2. 📬 **Proposals < 5**: The project must have strictly fewer than 5 proposals / bids / quotes / applicants (`0`, `1`, `2`, `3`, or `4`). Jobs with 5 or more proposals **MUST be ignored**.
+3. 🎯 **Skill Level == Intermediate**: The required experience / skill level must be Intermediate (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Jobs for Entry Level / Beginners or Experts / Seniors **MUST be ignored**.
+4. 💳 **Client Payment Verified**: The client must have a verified payment method or pre-funded deposit on file (`payment_verified == True`, `isPreFundedJob == True`, or escrow/deposit). Unverified clients **MUST be ignored**.
+5. 👤 **Client Information Present**: Client details (location/country, client name, spend history, rating, or verification) must be known and non-empty.
+6. 📝 **Full Description Present**: A complete, substantive project description (>= 20 characters, not placeholder) must be present.
+
+### Compulsory Discord Data Transmission Rule:
+- 📢 **Every single piece of data provided by the platform MUST be forwarded to Discord**:
+  - **Discord Embed**: Prominently shows `💰 Budget`, `📬 Proposals`, `🎯 Skill Level`, `👤 Client Info` (Location/Country + Verification badge), `Exact & Relative Posted Time`, `🏷️ Keyword Tag`, and `🛠️ Skills / Category`.
+  - **Detail Discussion Thread**: Automatically created under every job post, contains the **Full Job Description (100% complete, UNTRUNCATED)** chunked cleanly via `utils.discord_helpers.split_message`, **Complete Client Details** (Name, Country, Spent, Rating, Reviews, Payment status), and **Full Job Specifications** (Budget, Type, Duration, Skills, URL).
 
 ### Critical Platform Rules:
 - 🔒 **ALL CHECKS MANDATORY**: Every check must evaluate to `True`. If even one check fails, the job **MUST be ignored** and never sent to Discord.
-- 🚫 **EXCLUDED PLATFORMS**: These 4 filters apply **ONLY to freelance job marketplaces**. They do **NOT** apply to social post extraction platforms (`facebook` and `threads`), where raw community posts are monitored.
+- 🚫 **EXCLUDED PLATFORMS**: These freelance filters apply **ONLY to freelance job marketplaces**. They do **NOT** apply to social post extraction platforms (`facebook` and `threads`), where raw community posts are monitored.
 - 🔑 **SINGLE QUERY IN `config.json`**: Every platform's `config.json` MUST configure only a single tracked query called `"automation"`.
+
 
 ---
 

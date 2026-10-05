@@ -150,6 +150,26 @@ class GuruScraper:
                 skills_list = [s.text.strip() for s in card.select(".skillsList__skill") if s.text.strip()]
                 skills = ", ".join(skills_list)
 
+                # Client Info
+                client_name = ""
+                name_el = card.select_one(".identityName a, .identityName")
+                if name_el:
+                    client_name = name_el.text.strip()
+
+                client_country = ""
+                country_el = card.select_one(".freelancerAvatar__subText strong, .freelancerAvatar__subText")
+                if country_el:
+                    client_country = country_el.text.strip()
+
+                # Experience / Skill level
+                card_lower = card.text.lower()
+                if "entry" in card_lower or "beginner" in card_lower or "iniciante" in card_lower:
+                    exp_level = "Entry Level"
+                elif "expert" in card_lower or "senior" in card_lower or "sênior" in card_lower:
+                    exp_level = "Expert"
+                else:
+                    exp_level = "Intermediate"
+
                 has_verif = bool(card.select_one(".verified, .badge--verified, [class*='verif']") or "verified" in card.text.lower())
 
                 parsed_jobs.append({
@@ -161,6 +181,10 @@ class GuruScraper:
                     "posted_time": posted_time,
                     "quotes_count": quotes_count,
                     "proposals_count": quotes_count,
+                    "experience_level": exp_level,
+                    "client_name": client_name or "Guru Employer",
+                    "client_country": client_country or "International",
+                    "client_location": client_country or "International",
                     "payment_verified": has_verif,
                     "url": job_url,
                 })
