@@ -9,6 +9,7 @@ import time
 from datetime import datetime
 
 from utils.browser_lock import acquire_browser_lock_sync
+from logger import get_logger
 
 logger = get_logger(__name__)
 
