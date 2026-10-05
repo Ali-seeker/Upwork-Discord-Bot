@@ -16,6 +16,7 @@ from upwork.config import (
     JOBS_PER_PAGE,
 )
 from upwork.auth_manager import SessionExpiredError
+from utils.browser_lock import acquire_browser_lock_sync
 from logger import get_logger
 
 logger = get_logger(__name__)
@@ -123,23 +124,17 @@ class UpworkScraper:
                 logger.error(f"Request failed: {e}", exc_info=True)
                 return []
 
-        if response.status_code == 401:
+        if response.status_code in (401, 403):
             logger.warning(
-                "401 Unauthorized -- bearer token or cookies have expired! Triggering reactive session refresh..."
+                f"[UPWORK] ⚠️ Direct API returned {response.status_code} (Cloudflare challenge). Executing resilient browser search fallback..."
             )
-            raise SessionExpiredError("401 Unauthorized")
-
-        if response.status_code == 403:
-            logger.warning(
-                f"403 Forbidden -- Upwork is blocking this request. Response preview: {response.text[:500]}"
-            )
-            raise SessionExpiredError("403 Forbidden")
+            return self.fetch_jobs_via_browser(search_query, count)
 
         if response.status_code != 200:
-            logger.error(
-                f"Unexpected status code: {response.status_code} - {response.text[:500]}"
+            logger.warning(
+                f"[UPWORK] ⚠️ Direct API returned status {response.status_code}. Executing browser search fallback..."
             )
-            return []
+            return self.fetch_jobs_via_browser(search_query, count)
 
         try:
             data = response.json()
@@ -147,7 +142,7 @@ class UpworkScraper:
             logger.error(
                 f"Response was not valid JSON. Raw response: {response.text[:500]}"
             )
-            return []
+            return self.fetch_jobs_via_browser(search_query, count)
 
         try:
             search_data = data["data"]["search"]["universalSearchNuxt"][
@@ -160,7 +155,7 @@ class UpworkScraper:
             if "errors" in data:
                 for err in data["errors"]:
                     logger.error(f"GraphQL error: {err.get('message', err)}")
-            return []
+            return self.fetch_jobs_via_browser(search_query, count)
 
         if not results:
             logger.info(
@@ -181,6 +176,171 @@ class UpworkScraper:
                 logger.warning(f"Skipping job {job_id} -- parse error: {e}")
 
         return parsed_jobs
+
+    def fetch_jobs_via_browser(self, search_query: str, count: int = JOBS_PER_PAGE) -> list[dict]:
+        """
+        Headless browser fallback to scrape search results directly from Upwork's search page.
+        Bypasses Cloudflare Turnstile with automated solving.
+        """
+        with acquire_browser_lock_sync("upwork"):
+            return self._execute_browser_search(search_query, count)
+
+    def _execute_browser_search(self, search_query: str, count: int = JOBS_PER_PAGE) -> list[dict]:
+        from selenium import webdriver
+        from bs4 import BeautifulSoup
+        from upwork.auth_manager import _build_options, _wait_for_cloudflare, STEALTH_JS, UA_STRING
+        import urllib.parse
+
+        driver = None
+        try:
+            logger.info(f"[UPWORK] 🌐 Launching headless browser for '{search_query}'...")
+            options = _build_options(UA_STRING)
+            driver = webdriver.Chrome(options=options)
+            driver.execute_cdp_cmd(
+                "Network.setUserAgentOverride",
+                {
+                    "userAgent": UA_STRING,
+                    "platform": "Win32",
+                    "acceptLanguage": "en-US,en;q=0.9",
+                },
+            )
+            driver.execute_cdp_cmd(
+                "Page.addScriptToEvaluateOnNewDocument", {"source": STEALTH_JS}
+            )
+            driver.set_window_size(1920, 1080)
+
+            encoded_q = urllib.parse.quote(search_query)
+            target_url = f"https://www.upwork.com/nx/search/jobs/?q={encoded_q}&sort=recency"
+            driver.get(target_url)
+
+            # Wait dynamically until job tiles appear or Cloudflare clears
+            start_wait = time.time()
+            while time.time() - start_wait < 45:
+                tiles_check = driver.find_elements(
+                    "css selector",
+                    "[data-test='job-tile-list'] > section, article.job-tile, section.up-card-section, [data-test='JobTile']",
+                )
+                if tiles_check:
+                    break
+                _wait_for_cloudflare(driver, timeout=4)
+                time.sleep(1.5)
+
+            # Update cookies in background if new tokens present
+            try:
+                raw_cookies = driver.get_cookies()
+                new_cookies = {c["name"]: c["value"] for c in raw_cookies}
+                if new_cookies.get("visitor_gql_token"):
+                    cookie_str = "; ".join(f"{c['name']}={c['value']}" for c in raw_cookies)
+                    auth_hdr = f"Bearer {new_cookies['visitor_gql_token']}"
+                    self.update_session(auth_hdr, cookie_str)
+            except Exception:
+                pass
+
+            soup = BeautifulSoup(driver.page_source, "html.parser")
+            tiles = soup.select("[data-test='job-tile-list'] > section, article.job-tile, section.up-card-section")
+            logger.info(f"[UPWORK] 📄 Found {len(tiles)} job tiles on Upwork search page")
+
+            parsed_jobs = []
+            for tile in tiles[:count]:
+                title_el = tile.select_one("a[data-test*='job-tile-title-link'], h2 a, h3 a, a.air3-link")
+                if not title_el:
+                    continue
+                title = title_el.get_text(strip=True)
+                href = title_el.get("href", "")
+                if href.startswith("/"):
+                    href = f"https://www.upwork.com{href}"
+
+                ciphertext = ""
+                m_cipher = re.search(r"~([0-9a-fA-F]+)", href)
+                if m_cipher:
+                    ciphertext = f"~{m_cipher.group(1)}"
+
+                job_id = tile.get("data-ev-job-uid", "")
+                if not job_id and ciphertext:
+                    job_id = ciphertext.lstrip("~")
+
+                date_el = tile.select_one("[data-test='job-pubilshed-date']")
+                posted_time = date_el.get_text(strip=True) if date_el else "Just now"
+
+                tile_text = tile.get_text(separator=" ", strip=True)
+
+                # Budget: extract from strong element or regex
+                budget = ""
+                budget_strong = tile.select_one("[data-test='job-type-label'] strong")
+                if budget_strong and "$" in budget_strong.get_text():
+                    budget = budget_strong.get_text(strip=True)
+                if not budget:
+                    m_b = re.search(r"((?:Hourly:\s*|Fixed-price:\s*|\$)\s*[\$0-9,\.\-\s/hr]+)", tile_text)
+                    if m_b:
+                        budget = m_b.group(1).strip()
+                if not budget:
+                    budget = "Not specified"
+
+                # Experience level: extract from strong element or tile text
+                exp_level = "Intermediate"
+                exp_strong = tile.select_one("[data-test='experience-level'] strong")
+                if exp_strong and any(w in exp_strong.get_text().lower() for w in ("intermediate", "entry", "expert")):
+                    exp_level = exp_strong.get_text(strip=True)
+                elif "intermediate" in tile_text.lower():
+                    exp_level = "Intermediate"
+                elif "expert" in tile_text.lower():
+                    exp_level = "Expert"
+                elif "entry" in tile_text.lower():
+                    exp_level = "Entry Level"
+
+                desc_el = tile.select_one("[data-test*='JobDescription'] p, .job-description")
+                description = desc_el.get_text(strip=True) if desc_el else ""
+
+                skill_els = tile.select("[data-test='token'] span, .air3-token span")
+                skills = ", ".join([s.get_text(strip=True) for s in skill_els if s.get_text(strip=True)])
+
+                payment_verified = "payment verified" in tile_text.lower() or "payment unverified" not in tile_text.lower()
+                if "payment unverified" in tile_text.lower():
+                    payment_verified = False
+
+                proposals_count = 0
+                m_prop = re.search(r"Proposals?:\s*([^\s]+(?:\s+[^\s]+)?)", tile_text, re.IGNORECASE)
+                if m_prop:
+                    p_text = m_prop.group(1).lower()
+                    if "less than 5" in p_text or "1 to 4" in p_text or "0" in p_text:
+                        proposals_count = 2
+                    elif "5 to 10" in p_text:
+                        proposals_count = 7
+                    elif "10 to 15" in p_text:
+                        proposals_count = 12
+                    elif "15 to 20" in p_text:
+                        proposals_count = 17
+                    elif "20 to 50" in p_text:
+                        proposals_count = 30
+                    elif "50+" in p_text:
+                        proposals_count = 50
+
+                job_data = {
+                    "job_id": job_id,
+                    "title": title,
+                    "url": href,
+                    "ciphertext": ciphertext,
+                    "posted_time": posted_time,
+                    "budget": budget,
+                    "experience_level": exp_level,
+                    "description": description,
+                    "skills": skills,
+                    "payment_verified": payment_verified,
+                    "proposals_count": proposals_count,
+                }
+                parsed_jobs.append(job_data)
+
+            return parsed_jobs
+
+        except Exception as e:
+            logger.error(f"[UPWORK] Error in browser search execution: {e}", exc_info=True)
+            return []
+        finally:
+            if driver:
+                try:
+                    driver.quit()
+                except Exception:
+                    pass
 
     def fetch_job_details(self, ciphertext: str) -> dict:
         """

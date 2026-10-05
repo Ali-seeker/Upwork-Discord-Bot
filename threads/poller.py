@@ -20,7 +20,7 @@ from threads.formatter import (
     format_threads_job_message,
     format_threads_thread_details,
 )
-from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
+from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash, is_job_duplicate, deduplicate_platform_table
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
 from utils.translator import translate_job_to_english
 from utils.scaling import wait_for_platform_stagger
@@ -51,6 +51,7 @@ class ThreadsPoller(commands.Cog):
     async def db_cleanup_task(self):
         logger.info("🧹 Running daily DB cleanup for Threads...")
         cleanup_old_jobs(days=14, platform="threads")
+        deduplicate_platform_table(platform="threads")
 
     async def _resolve_channel(self) -> discord.TextChannel | None:
         """Resolves or creates the single dedicated #threads channel."""
@@ -110,13 +111,18 @@ class ThreadsPoller(commands.Cog):
                 if self.bot.is_closed():
                     break
 
-                job_id = job.get("job_id", "")
+                job_id = str(job.get("job_id", "")).strip()
                 title = job.get("title", "Untitled")
                 description = job.get("description", "")
 
                 try:
                     hash_input = f"{title}|{description}|{job_id}".encode("utf-8")
                     current_hash = hashlib.sha256(hash_input).hexdigest()
+
+                    # Deduplication check: Has job_id or identical content_hash already been posted?
+                    if is_job_duplicate(job_id=job_id, content_hash=current_hash, platform="threads"):
+                        logger.debug(f"[THREADS] ⏭️ Skipping duplicate post: {job_id} | {title[:40]}")
+                        continue
 
                     stored_hash = get_job_hash(job_id, url_source, platform="threads")
 

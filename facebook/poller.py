@@ -22,7 +22,8 @@ from facebook.formatter import (
     format_facebook_job_message,
     format_facebook_thread_details,
 )
-from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
+import re
+from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash, is_job_duplicate, deduplicate_platform_table
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
 from utils.translator import translate_job_to_english
 from utils.scaling import wait_for_platform_stagger
@@ -60,6 +61,7 @@ class FacebookPoller(commands.Cog):
     async def db_cleanup_task(self):
         logger.info("🧹 Running daily DB cleanup for Facebook...")
         cleanup_old_jobs(days=14, platform="facebook")
+        deduplicate_platform_table(platform="facebook")
 
     async def _resolve_channel(self) -> discord.TextChannel | None:
         """Resolves or creates the single dedicated #facebook channel."""
@@ -128,17 +130,27 @@ class FacebookPoller(commands.Cog):
             if self.bot.is_closed():
                 break
 
-            post_id = post.get("job_id", "")
+            post_id = str(post.get("job_id", "")).strip()
             title = post.get("title", "Untitled")
             description = post.get("description", "")
             url_source = post.get("url", "https://www.facebook.com")
             matched_query = post.get("query_label", "All Posts")
 
+            # Clean tracking query parameters (?notif_id=..., ?ref=..., etc.)
+            clean_url = re.sub(r"[?&](notif_id|notif_t|ref|__cft__|__tn__)=.*", "", url_source).rstrip("?")
+            post["url"] = clean_url
+
             try:
                 hash_input = f"{title}|{description}|{post_id}".encode("utf-8")
                 current_hash = hashlib.sha256(hash_input).hexdigest()
 
-                stored_hash = get_job_hash(post_id, url_source, platform="facebook")
+                # Multi-level deduplication:
+                # 1. Check if job_id or identical content_hash already exists in facebook_jobs
+                if is_job_duplicate(job_id=post_id, content_hash=current_hash, platform="facebook"):
+                    logger.debug(f"[FACEBOOK] ⏭️ Skipping duplicate post: {post_id} | {title[:40]}")
+                    continue
+
+                stored_hash = get_job_hash(post_id, clean_url, platform="facebook")
 
                 if stored_hash is not None and stored_hash == current_hash:
                     continue
@@ -193,7 +205,7 @@ class FacebookPoller(commands.Cog):
                         logger.warning(f"[FACEBOOK] Could not create thread for '{title[:30]}': {te}")
 
                 # Save to database only after successful Discord post
-                save_job(post, url_source, current_hash, platform="facebook")
+                save_job(post, clean_url, current_hash, platform="facebook")
                 total_new_count += 1
 
                 status_prefix = "🔄 [UPDATE]" if is_update else "✨ [NEW]"

@@ -159,6 +159,39 @@ def save_job(job_dict: dict, url_source: str, content_hash: str = "", platform: 
         conn.close()
 
 
+def is_job_duplicate(job_id: str = "", content_hash: str = "", platform: str = "upwork") -> bool:
+    """
+    Multi-level deduplication check across the platform table:
+    1. Checks if job_id already exists anywhere in the platform table (regardless of url_source).
+    2. Checks if content_hash already exists anywhere in the platform table (prevents identical reposts/duplicates).
+    Returns True if either check matches an existing record.
+    """
+    table_name = get_platform_table(platform)
+    conn = _get_connection()
+    try:
+        j_id = str(job_id).strip() if job_id is not None else ""
+        if j_id:
+            row = conn.execute(
+                f"SELECT 1 FROM [{table_name}] WHERE job_id = ? LIMIT 1",
+                (j_id,),
+            ).fetchone()
+            if row:
+                return True
+
+        c_hash = str(content_hash).strip() if content_hash is not None else ""
+        if c_hash:
+            row = conn.execute(
+                f"SELECT 1 FROM [{table_name}] WHERE content_hash = ? LIMIT 1",
+                (c_hash,),
+            ).fetchone()
+            if row:
+                return True
+
+        return False
+    finally:
+        conn.close()
+
+
 def job_exists(job_id: str, url_source: str, platform: str = "upwork") -> bool:
     """
     Check if a job with this ID and URL source is already in the platform table.
@@ -221,6 +254,31 @@ def cleanup_old_jobs(days: int = 14, platform: str = "upwork") -> int:
         deleted = cursor.rowcount
         if deleted > 0:
             logger.info(f"Cleaned up {deleted} jobs older than {days} days from {table_name}.")
+        return deleted
+    finally:
+        conn.close()
+
+
+def deduplicate_platform_table(platform: str) -> int:
+    """
+    Removes duplicate entries from a platform table, keeping the earliest record per job_id.
+    """
+    table_name = get_platform_table(platform)
+    conn = _get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(f"""
+            DELETE FROM [{table_name}]
+            WHERE rowid NOT IN (
+                SELECT MIN(rowid)
+                FROM [{table_name}]
+                GROUP BY job_id
+            )
+        """)
+        deleted = cur.rowcount
+        conn.commit()
+        if deleted > 0:
+            logger.info(f"🧹 Cleaned up {deleted} duplicate records from [{table_name}].")
         return deleted
     finally:
         conn.close()

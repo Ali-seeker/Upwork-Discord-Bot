@@ -79,6 +79,8 @@ E:\Upwork-Discord-Bot\
 4. **Dedicated DB Table Per Platform**: Every platform has its own table in `jobs.db` (`{platform}_jobs`), preventing cross-platform collision.
 5. **No Selenium Private Job Verification**: Upwork private job inspection via Selenium has been removed. Listings are processed and de-duplicated directly via content hashing (`sha256` of `title|description|budget`).
 6. **Centralized Job Quality Filter (`utils/job_filter.py`)**: All freelance platforms filter incoming jobs through `is_job_eligible` before broadcasting to Discord.
+7. **Upwork Resilient Browser Fallback (`upwork/scraper.py`)**: When Upwork's direct GraphQL API returns 401/403 (due to Cloudflare bot protection), Upwork automatically uses an integrated headless browser search fallback (`fetch_jobs_via_browser`) under mutex lock to extract live job listings directly from Upwork's search page DOM.
+8. **Foolproof Multi-Level Deduplication (`db.py`)**: Platforms check `is_job_duplicate(job_id, content_hash, platform)` to prevent duplicate Discord posts by both ID and content hash. Facebook tracking parameters (`notif_id`, `ref`, etc.) are stripped from URLs.
 
 ---
 

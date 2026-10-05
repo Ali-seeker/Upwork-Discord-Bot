@@ -157,7 +157,7 @@ E:\Upwork-Discord-Bot\
 │   ├── __init__.py                #   Exports UpworkScraper, AuthManager, UpworkPoller, setup_upwork.
 │   ├── config.py                  #   Upwork configs, GraphQL queries, headers, mutation helpers.
 │   ├── config.json                #   Upwork tracked queries, single channel (#upwork), fetch interval.
-│   ├── scraper.py                 #   Upwork GraphQL scraper (curl_cffi impersonate="chrome124").
+│   ├── scraper.py                 #   Upwork GraphQL scraper + headless browser search fallback for Cloudflare 403 bypass.
 │   ├── auth_manager.py            #   Headless Selenium Cloudflare Turnstile bypass & visitor auth.
 │   ├── poller.py                  #   Upwork polling cog; routes to #upwork and upwork_jobs table.
 │   ├── formatter.py               #   Upwork embed and detail thread layout with keyword tag.
