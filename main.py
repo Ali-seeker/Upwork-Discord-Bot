@@ -39,6 +39,12 @@ from discord.ext import commands
 from logger import get_logger
 from monitor import global_state, start_dashboard
 from db import init_db, get_job_count, get_all_job_counts
+from utils.scaling import (
+    register_platform_for_scaling,
+    get_platform_stagger_delay,
+    get_platforms_for_cluster,
+    PLATFORM_CLUSTERS,
+)
 
 logging.getLogger("discord").setLevel(logging.WARNING)
 logger = get_logger("runner")
@@ -235,6 +241,9 @@ def run_platform(target_platforms: list[str]):
 
     platforms_display = ", ".join(p.upper() for p in target_platforms)
     logger.info(f"🚀 Starting Freelance Job Bot for [{platforms_display}]...")
+    for p in target_platforms:
+        delay = get_platform_stagger_delay(p)
+        logger.info(f"   ⏱️ Stagger schedule: [{p.upper()}] configured to start at +{delay}s")
 
     bot = create_bot(target_platforms)
 
@@ -249,14 +258,21 @@ def run_platform(target_platforms: list[str]):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Freelance Job Alerts Discord Bot (Multi-Platform)"
+        description="Freelance Job Alerts Discord Bot (Multi-Platform Scaling Runner)"
     )
     parser.add_argument(
         "--platform",
         "-p",
         type=str,
         default="upwork",
-        help=f"Platform to run: {', '.join(repr(k) for k in AVAILABLE_PLATFORMS.keys())}, or 'all'. Default: 'upwork'",
+        help=f"Platform(s) to run (single or comma-separated list like 'upwork,guru'), or 'all'. Default: 'upwork'",
+    )
+    parser.add_argument(
+        "--cluster",
+        "-c",
+        type=int,
+        choices=[1, 2, 3, 4, 5],
+        help="Run platforms assigned to a specific cluster ID (e.g. 1 or 2)",
     )
     parser.add_argument(
         "--all",
@@ -267,8 +283,24 @@ def main():
 
     args = parser.parse_args()
 
-    if args.all or args.platform.lower() == "all":
+    if args.cluster:
+        cluster_platforms = get_platforms_for_cluster(args.cluster)
+        platforms_to_run = [p for p in cluster_platforms if p in AVAILABLE_PLATFORMS]
+        if not platforms_to_run:
+            logger.error(f"Cluster {args.cluster} has no available registered platforms.")
+            sys.exit(1)
+        logger.info(f"🧩 Running Cluster {args.cluster}: {platforms_to_run}")
+    elif args.all or args.platform.lower() == "all":
         platforms_to_run = list(AVAILABLE_PLATFORMS.keys())
+    elif "," in args.platform:
+        parts = [p.strip().lower() for p in args.platform.split(",") if p.strip()]
+        platforms_to_run = []
+        for p in parts:
+            if p not in AVAILABLE_PLATFORMS:
+                available_list = ", ".join(AVAILABLE_PLATFORMS.keys())
+                logger.error(f"Unknown platform '{p}'. Currently available: {available_list}")
+                sys.exit(1)
+            platforms_to_run.append(p)
     else:
         plat = args.platform.lower().strip()
         if plat not in AVAILABLE_PLATFORMS:

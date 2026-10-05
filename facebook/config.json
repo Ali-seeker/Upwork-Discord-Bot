@@ -8,7 +8,7 @@
         }
     ],
     "tracked_groups": [],
-    "fetch_interval": 30,
+    "fetch_interval": 600,
     "email_host": "imap.gmail.com",
     "email_port": 993,
     "email_folder": "INBOX",

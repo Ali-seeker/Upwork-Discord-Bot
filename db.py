@@ -31,9 +31,15 @@ DB_PATH = os.path.join(os.path.dirname(__file__), "jobs.db")
 
 
 def _get_connection() -> sqlite3.Connection:
-    """Create a connection to the SQLite database."""
-    conn = sqlite3.connect(DB_PATH)
+    """
+    Create a thread-safe connection to the SQLite database.
+    Configures WAL (Write-Ahead Logging) and a 30s busy timeout for non-blocking
+    concurrent reads/writes across 30+ freelance platforms.
+    """
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA synchronous=NORMAL;")
     return conn
 
 

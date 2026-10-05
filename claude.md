@@ -43,14 +43,19 @@ E:\Upwork-Discord-Bot\
 ├── .env                           # 🔒 Global environment secrets (DISCORD_TOKEN, platform tokens)
 ├── .env.example                   # 📄 Environment template
 ├── requirements.txt               # 📦 Global dependencies
+├── ecosystem.config.js            # ⚙️ Production PM2 configuration for multi-cluster scaling (up to 30+ platforms)
 ├── brain.md                       # 🧠 Canonical project knowledge
 ├── claude.md                      # 🤖 Agent rulebook & platform guide (this file)
-├── jobs.db                        # 🗄️ SQLite database containing platform tables
+├── SCALING_STRATEGY.md            # 🚀 30+ platform scaling strategy & operational blueprint
+├── jobs.db                        # 🗄️ SQLite database containing platform tables (WAL mode active)
 │
 ├── utils/                         # 🧰 Global shared utilities
 │   ├── __init__.py
 │   ├── discord_helpers.py         #   Shared Discord utilities (send_with_retry, split_message, get_or_create_platform_channel)
-│   └── translator.py              #   🌐 Global auto-translation engine for foreign language posts (GTX + curl_cffi)
+│   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget < 100, Intermediate, Verified, Proposals < 5)
+│   ├── translator.py              #   🌐 Global auto-translation engine for foreign language posts (GTX + curl_cffi)
+│   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium (keeps RAM < 1.5GB across 30+ platforms)
+│   └── scaling.py                 #   ⚡ Centralized scaling engine (startup stagger jitter, clusters, dynamic intervals)
 │
 └── upwork/                        # 🏢 Upwork platform package
     ├── __init__.py                #   Package init & setup helper
@@ -105,7 +110,7 @@ Configure the dedicated channel name and the single tracked search query `"autom
     "tracked_queries": [
         { "query": "automation", "label": "Automation" }
     ],
-    "fetch_interval": 300,
+    "fetch_interval": 600,
     "jobs_per_page": 20
 }
 ```
@@ -141,6 +146,16 @@ Implement a `commands.Cog` polling loop:
       logger.info(f"[{platform.upper()}] ⏭️ Ignored job '{job_id}' ({reason})")
       continue
   ```
+- **Apply Scaling Startup Stagger (MANDATORY)**:
+  ```python
+  from utils.scaling import wait_for_platform_stagger
+
+  @poll_{platform}.before_loop
+  async def before_poll(self):
+      await self.bot.wait_until_ready()
+      await wait_for_platform_stagger(self.bot, platform_name="{platform}")
+  ```
+  *(This automatically slots the new platform into the 20-second startup stagger schedule, preventing network spikes and API rate limit storms across 30+ platforms).*
 - Post to `channel` using `send_with_retry` and create a details thread.
 
 ### Step 7: Create `{platform}/commands.py` (Optional)
@@ -162,7 +177,7 @@ AVAILABLE_PLATFORMS["{platform}"] = {
     "setup": lambda bot: _setup_{platform}_platform(bot),
 }
 ```
-When `main.py` boots, `db.init_db("{platform}")` automatically creates the `{platform}_jobs` SQLite table.
+When `main.py` boots, `db.init_db("{platform}")` automatically creates the `{platform}_jobs` SQLite table with WAL mode concurrency, and `utils.scaling` automatically registers it for staggered execution.
 
 ---
 
@@ -175,14 +190,34 @@ You can run platforms in any combination:
    python main.py --platform upwork
    ```
 
-2. **Run all platforms in parallel in a single process**:
+2. **Run a specific cluster of platforms (Clustered Scaling)**:
+   ```powershell
+   # Cluster 1: upwork, guru, freelancer, peopleperhour, truelancer, 99freelas
+   python main.py --cluster 1
+
+   # Cluster 2: facebook, threads, workana
+   python main.py --cluster 2
+   ```
+
+3. **Run custom subset of platforms (Comma-separated)**:
+   ```powershell
+   python main.py --platform upwork,guru,workana
+   ```
+
+4. **Run all platforms in parallel in a single process**:
    ```powershell
    python main.py --platform all
    # or
    python main.py --all
    ```
 
-3. **Run platforms in parallel across separate terminals**:
+5. **Run in 24/7 Production via PM2**:
+   ```bash
+   pm2 start ecosystem.config.js
+   pm2 save
+   ```
+
+6. **Run platforms in parallel across separate terminals**:
    - Terminal 1: `python main.py --platform upwork`
    - Terminal 2: `python main.py --platform guru`
    - Terminal 3: `python main.py --platform freelancer`
@@ -194,7 +229,7 @@ You can run platforms in any combination:
    - Terminal 9: `python main.py --platform workana`
    *(Port conflict on `:5000` is handled automatically by `monitor.py`)*
 
-4. **Backward-compatible execution**:
+7. **Backward-compatible execution**:
    ```powershell
    python discord_bot.py
    ```
@@ -205,7 +240,7 @@ You can run platforms in any combination:
 
 ```powershell
 # Compile-check all Python files
-python -m py_compile main.py discord_bot.py db.py logger.py monitor.py utils/discord_helpers.py utils/job_filter.py utils/translator.py upwork/config.py upwork/scraper.py upwork/auth_manager.py upwork/formatter.py upwork/poller.py upwork/commands.py guru/config.py guru/scraper.py guru/formatter.py guru/poller.py guru/commands.py freelancer/config.py freelancer/scraper.py freelancer/formatter.py freelancer/poller.py freelancer/commands.py freelancer/__init__.py peopleperhour/config.py peopleperhour/scraper.py peopleperhour/formatter.py peopleperhour/poller.py peopleperhour/commands.py peopleperhour/__init__.py truelancer/config.py truelancer/scraper.py truelancer/formatter.py truelancer/poller.py truelancer/commands.py truelancer/__init__.py facebook/config.py facebook/email_listener.py facebook/formatter.py facebook/poller.py facebook/commands.py facebook/__init__.py 99freelas/config.py 99freelas/scraper.py 99freelas/formatter.py 99freelas/poller.py 99freelas/commands.py 99freelas/__init__.py threads/config.py threads/scraper.py threads/formatter.py threads/poller.py threads/commands.py threads/__init__.py workana/config.py workana/scraper.py workana/formatter.py workana/poller.py workana/commands.py workana/__init__.py
+python -m py_compile main.py discord_bot.py db.py logger.py monitor.py utils/discord_helpers.py utils/job_filter.py utils/translator.py utils/browser_lock.py utils/scaling.py upwork/config.py upwork/scraper.py upwork/auth_manager.py upwork/formatter.py upwork/poller.py upwork/commands.py guru/config.py guru/scraper.py guru/formatter.py guru/poller.py guru/commands.py freelancer/config.py freelancer/scraper.py freelancer/formatter.py freelancer/poller.py freelancer/commands.py freelancer/__init__.py peopleperhour/config.py peopleperhour/scraper.py peopleperhour/formatter.py peopleperhour/poller.py peopleperhour/commands.py peopleperhour/__init__.py truelancer/config.py truelancer/scraper.py truelancer/formatter.py truelancer/poller.py truelancer/commands.py truelancer/__init__.py facebook/config.py facebook/email_listener.py facebook/formatter.py facebook/poller.py facebook/commands.py facebook/__init__.py 99freelas/config.py 99freelas/scraper.py 99freelas/formatter.py 99freelas/poller.py 99freelas/commands.py 99freelas/__init__.py threads/config.py threads/scraper.py threads/formatter.py threads/poller.py threads/commands.py threads/__init__.py workana/config.py workana/scraper.py workana/formatter.py workana/poller.py workana/commands.py workana/__init__.py
 
 # Run filter tests
 python -c "import sys; sys.path.insert(0, '.'); import scratch.test_job_filter"

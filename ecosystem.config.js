@@ -1,0 +1,40 @@
+/**
+ * ecosystem.config.js — PM2 Process Configuration for 30+ Freelance Platforms.
+ *
+ * Usage:
+ *   pm2 start ecosystem.config.js
+ *   pm2 save
+ *   pm2 startup
+ *
+ * Provides isolated memory limits, automatic crash recovery, and multi-process
+ * clustering to comfortably scale across 30+ platforms on a modest 2-4GB VPS.
+ */
+
+module.exports = {
+  apps: [
+    {
+      name: "freelance-bot-cluster-1",
+      script: "main.py",
+      args: "--cluster 1",
+      interpreter: "python",
+      autorestart: true,
+      max_memory_restart: "1G",
+      restart_delay: 10000,
+      env: {
+        PYTHONUNBUFFERED: "1",
+      },
+    },
+    {
+      name: "freelance-bot-cluster-2",
+      script: "main.py",
+      args: "--cluster 2",
+      interpreter: "python",
+      autorestart: true,
+      max_memory_restart: "800M",
+      restart_delay: 10000,
+      env: {
+        PYTHONUNBUFFERED: "1",
+      },
+    },
+  ],
+};

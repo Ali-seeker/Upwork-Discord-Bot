@@ -26,7 +26,13 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
   *(Note: Social post extraction platforms like Facebook and Threads bypass this filter).*
 - **🔑 Standardized Single Query (`automation`):** Every platform tracks the unified query `"automation"` for laser-focused relevance across all marketplaces.
 - **🌐 Automatic Language Translation:** Integrated, zero-dependency translation engine (`utils/translator.py`) powered by `curl_cffi` with Chrome 124 TLS fingerprinting. Automatically detects posts written in foreign languages (Portuguese, Japanese, Spanish, etc.) and translates title + description into fluent English before dispatching to Discord, while providing a language indicator badge and original text preview in the discussion thread.
-- **Flexible Execution Modes:** Run a single platform, run all platforms together in a single process, or run platforms concurrently in separate terminals.
+- **🚀 30+ Platform Scaling Engine (`utils/scaling.py` & `SCALING_STRATEGY.md`):** Built-in architecture designed to scale seamlessly to 30+ concurrent platforms on a modest 2 vCPU, 4 GB RAM VPS:
+  - **Batch Polling Cadence:** 10–15 minute intervals (`fetch_interval: 600`) with 20 jobs per batch, keeping network activity down to ~2–3 requests/minute total.
+  - **Automatic Startup Jitter (Anti-Thundering Herd):** Platforms automatically stagger their first loop by `index * 20s`, preventing simultaneous startup bursts.
+  - **Lock-Free Database Concurrency:** SQLite in Write-Ahead Logging (`WAL`) mode with `NORMAL` synchrony and 30-second busy timeout.
+  - **Global Browser Mutex (`utils/browser_lock.py`):** Ensures at most one headless Chromium/Selenium instance ever executes across all platforms, strictly capping RAM at < 1.5 GB.
+  - **Clustered Execution & PM2:** Group platforms into isolated clusters (`--cluster 1..5`) or run 24/7 with auto-restarts via `ecosystem.config.js`.
+- **Flexible Execution Modes:** Run a single platform, run clustered groups, run custom comma-separated platforms, or run all platforms together.
 - **Interactive Discussion Threads:** Creates a thread under each posted job with full client statistics, budget information, full description, and direct apply links.
 
 ---
@@ -34,11 +40,13 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 ## 🏗️ Directory Structure
 
 ```
-├── main.py                        # 🚀 Multi-platform CLI runner
+├── main.py                        # 🚀 Multi-platform CLI runner (--platform, --cluster, --all)
 ├── discord_bot.py                 # 🔄 Backward-compatible entry point
-├── db.py                          # 🗄️ Multi-platform SQLite database (bracket-escaped tables)
+├── db.py                          # 🗄️ Multi-platform SQLite database (WAL mode, timeout=30.0)
 ├── logger.py                      # 📝 Global logging setup
 ├── monitor.py                     # 📊 Status dashboard (:5000/status) with port collision fallback
+├── ecosystem.config.js            # ⚙️ PM2 production configuration for clustered scaling
+├── SCALING_STRATEGY.md            # 🚀 Canonical 30+ platform scaling blueprint
 ├── requirements.txt               # 📦 Project dependencies
 ├── brain.md                       # 🧠 System architecture documentation
 ├── claude.md                      # 🤖 Agent rulebook & new platform addition blueprint
@@ -48,6 +56,8 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 │   ├── discord_helpers.py         #   Retry logic, message chunking, timestamp parsing, channel creation
 │   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget < 100, Intermediate, Verified, Proposals < 5)
 │   ├── translator.py              #   🌐 Auto-translation engine for foreign language posts (GTX + curl_cffi)
+│   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium sessions
+│   ├── scaling.py                 #   ⚡ Scaling helper (startup stagger, platform clusters, dynamic intervals)
 │   └── formatter.py               #   Backward-compatible formatter shim
 │
 ├── upwork/                        # 🏢 Upwork platform package
@@ -190,12 +200,39 @@ python main.py --platform 99freelas
 python main.py --platform threads
 ```
 
-### Option 9: Run All Platforms in One Process
+### Option 9: Run Workana Only
+```powershell
+python main.py --platform workana
+```
+
+### Option 10: Run Clustered Platform Groups (Production Scaling)
+```powershell
+# Run Cluster 1 (Upwork, Guru, Freelancer, PeoplePerHour, Truelancer, 99freelas)
+python main.py --cluster 1
+
+# Run Cluster 2 (Facebook, Threads, Workana)
+python main.py --cluster 2
+```
+
+### Option 11: Run Custom Platform Subsets (Comma-Separated)
+```powershell
+python main.py --platform upwork,guru,workana
+```
+
+### Option 12: Run All Platforms in One Process
 ```powershell
 python main.py --all
 ```
 
-### Option 10: Run in Separate Terminals (Parallel)
+### Option 13: Run 24/7 Production Daemon with PM2
+```bash
+# Start all platform clusters with auto-restart and 1GB RAM safeguards
+pm2 start ecosystem.config.js
+pm2 save
+pm2 startup
+```
+
+### Option 14: Run in Separate Terminals (Parallel)
 - **Terminal 1:** `python main.py --platform upwork`
 - **Terminal 2:** `python main.py --platform guru`
 - **Terminal 3:** `python main.py --platform freelancer`
@@ -204,6 +241,7 @@ python main.py --all
 - **Terminal 6:** `python main.py --platform facebook`
 - **Terminal 7:** `python main.py --platform 99freelas`
 - **Terminal 8:** `python main.py --platform threads`
+- **Terminal 9:** `python main.py --platform workana`
 
 ---
 

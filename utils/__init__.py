@@ -9,6 +9,16 @@ from utils.discord_helpers import (
     get_or_create_platform_channel,
 )
 from utils.job_filter import is_job_eligible
+from utils.scaling import (
+    wait_for_platform_stagger,
+    get_effective_fetch_interval,
+    get_platform_stagger_delay,
+    PLATFORM_CLUSTERS,
+)
+from utils.browser_lock import (
+    acquire_browser_session,
+    acquire_browser_lock_sync,
+)
 
 __all__ = [
     "send_with_retry",
@@ -16,5 +26,11 @@ __all__ = [
     "format_relative_time",
     "get_or_create_platform_channel",
     "is_job_eligible",
+    "wait_for_platform_stagger",
+    "get_effective_fetch_interval",
+    "get_platform_stagger_delay",
+    "PLATFORM_CLUSTERS",
+    "acquire_browser_session",
+    "acquire_browser_lock_sync",
 ]
 

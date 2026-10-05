@@ -20,6 +20,7 @@ from guru.formatter import format_guru_job_message, format_guru_thread_details
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
 from utils.job_filter import is_job_eligible
+from utils.scaling import wait_for_platform_stagger
 from monitor import global_state
 from logger import get_logger
 
@@ -210,7 +211,7 @@ class GuruPoller(commands.Cog):
 
     @poll_guru.before_loop
     async def before_poll(self):
-        await self.bot.wait_until_ready()
+        await wait_for_platform_stagger(self.bot, platform_name="guru")
 
 
 async def setup(bot: commands.Bot, scraper=None):

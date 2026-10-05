@@ -8,7 +8,7 @@ credentials (Authorization header + Cookie string) to bypass Cloudflare.
 import time
 from datetime import datetime
 
-from logger import get_logger
+from utils.browser_lock import acquire_browser_lock_sync
 
 logger = get_logger(__name__)
 
@@ -154,7 +154,10 @@ class AuthManager:
         Refresh orchestrator.
         """
         logger.info(f"🔄 Session refresh triggered ({reason})")
+        with acquire_browser_lock_sync("upwork"):
+            return self._execute_refresh_session()
 
+    def _execute_refresh_session(self) -> tuple[str, str] | None:
         for attempt in range(1, 4):
             driver = None
             try:
@@ -253,6 +256,10 @@ class AuthManager:
         """
         Fetches the raw HTML for a specific job page using headless browser.
         """
+        with acquire_browser_lock_sync("upwork"):
+            return self._execute_fetch_job_html(ciphertext)
+
+    def _execute_fetch_job_html(self, ciphertext: str) -> str | None:
         logger.info(f"🌐 Fetching HTML for {ciphertext} using Headless Selenium...")
         driver = None
         for attempt in range(1, 3):

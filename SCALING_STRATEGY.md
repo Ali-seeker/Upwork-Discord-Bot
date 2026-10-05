@@ -28,15 +28,16 @@ In each platform's `config.json`:
 ### B. Startup Staggering (Anti-Thundering Herd)
 If 30 platforms start at the exact same millisecond, they will simultaneously launch 30 network requests and dozens of Discord API calls.
 
-To prevent this, apply an initial offset delay when each platform cog boots:
+To prevent this, `utils/scaling.py` provides an automatic staggered scheduler:
 ```python
 # In each platform's poller before the first loop execution:
+from utils.scaling import wait_for_platform_stagger
+
 @poll_platform.before_loop
 async def before_poll(self):
     await self.bot.wait_until_ready()
-    # Stagger boot across platforms by 15-20 seconds:
-    offset = PLATFORM_INDEX * 20  # e.g., 0s, 20s, 40s...
-    await asyncio.sleep(offset)
+    # Stagger boot across platforms automatically (index * 20s):
+    await wait_for_platform_stagger(self.bot, platform_name="{platform}")
 ```
 
 With 30 platforms staggered over 600–900s:
@@ -156,9 +157,11 @@ pm2 startup
 ---
 
 ## 8. Summary Checklist for Adding New Platforms (Up to 30)
+Whenever a new platform is added to the system, it aligns automatically with this scaling architecture by following these 4 items:
 
-- [ ] Set `"fetch_interval": 600` or `900` (10–15 min) in `{platform}/config.json`.
-- [ ] Add offset sleep in poller initialization to stagger execution.
-- [ ] Ensure SQLite WAL mode is active in `db.py`.
-- [ ] Implement headless HTTP scraping (`curl_cffi` Chrome 124) wherever possible (0 browser overhead).
-- [ ] Route all jobs to a single dedicated channel `#{platform}` with an auto-created detail thread.
+- [x] **Config Cadence:** Set `"fetch_interval": 600` or `900` (10–15 min) and `"jobs_per_page": 20` in `{platform}/config.json`.
+- [x] **Anti-Thundering Jitter:** Add `await wait_for_platform_stagger(self.bot, "{platform}")` in `before_poll` of `{platform}/poller.py`.
+- [x] **Concurrency Ready:** Write-Ahead Logging (`WAL` mode) is enabled globally in `db.py` with 30s busy timeout.
+- [x] **Browser Mutex:** Any platform requiring headless Chrome wraps sessions in `acquire_browser_lock_sync` / `acquire_browser_session` (`utils/browser_lock.py`).
+- [x] **Clustered Runner:** Register the platform in `main.py` `AVAILABLE_PLATFORMS`, and optionally assign it to a cluster in `utils/scaling.py` (`PLATFORM_CLUSTERS`).
+- [x] **Single Channel Model:** Route all jobs to a single dedicated channel `#{platform}` with an auto-created detail thread.

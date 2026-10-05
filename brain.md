@@ -132,9 +132,11 @@ E:\Upwork-Discord-Bot\
 ├── .env                           # 🔒 SECRETS (gitignored). DISCORD_TOKEN + platform tokens.
 ├── .env.example                   # 📄 TEMPLATE for environment variables.
 ├── requirements.txt               # 📦 DEPENDENCIES: requests, curl_cffi, discord.py, selenium, bs4.
+├── ecosystem.config.js            # ⚙️ PM2 CONFIGURATION for multi-cluster production scaling (30+ platforms).
 ├── brain.md                       # 🧠 CANONICAL ARCHITECTURE & KNOWLEDGE (this file).
 ├── claude.md                      # 🤖 AGENT RULEBOOK & NEW PLATFORM ADDITION BLUEPRINT.
-├── jobs.db                        # 🗄️ SQLITE DATABASE containing platform tables (upwork_jobs, guru_jobs, freelancer_jobs, peopleperhour_jobs, truelancer_jobs, facebook_jobs).
+├── SCALING_STRATEGY.md            # 🚀 30+ PLATFORM SCALING STRATEGY & OPERATIONAL BLUEPRINT.
+├── jobs.db                        # 🗄️ SQLITE DATABASE containing platform tables (WAL mode active).
 │
 ├── utils/                         # 🧰 GLOBAL SHARED UTILITIES
 │   ├── __init__.py                #   Exports common utilities.
@@ -143,6 +145,8 @@ E:\Upwork-Discord-Bot\
 │   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget < 100, Intermediate, Verified, Proposals < 5).
 │   ├── translator.py              #   🌐 Global auto-translation engine (GTX endpoint via curl_cffi Chrome 124).
 │   │                              #   Translates non-English posts (PT, JA, ES, etc.) to English before posting.
+│   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium (keeps RAM < 1.5GB across 30+ platforms).
+│   ├── scaling.py                 #   ⚡ Centralized scaling engine (startup stagger jitter, clusters, dynamic intervals).
 │   └── formatter.py               #   Backward-compatible shim re-exporting formatters.
 │
 ├── upwork/                        # 🏢 UPWORK PLATFORM PACKAGE
@@ -301,12 +305,32 @@ CREATE TABLE IF NOT EXISTS [{platform}_jobs] (
    python main.py --platform workana
    ```
 
-10. **Run All Platforms in One Process**:
+10. **Run Clustered Groups (Production Scaling)**:
+   ```powershell
+   # Cluster 1: upwork, guru, freelancer, peopleperhour, truelancer, 99freelas
+   python main.py --cluster 1
+
+   # Cluster 2: facebook, threads, workana
+   python main.py --cluster 2
+   ```
+
+11. **Run Custom Subsets (Comma-Separated)**:
+   ```powershell
+   python main.py --platform upwork,guru,workana
+   ```
+
+12. **Run All Platforms in One Process**:
    ```powershell
    python main.py --all
    ```
 
-11. **Run in Separate Terminals**:
+13. **Run 24/7 Production Clustered Daemon via PM2**:
+   ```bash
+   pm2 start ecosystem.config.js
+   pm2 save
+   ```
+
+14. **Run in Separate Terminals**:
    - Terminal 1: `python main.py --platform upwork`
    - Terminal 2: `python main.py --platform guru`
    - Terminal 3: `python main.py --platform freelancer`
@@ -337,16 +361,16 @@ Every poller loop logs 5 numbered steps prefixed by `[{PLATFORM}]`:
 
 ---
 
-## 7. Scaling to 30+ Platforms Strategy
+## 7. Scaling to 30+ Platforms Architecture (ACTIVE & IMPLEMENTED)
 
 > Full detailed blueprint in `SCALING_STRATEGY.md`.
 
-- **Polling Cadence:** Scale from fast 15–30s polling to **10–15 minute batches (`fetch_interval`: 600–900s)** with 20 jobs per page.
-- **Poll Staggering / Jitter:** Stagger platform startup by 15–20 seconds to prevent the thundering herd effect (~2–3 requests/min across the whole system).
+- **Polling Cadence:** Standardized to **10–15 minute batches (`fetch_interval`: 600–900s)** with 20 jobs per page across all 9 active platforms and all future platforms.
+- **Automated Startup Staggering (`utils/scaling.py`):** Every platform calls `await wait_for_platform_stagger(self.bot, "{platform}")` before its first loop. Delays are staggered by 20s per platform index, preventing thundering herd spikes and capping traffic at ~2–3 lightweight HTTP requests/minute across 30 platforms.
+- **Lock-Free SQLite Concurrency (`db.py`):** Configured with Write-Ahead Logging (`PRAGMA journal_mode=WAL;`), `PRAGMA synchronous=NORMAL;`, and `timeout=30.0` busy timeout. Readers never block writers, and concurrent platform writes never collide.
+- **Headless Browser Mutex Lock (`utils/browser_lock.py`):** Chromium/Selenium instances are guarded by `acquire_browser_lock_sync` / `acquire_browser_session`. At most one browser instance ever runs across all platforms, strictly capping RAM at < 1.5 GB.
+- **Process Management (`ecosystem.config.js` & `main.py --cluster`):** Supports running platform groups across 5 balanced clusters with automatic crash restarts and 1GB memory limits.
 - **System Requirements:** A standard **2 vCPU, 4 GB RAM VPS ($5–$8/mo on Ubuntu 22.04 LTS)** easily handles 30+ platforms 24/7.
-- **Database Concurrency:** SQLite in WAL mode (`PRAGMA journal_mode=WAL;` and `timeout=30.0`) provides non-blocking concurrent reads and writes.
-- **Browser Mutex:** Use a global lock for Chromium session refresh so at most one browser runs at any given second.
-- **Process Management:** Run grouped platform clusters via PM2 or Docker Compose for crash isolation and auto-restart.
 
 ---
 

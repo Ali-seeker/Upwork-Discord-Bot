@@ -21,6 +21,7 @@ from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
 from utils.translator import translate_job_to_english
 from utils.job_filter import is_job_eligible
+from utils.scaling import wait_for_platform_stagger
 from monitor import global_state
 from logger import get_logger
 
@@ -218,5 +219,4 @@ class WorkanaPoller(commands.Cog):
 
     @poll_workana.before_loop
     async def before_poll(self):
-        await self.bot.wait_until_ready()
-        logger.info("⏳ Workana poller ready. Starting loop...")
+        await wait_for_platform_stagger(self.bot, platform_name="workana")
