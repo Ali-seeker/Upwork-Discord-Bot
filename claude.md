@@ -55,7 +55,7 @@ E:\Upwork-Discord-Bot\
 ├── utils/                         # 🧰 Global shared utilities
 │   ├── __init__.py
 │   ├── discord_helpers.py         #   Shared Discord utilities (send_with_retry, split_message, get_or_create_platform_channel)
-│   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget < 100, Intermediate, Verified, Proposals < 5)
+│   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget <= 100, Intermediate, Verified, Proposals < 5)
 │   ├── translator.py              #   🌐 Global auto-translation engine for foreign language posts (GTX + curl_cffi)
 │   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium (keeps RAM < 1.5GB across 30+ platforms)
 │   ├── scaling.py                 #   ⚡ Centralized scaling engine (startup stagger jitter, clusters, dynamic intervals)
@@ -86,7 +86,7 @@ E:\Upwork-Discord-Bot\
 
 Before ANY freelance job is sent to Discord, it MUST pass **ALL 4** of the following criteria evaluated via `utils.job_filter.is_job_eligible(job, platform)`:
 
-1. 💰 **Budget < 100**: The numeric value of the job budget / rate ceiling must be strictly `< 100` (e.g., `$50`, `$15-$45/hr`, `£80`, `Menos de USD 50`). Projects with budget `>= 100`, or where budget is missing/negotiable ("A combinar", "Negotiable"), **MUST be ignored**.
+1. 💰 **Budget <= 100**: The numeric value of the job budget / rate ceiling must be `<= 100` (e.g., `$50`, `$15-$45/hr`, `£80`, `$100`, `Menos de USD 50`). Projects with budget `> 100`, or where budget is missing/negotiable ("A combinar", "Negotiable"), **MUST be ignored**.
 2. 🎯 **Skill Level == Intermediate**: The required experience / skill level must be Intermediate (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Jobs for Entry Level / Beginners or Experts / Seniors **MUST be ignored**.
 3. 💳 **Client Payment Verified**: The client must have a verified payment method or pre-funded deposit on file (`payment_verified == True`, `isPreFundedJob == True`, or escrow/deposit). Unverified clients **MUST be ignored**.
 4. 📬 **Proposals < 5**: The project must have strictly fewer than 5 proposals / bids / quotes / applicants (`0`, `1`, `2`, `3`, or `4`). Jobs with 5 or more proposals **MUST be ignored**.
@@ -291,7 +291,7 @@ Before running `git push` to GitHub:
 - [ ] Platform code isolated in its `{platform}/` directory
 - [ ] Each platform uses its dedicated single channel (`#{platform}`) and DB table (`{platform}_jobs`)
 - [ ] Terminal logs clearly specify every step and prefix with `[{PLATFORM}]`
-- [ ] Freelance jobs strictly pass all 4 filters (Budget < 100, Intermediate level, Verified payment, Proposals < 5)
+- [ ] Freelance jobs strictly pass all 4 filters (Budget <= 100, Intermediate level, Verified payment, Proposals < 5)
 - [ ] Social platforms (Facebook, Threads) bypass freelance filtering
 - [ ] Single query `"automation"` configured in all platforms' `config.json`
 - [ ] `brain.md` and `claude.md` updated and kept in root

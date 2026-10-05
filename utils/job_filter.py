@@ -3,7 +3,7 @@ utils/job_filter.py — Unified filtering engine for freelance platforms.
 
 Enforces strict client requirements across all freelance platforms before jobs
 can be posted to Discord:
-1. Budget < 100: Numeric budget ceiling must be strictly < 100 (in any currency).
+1. Budget <= 100: Numeric budget ceiling must be <= 100 (in any currency).
 2. Proposals < 5: Must have strictly fewer than 5 proposals / bids / applicants (< 5).
 3. Client Payment Verified: Client must have verified payment method or pre-funded deposit.
 4. Skill Level == Intermediate: Must require Intermediate / Mid-Level experience.
@@ -55,18 +55,18 @@ NON_INTERMEDIATE_KEYWORDS = {
 
 def check_budget(budget_val) -> Tuple[bool, str]:
     """
-    Validates that the project has a known budget strictly less than 100 in numeric value.
-    Extracts all numbers from the budget string (e.g. '$50', '$15-$45/hr', '£80').
-    Ceiling (maximum number in range) must be > 0 and < 100.
+    Validates that the project has a known budget less than or equal to 100 in numeric value.
+    Extracts all numbers from the budget string (e.g. '$50', '$15-$45/hr', '£80', '$100').
+    Ceiling (maximum number in range) must be > 0 and <= 100.
     """
     if not budget_val:
         return False, "Budget not specified"
 
     if isinstance(budget_val, (int, float)):
         val = float(budget_val)
-        if 0 < val < 100:
-            return True, f"Budget {val:.2f} < 100"
-        return False, f"Budget {val:.2f} is not < 100"
+        if 0 < val <= 100:
+            return True, f"Budget {val:.2f} <= 100"
+        return False, f"Budget {val:.2f} is not <= 100"
 
     raw_str = str(budget_val).strip()
     # Normalize thousand separators like 1,000 -> 1000 or 50,000 -> 50000
@@ -78,13 +78,13 @@ def check_budget(budget_val) -> Tuple[bool, str]:
         return False, f"No numeric budget found in '{raw_str}'"
 
     max_amount = max(numbers)
-    if max_amount >= 100:
-        return False, f"Budget ceiling {max_amount} >= 100"
+    if max_amount > 100:
+        return False, f"Budget ceiling {max_amount} > 100"
 
     if max_amount <= 0:
         return False, "Budget is zero or negative"
 
-    return True, f"Budget {max_amount} < 100"
+    return True, f"Budget {max_amount} <= 100"
 
 
 def check_proposals(job: dict) -> Tuple[bool, str]:
@@ -194,7 +194,7 @@ def is_job_eligible(job: dict, platform: str = "") -> Tuple[bool, str]:
     """
     p_name = platform.lower() if platform else "freelance"
 
-    # 1. Budget check (< 100)
+    # 1. Budget check (<= 100)
     budget_ok, budget_reason = check_budget(job.get("budget"))
     if not budget_ok:
         return False, f"Failed budget check: {budget_reason}"
@@ -214,4 +214,4 @@ def is_job_eligible(job: dict, platform: str = "") -> Tuple[bool, str]:
     if not exp_ok:
         return False, f"Failed experience check: {exp_reason}"
 
-    return True, "All checks passed (Budget < 100, Proposals < 5, Payment Verified, Intermediate Level)"
+    return True, "All checks passed (Budget <= 100, Proposals < 5, Payment Verified, Intermediate Level)"

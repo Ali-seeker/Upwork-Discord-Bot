@@ -19,7 +19,7 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
   - **Threads:** High-speed Meta Threads search monitor extracting latest posts, author details, like counts, and direct links without requiring official API tokens.
   - **Workana:** High-speed native JSON search client (`&format=json` via `curl_cffi` Chrome 124) for Latin America's premier freelance network. Extracts client country, payment verification, proposal count, and budget with zero Selenium, zero tokens, and automatic Spanish/Portuguese-to-English translation.
 - **🛡️ Strict Quality & Budget Filtering (`utils/job_filter.py`):** Centralized validation engine that guarantees high-conversion, relevant freelance opportunities across all platforms. Every freelance job must satisfy ALL 4 strict conditions before being posted to Discord:
-  1. **Budget < 100:** Numeric budget ceiling must be strictly `< 100` (e.g. $50, $15-$45/hr, £80, Menos de USD 50). Missing or >= 100 budgets are ignored.
+  1. **Budget <= 100:** Numeric budget ceiling must be `<= 100` (e.g. $50, $15-$45/hr, £80, $100, Menos de USD 50). Missing or > 100 budgets are ignored.
   2. **Skill Level == Intermediate:** Requires Intermediate experience (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Entry-level and expert jobs are ignored.
   3. **Client Payment Verified:** Client must have a verified payment method or pre-funded deposit on file (`payment_verified == True`).
   4. **Proposals < 5:** Total proposals / bids / quotes / applicants must be strictly `< 5` (`0`, `1`, `2`, `3`, or `4`).
@@ -57,7 +57,7 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 │
 ├── utils/                         # 🧰 Shared cross-platform utilities
 │   ├── discord_helpers.py         #   Retry logic, message chunking, timestamp parsing, channel creation
-│   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget < 100, Intermediate, Verified, Proposals < 5)
+│   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget <= 100, Intermediate, Verified, Proposals < 5)
 │   ├── translator.py              #   🌐 Auto-translation engine for foreign language posts (GTX + curl_cffi)
 │   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium sessions
 │   ├── scaling.py                 #   ⚡ Scaling helper (startup stagger, platform clusters, dynamic intervals)

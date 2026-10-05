@@ -183,7 +183,8 @@ class AuthManager:
                 )
                 driver.set_window_size(1920, 1080)
 
-                driver.get("https://www.upwork.com")
+                search_url = "https://www.upwork.com/nx/search/jobs/?q=automation&sort=recency"
+                driver.get(search_url)
 
                 if not _wait_for_cloudflare(driver, timeout=180):
                     logger.warning(

@@ -193,7 +193,6 @@ _visitor_id = _extract_cookie_value(COOKIES, "visitor_id")
 
 REQUEST_HEADERS = {
     "accept": "application/json, text/plain, */*",
-    "accept-encoding": "gzip, deflate",
     "accept-language": "en-US,en;q=0.9",
     "authorization": BEARER_TOKEN,
     "content-type": "application/json",
