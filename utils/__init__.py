@@ -19,6 +19,11 @@ from utils.browser_lock import (
     acquire_browser_session,
     acquire_browser_lock_sync,
 )
+from utils.resilience import (
+    is_internet_connected,
+    wait_for_internet_connection,
+    handle_loop_exception,
+)
 
 __all__ = [
     "send_with_retry",
@@ -32,5 +37,9 @@ __all__ = [
     "PLATFORM_CLUSTERS",
     "acquire_browser_session",
     "acquire_browser_lock_sync",
+    "is_internet_connected",
+    "wait_for_internet_connection",
+    "handle_loop_exception",
 ]
+
 

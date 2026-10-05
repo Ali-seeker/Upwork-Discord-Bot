@@ -21,6 +21,9 @@ import asyncio
 import signal
 import argparse
 import logging
+from typing import Optional
+import socket
+import aiohttp
 from dotenv import load_dotenv
 
 # Fix Windows console encoding
@@ -38,13 +41,14 @@ from discord.ext import commands
 
 from logger import get_logger
 from monitor import global_state, start_dashboard
-from db import init_db, get_job_count, get_all_job_counts
+from db import init_db, get_job_count, get_all_job_counts, verify_database_integrity
 from utils.scaling import (
     register_platform_for_scaling,
     get_platform_stagger_delay,
     get_platforms_for_cluster,
     PLATFORM_CLUSTERS,
 )
+from utils.resilience import wait_for_internet_connection
 
 logging.getLogger("discord").setLevel(logging.WARNING)
 logger = get_logger("runner")
@@ -210,30 +214,98 @@ def create_bot(target_platforms: list[str]) -> commands.Bot:
 
 
 _shutdown_count = 0
+_shutdown_requested = False
 
 
-def shutdown_handler(signum, frame, bot: commands.Bot):
+def shutdown_handler(signum, frame, bot: Optional[commands.Bot] = None):
     """Handle graceful shutdown signals with force quit on double press."""
-    global _shutdown_count
+    global _shutdown_count, _shutdown_requested
     _shutdown_count += 1
+    _shutdown_requested = True
 
     if _shutdown_count >= 2:
         logger.warning("Second shutdown signal received. Forcing immediate exit...")
         os._exit(1)
 
     logger.info("Received shutdown signal. Closing gracefully... (Press Ctrl+C again to force quit)")
-    try:
-        loop = asyncio.get_event_loop()
-        if loop.is_running():
-            loop.create_task(bot.close())
-        else:
+    if bot:
+        try:
+            loop = asyncio.get_event_loop()
+            if loop.is_running():
+                loop.create_task(bot.close())
+            else:
+                sys.exit(0)
+        except Exception:
             sys.exit(0)
-    except Exception:
-        sys.exit(0)
+
+
+async def _resilient_bot_supervisor(target_platforms: list[str]):
+    """
+    Supervises the Discord bot with automatic network reconnection and crash protection.
+    If Wi-Fi turns off or an outage occurs, pauses and waits for network restoration,
+    then automatically reconnects without crashing.
+    """
+    global _shutdown_requested
+
+    while not _shutdown_requested:
+        # Step 1: Ensure active internet connection before starting
+        await wait_for_internet_connection(check_interval=10.0)
+        if _shutdown_requested:
+            break
+
+        # Step 2: Verify database integrity on boot / recovery
+        verify_database_integrity()
+
+        bot = create_bot(target_platforms)
+
+        # Wire shutdown handler to current bot instance
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            try:
+                signal.signal(sig, lambda s, f: shutdown_handler(s, f, bot))
+            except (NotImplementedError, ValueError):
+                pass
+
+        try:
+            logger.info("🔌 Connecting bot to Discord Gateway...")
+            await bot.start(DISCORD_TOKEN)
+        except (
+            discord.errors.GatewayNotFound,
+            discord.errors.ConnectionClosed,
+            aiohttp.ClientConnectorError,
+            aiohttp.ClientOSError,
+            aiohttp.ServerDisconnectedError,
+            socket.gaierror,
+            ConnectionResetError,
+            asyncio.TimeoutError,
+            OSError,
+        ) as net_err:
+            if _shutdown_requested:
+                break
+            logger.warning(f"📡 [SUPERVISOR] Network connection lost: {net_err}")
+            logger.info("   ⏳ Pausing bot operations and waiting for internet to restore...")
+            try:
+                if not bot.is_closed():
+                    await bot.close()
+            except Exception:
+                pass
+            await wait_for_internet_connection(check_interval=10.0)
+        except Exception as e:
+            if _shutdown_requested:
+                break
+            logger.error(f"❌ [SUPERVISOR] Unexpected error: {e}. Restarting bot in 15 seconds...", exc_info=True)
+            try:
+                if not bot.is_closed():
+                    await bot.close()
+            except Exception:
+                pass
+            await asyncio.sleep(15.0)
+        else:
+            if _shutdown_requested:
+                break
 
 
 def run_platform(target_platforms: list[str]):
-    """Runs the Discord bot for the requested platforms."""
+    """Runs the Discord bot for the requested platforms with supervisor resilience."""
     if not DISCORD_TOKEN:
         logger.error("DISCORD_TOKEN is not set in your .env file.")
         logger.error("   -> Get your bot token from https://discord.com/developers/applications")
@@ -245,15 +317,11 @@ def run_platform(target_platforms: list[str]):
         delay = get_platform_stagger_delay(p)
         logger.info(f"   ⏱️ Stagger schedule: [{p.upper()}] configured to start at +{delay}s")
 
-    bot = create_bot(target_platforms)
-
     try:
-        signal.signal(signal.SIGINT, lambda s, f: shutdown_handler(s, f, bot))
-        signal.signal(signal.SIGTERM, lambda s, f: shutdown_handler(s, f, bot))
-    except (NotImplementedError, ValueError):
-        pass
+        asyncio.run(_resilient_bot_supervisor(target_platforms))
+    except (KeyboardInterrupt, SystemExit):
+        logger.info("👋 Bot shutdown cleanly.")
 
-    bot.run(DISCORD_TOKEN, log_handler=None)
 
 
 def main():

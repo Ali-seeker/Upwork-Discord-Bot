@@ -48,6 +48,8 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 ├── ecosystem.config.js            # ⚙️ PM2 production configuration for clustered scaling
 ├── SCALING_STRATEGY.md            # 🚀 Canonical 30+ platform scaling blueprint
 ├── LAPTOP_RUNNER_GUIDE.md         # 💻 Windows laptop 24/7 setup guide (sleep & lid close settings)
+├── start_bot_resilient.bat        # 🛡️ Always-Alive Windows Watchdog (auto-reconnects on Wi-Fi loss/reboot)
+├── install_laptop_autostart.bat   # ⚙️ 1-Click installer to auto-start bot when Windows turns on
 ├── requirements.txt               # 📦 Project dependencies
 ├── brain.md                       # 🧠 System architecture documentation
 ├── claude.md                      # 🤖 Agent rulebook & new platform addition blueprint
@@ -59,6 +61,7 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 │   ├── translator.py              #   🌐 Auto-translation engine for foreign language posts (GTX + curl_cffi)
 │   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium sessions
 │   ├── scaling.py                 #   ⚡ Scaling helper (startup stagger, platform clusters, dynamic intervals)
+│   ├── resilience.py              #   🛡️ Network resilience engine (DNS socket probes, internet drop auto-pause & resume)
 │   └── formatter.py               #   Backward-compatible formatter shim
 │
 ├── upwork/                        # 🏢 Upwork platform package

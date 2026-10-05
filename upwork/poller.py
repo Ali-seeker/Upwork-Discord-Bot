@@ -25,6 +25,7 @@ from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
 from utils.job_filter import is_job_eligible
 from utils.scaling import wait_for_platform_stagger
+from utils.resilience import wait_for_internet_connection, handle_loop_exception
 from monitor import global_state
 from logger import get_logger
 
@@ -154,6 +155,11 @@ class UpworkPoller(commands.Cog):
                     logger.error(f"[UPWORK] ❌ Session refresh failed -- skipping '{label}'")
                     global_state["errors_last_hour"] += 1
                     continue
+            except Exception as net_err:
+                logger.warning(f"[UPWORK] ⚠️ Network/Fetch error for '{label}': {net_err}")
+                global_state["errors_last_hour"] += 1
+                await wait_for_internet_connection(check_interval=10.0)
+                continue
 
             if not jobs:
                 logger.info(f"[UPWORK] [Step 2/5] ℹ️ No jobs returned for '{label}'.")
@@ -291,6 +297,10 @@ class UpworkPoller(commands.Cog):
     @poll_upwork.before_loop
     async def before_poll(self):
         await wait_for_platform_stagger(self.bot, platform_name="upwork")
+
+    @poll_upwork.error
+    async def on_poll_error(self, error):
+        await handle_loop_exception("upwork", error, self.poll_upwork)
 
 
 async def setup(bot: commands.Bot, scraper=None, auth_manager=None):

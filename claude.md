@@ -48,6 +48,8 @@ E:\Upwork-Discord-Bot\
 ├── claude.md                      # 🤖 Agent rulebook & platform guide (this file)
 ├── SCALING_STRATEGY.md            # 🚀 30+ platform scaling strategy & operational blueprint
 ├── LAPTOP_RUNNER_GUIDE.md         # 💻 Windows laptop 24/7 setup guide (sleep & lid close settings)
+├── start_bot_resilient.bat        # 🛡️ Always-Alive Windows Watchdog (auto-reconnects on Wi-Fi loss/reboot)
+├── install_laptop_autostart.bat   # ⚙️ 1-Click installer to auto-start bot when Windows turns on
 ├── jobs.db                        # 🗄️ SQLite database containing platform tables (WAL mode active)
 │
 ├── utils/                         # 🧰 Global shared utilities
@@ -56,7 +58,8 @@ E:\Upwork-Discord-Bot\
 │   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget < 100, Intermediate, Verified, Proposals < 5)
 │   ├── translator.py              #   🌐 Global auto-translation engine for foreign language posts (GTX + curl_cffi)
 │   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium (keeps RAM < 1.5GB across 30+ platforms)
-│   └── scaling.py                 #   ⚡ Centralized scaling engine (startup stagger jitter, clusters, dynamic intervals)
+│   ├── scaling.py                 #   ⚡ Centralized scaling engine (startup stagger jitter, clusters, dynamic intervals)
+│   └── resilience.py              #   🛡️ Network resilience engine (DNS probes, internet drop auto-pause & resume)
 │
 └── upwork/                        # 🏢 Upwork platform package
     ├── __init__.py                #   Package init & setup helper
@@ -157,6 +160,21 @@ Implement a `commands.Cog` polling loop:
       await wait_for_platform_stagger(self.bot, platform_name="{platform}")
   ```
   *(This automatically slots the new platform into the 20-second startup stagger schedule, preventing network spikes and API rate limit storms across 30+ platforms).*
+- **Apply Loop Resilience & Network Pause (MANDATORY)**:
+  ```python
+  from utils.resilience import wait_for_internet_connection, handle_loop_exception
+
+  # In fetch try/except:
+  except Exception as e:
+      logger.warning(f"[{platform.upper()}] ⚠️ Fetch error: {e}")
+      await wait_for_internet_connection(check_interval=10.0)
+      continue
+
+  # Loop error handler at bottom of Cog:
+  @poll_{platform}.error
+  async def on_poll_error(self, error):
+      await handle_loop_exception("{platform}", error, self.poll_{platform})
+  ```
 - Post to `channel` using `send_with_retry` and create a details thread.
 
 ### Step 7: Create `{platform}/commands.py` (Optional)
@@ -241,7 +259,7 @@ You can run platforms in any combination:
 
 ```powershell
 # Compile-check all Python files
-python -m py_compile main.py discord_bot.py db.py logger.py monitor.py utils/discord_helpers.py utils/job_filter.py utils/translator.py utils/browser_lock.py utils/scaling.py upwork/config.py upwork/scraper.py upwork/auth_manager.py upwork/formatter.py upwork/poller.py upwork/commands.py guru/config.py guru/scraper.py guru/formatter.py guru/poller.py guru/commands.py freelancer/config.py freelancer/scraper.py freelancer/formatter.py freelancer/poller.py freelancer/commands.py freelancer/__init__.py peopleperhour/config.py peopleperhour/scraper.py peopleperhour/formatter.py peopleperhour/poller.py peopleperhour/commands.py peopleperhour/__init__.py truelancer/config.py truelancer/scraper.py truelancer/formatter.py truelancer/poller.py truelancer/commands.py truelancer/__init__.py facebook/config.py facebook/email_listener.py facebook/formatter.py facebook/poller.py facebook/commands.py facebook/__init__.py 99freelas/config.py 99freelas/scraper.py 99freelas/formatter.py 99freelas/poller.py 99freelas/commands.py 99freelas/__init__.py threads/config.py threads/scraper.py threads/formatter.py threads/poller.py threads/commands.py threads/__init__.py workana/config.py workana/scraper.py workana/formatter.py workana/poller.py workana/commands.py workana/__init__.py
+python -m py_compile main.py discord_bot.py db.py logger.py monitor.py utils/discord_helpers.py utils/job_filter.py utils/translator.py utils/browser_lock.py utils/scaling.py utils/resilience.py upwork/config.py upwork/scraper.py upwork/auth_manager.py upwork/formatter.py upwork/poller.py upwork/commands.py guru/config.py guru/scraper.py guru/formatter.py guru/poller.py guru/commands.py freelancer/config.py freelancer/scraper.py freelancer/formatter.py freelancer/poller.py freelancer/commands.py freelancer/__init__.py peopleperhour/config.py peopleperhour/scraper.py peopleperhour/formatter.py peopleperhour/poller.py peopleperhour/commands.py peopleperhour/__init__.py truelancer/config.py truelancer/scraper.py truelancer/formatter.py truelancer/poller.py truelancer/commands.py truelancer/__init__.py facebook/config.py facebook/email_listener.py facebook/formatter.py facebook/poller.py facebook/commands.py facebook/__init__.py 99freelas/config.py 99freelas/scraper.py 99freelas/formatter.py 99freelas/poller.py 99freelas/commands.py 99freelas/__init__.py threads/config.py threads/scraper.py threads/formatter.py threads/poller.py threads/commands.py threads/__init__.py workana/config.py workana/scraper.py workana/formatter.py workana/poller.py workana/commands.py workana/__init__.py
 
 # Run filter tests
 python -c "import sys; sys.path.insert(0, '.'); import scratch.test_job_filter"

@@ -25,6 +25,7 @@ from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
 from utils.job_filter import is_job_eligible
 from utils.scaling import wait_for_platform_stagger
+from utils.resilience import wait_for_internet_connection, handle_loop_exception
 from monitor import global_state
 from logger import get_logger
 
@@ -98,8 +99,9 @@ class PeoplePerHourPoller(commands.Cog):
             try:
                 jobs = await asyncio.to_thread(self.scraper.fetch_jobs, search_query, JOBS_PER_PAGE)
             except Exception as e:
-                logger.error(f"[PEOPLEPERHOUR] Error fetching PeoplePerHour jobs for '{label}': {e}")
+                logger.warning(f"[PEOPLEPERHOUR] ⚠️ Error fetching PeoplePerHour jobs for '{label}': {e}")
                 global_state["errors_last_hour"] += 1
+                await wait_for_internet_connection(check_interval=10.0)
                 continue
 
             if not jobs:
@@ -221,7 +223,8 @@ class PeoplePerHourPoller(commands.Cog):
 
     @poll_pph.error
     async def on_poll_pph_error(self, error):
-        logger.error(f"[PEOPLEPERHOUR] 💥 Unhandled error in poll_pph loop: {error}", exc_info=True)
+        await handle_loop_exception("peopleperhour", error, self.poll_pph)
+
 
 
 async def setup(bot: commands.Bot, scraper=None):

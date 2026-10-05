@@ -58,44 +58,46 @@ To ensure your laptop doesn't drop the internet connection when the screen is of
 
 ---
 
+## 🛡️ Crash-Proof & Always-Alive Protection
+
+The bot is equipped with a **Crash-Proof Supervisor** (`utils/resilience.py` and `start_bot_resilient.bat`) that handles all real-world edge cases:
+
+### Case 1: Wi-Fi Disconnects (Even for Hours)
+- If your home Wi-Fi drops or your router turns off for 5 minutes or 5 hours:
+  1. The bot detects network loss via socket DNS probes (`1.1.1.1` & `8.8.8.8`).
+  2. It logs: `[RESILIENCE] 📡 Internet connection dropped. Pausing bot operations...`
+  3. The bot **does not crash or exit**. It quietly pauses in the background without consuming CPU.
+  4. As soon as Wi-Fi reconnects, it logs `🟢 Internet restored!` and automatically resumes all platform polling loops and Discord alerts seamlessly.
+
+### Case 2: Laptop Turned Off / Abrupt Shutdown / Battery Dies
+- If your laptop turns off suddenly:
+  1. **Zero Data Corruption:** SQLite operates in Write-Ahead Logging (`WAL`) mode with automatic integrity checking (`verify_database_integrity()`) on boot. Any pending writes are safely recovered.
+  2. **Auto-Recovery on Turn-On:** Using `install_laptop_autostart.bat`, the watchdog automatically launches the moment Windows boots up, waits for Wi-Fi to establish, and starts the bot without you needing to do anything.
+
+### Case 3: System Sleep & Wake-Up
+- When your laptop wakes from sleep, Windows takes 5–10 seconds to re-acquire DHCP and connect to Wi-Fi. The bot gracefully handles the temporary socket delay and resumes polling.
+
+---
+
 ## 🚀 How to Run the Bot on Your Laptop
 
-### Method 1: Run All Platforms (Recommended)
-Open **PowerShell** or **Command Prompt** in the project directory:
+### Method 1: Double-Click the Always-Alive Watchdog (Recommended)
+Simply double-click **`start_bot_resilient.bat`** in the project folder.
+- It verifies internet connectivity.
+- Launches all platforms.
+- If anything ever stops or disconnects, it waits 10 seconds and automatically restarts!
+
+### Method 2: One-Click Auto-Start on Laptop Boot
+Double-click **`install_laptop_autostart.bat`**.
+- This automatically registers the watchdog in your Windows Startup folder.
+- Every time you turn on or restart your laptop, the bot will launch in the background automatically!
+*(To remove it later, simply double-click `uninstall_laptop_autostart.bat`).*
+
+### Method 3: Command Line (PowerShell)
 ```powershell
 cd E:\Upwork-Discord-Bot
 python main.py --all
 ```
-
-### Method 2: Run in Clusters (Separate Windows)
-- **Window 1 (Freelance Marketplaces):**
-  ```powershell
-  python main.py --cluster 1
-  ```
-- **Window 2 (Social & Latin America):**
-  ```powershell
-  python main.py --cluster 2
-  ```
-
----
-
-## 🔄 Optional: Automatically Start Bot on Windows Boot
-
-If you want the bot to automatically start running whenever you turn on or restart your laptop:
-
-1. Press `Win + R`, type:
-   ```text
-   shell:startup
-   ```
-   and press **Enter**. This opens your Windows Startup folder.
-2. Inside that folder, right-click ➔ **New** ➔ **Shortcut**.
-3. For the target, enter:
-   ```text
-   cmd.exe /c "cd /d E:\Upwork-Discord-Bot && python main.py --all"
-   ```
-4. Name the shortcut `Start Discord Bot` and click **Finish**.
-
-Now whenever your laptop turns on, the bot will launch automatically.
 
 ---
 

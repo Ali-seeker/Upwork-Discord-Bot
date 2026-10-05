@@ -22,6 +22,7 @@ from utils.discord_helpers import send_with_retry, split_message, get_or_create_
 from utils.translator import translate_job_to_english
 from utils.job_filter import is_job_eligible
 from utils.scaling import wait_for_platform_stagger
+from utils.resilience import wait_for_internet_connection, handle_loop_exception
 from monitor import global_state
 from logger import get_logger
 
@@ -93,8 +94,9 @@ class Freelance99Poller(commands.Cog):
             try:
                 jobs = await asyncio.to_thread(self.scraper.fetch_jobs, search_query, JOBS_PER_PAGE)
             except Exception as e:
-                logger.error(f"[99FREELAS] Error fetching 99freelas jobs for '{label}': {e}")
+                logger.warning(f"[99FREELAS] ⚠️ Error fetching 99freelas jobs for '{label}': {e}")
                 global_state["errors_last_hour"] += 1
+                await wait_for_internet_connection(check_interval=10.0)
                 continue
 
             if not jobs:
@@ -217,3 +219,8 @@ class Freelance99Poller(commands.Cog):
     @poll_99freelas.before_loop
     async def before_poll(self):
         await wait_for_platform_stagger(self.bot, platform_name="99freelas")
+
+    @poll_99freelas.error
+    async def on_poll_99freelas_error(self, error):
+        await handle_loop_exception("99freelas", error, self.poll_99freelas)
+

@@ -49,14 +49,37 @@ def get_platform_table(platform: str = "upwork") -> str:
     return f"{clean}_jobs" if clean else "upwork_jobs"
 
 
+def verify_database_integrity() -> bool:
+    """
+    Checks database integrity and checkpoints WAL log upon boot.
+    Safely recovers from any abrupt laptop shutdowns or power losses.
+    """
+    try:
+        conn = _get_connection()
+        try:
+            cur = conn.execute("PRAGMA quick_check;")
+            res = cur.fetchone()[0]
+            if res != "ok":
+                logger.warning(f"🗄️ Database quick_check returned: {res}")
+            conn.execute("PRAGMA wal_checkpoint(PASSIVE);")
+            return True
+        finally:
+            conn.close()
+    except Exception as e:
+        logger.error(f"🗄️ Database integrity verification warning: {e}")
+        return False
+
+
 def init_db(platform: str = "upwork") -> None:
     """
     Initializes the database table for a specific platform.
     Also handles backward-compatible migration from legacy 'jobs' table to 'upwork_jobs'.
     """
+    verify_database_integrity()
     table_name = get_platform_table(platform)
     conn = _get_connection()
     try:
+
         # Create platform table if it doesn't exist
         conn.execute(f"""
             CREATE TABLE IF NOT EXISTS [{table_name}] (

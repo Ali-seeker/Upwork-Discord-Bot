@@ -26,6 +26,7 @@ from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
 from utils.translator import translate_job_to_english
 from utils.scaling import wait_for_platform_stagger
+from utils.resilience import wait_for_internet_connection, handle_loop_exception
 from monitor import global_state
 from logger import get_logger
 
@@ -102,15 +103,17 @@ class FacebookPoller(commands.Cog):
             try:
                 posts = await asyncio.to_thread(self.scraper.fetch_notifications)
             except Exception as e:
-                logger.error(f"[FACEBOOK] Error scraping notifications feed: {e}")
+                logger.warning(f"[FACEBOOK] ⚠️ Error scraping notifications feed: {e}")
                 global_state["errors_last_hour"] += 1
+                await wait_for_internet_connection(check_interval=10.0)
         elif use_email:
             logger.info("[FACEBOOK] [Step 1/5] 📬 Checking inbox for new Facebook group notification emails...")
             try:
                 posts = await asyncio.to_thread(self.listener.fetch_new_posts)
             except Exception as e:
-                logger.error(f"[FACEBOOK] Error fetching notification emails: {e}")
+                logger.warning(f"[FACEBOOK] ⚠️ Error fetching notification emails: {e}")
                 global_state["errors_last_hour"] += 1
+                await wait_for_internet_connection(check_interval=10.0)
 
         if not posts:
             logger.info("[FACEBOOK] [Step 2/5] ℹ️ No new unposted Facebook group notifications found.")
@@ -217,7 +220,8 @@ class FacebookPoller(commands.Cog):
 
     @poll_facebook.error
     async def on_poll_facebook_error(self, error):
-        logger.error(f"[FACEBOOK] 💥 Unhandled error in poll_facebook loop: {error}", exc_info=True)
+        await handle_loop_exception("facebook", error, self.poll_facebook)
+
 
 
 async def setup(bot: commands.Bot, listener=None):

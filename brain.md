@@ -137,6 +137,8 @@ E:\Upwork-Discord-Bot\
 ├── claude.md                      # 🤖 AGENT RULEBOOK & NEW PLATFORM ADDITION BLUEPRINT.
 ├── SCALING_STRATEGY.md            # 🚀 30+ PLATFORM SCALING STRATEGY & OPERATIONAL BLUEPRINT.
 ├── LAPTOP_RUNNER_GUIDE.md         # 💻 WINDOWS LAPTOP 24/7 SETUP GUIDE (sleep & lid close settings).
+├── start_bot_resilient.bat        # 🛡️ ALWAYS-ALIVE WINDOWS WATCHDOG (auto-reconnects on Wi-Fi loss/reboot).
+├── install_laptop_autostart.bat   # ⚙️ 1-CLICK INSTALLER to auto-start bot when Windows turns on.
 ├── jobs.db                        # 🗄️ SQLITE DATABASE containing platform tables (WAL mode active).
 │
 ├── utils/                         # 🧰 GLOBAL SHARED UTILITIES
@@ -148,6 +150,7 @@ E:\Upwork-Discord-Bot\
 │   │                              #   Translates non-English posts (PT, JA, ES, etc.) to English before posting.
 │   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium (keeps RAM < 1.5GB across 30+ platforms).
 │   ├── scaling.py                 #   ⚡ Centralized scaling engine (startup stagger jitter, clusters, dynamic intervals).
+│   ├── resilience.py              #   🛡️ Network resilience engine (DNS socket probes, internet drop auto-pause & resume).
 │   └── formatter.py               #   Backward-compatible shim re-exporting formatters.
 │
 ├── upwork/                        # 🏢 UPWORK PLATFORM PACKAGE
