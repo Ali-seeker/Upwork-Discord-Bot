@@ -3,24 +3,9 @@
     "channel_id": "1555463182116720694",
     "tracked_queries": [
         {
-            "query": "hiring developer",
-            "url": "https://www.threads.net/search?q=hiring+developer&serp_type=default&filter=recent",
-            "label": "Hiring Developer"
-        },
-        {
-            "query": "freelance project",
-            "url": "https://www.threads.net/search?q=freelance+project&serp_type=default&filter=recent",
-            "label": "Freelance Project"
-        },
-        {
-            "query": "looking for developer",
-            "url": "https://www.threads.net/search?q=looking+for+developer&serp_type=default&filter=recent",
-            "label": "Looking for Developer"
-        },
-        {
-            "query": "job vacancy",
-            "url": "https://www.threads.net/search?q=job+vacancy&serp_type=default&filter=recent",
-            "label": "Job Vacancy"
+            "query": "automation",
+            "url": "https://www.threads.net/search?q=automation&serp_type=default&filter=recent",
+            "label": "Automation"
         }
     ],
     "fetch_interval": 300,

@@ -23,6 +23,7 @@ from truelancer.formatter import (
 )
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
+from utils.job_filter import is_job_eligible
 from monitor import global_state
 from logger import get_logger
 
@@ -127,13 +128,20 @@ class TruelancerPoller(commands.Cog):
 
                     is_update = stored_hash is not None and stored_hash != current_hash
                     save_job(job, url_source, current_hash, platform="truelancer")
-                    new_count += 1
-                    total_new_count += 1
 
                     status_prefix = "🔄 [UPDATE]" if is_update else "✨ [NEW]"
                     logger.info(
                         f"[TRUELANCER] [Step 4/5] 💾 {status_prefix} Saved to 'truelancer_jobs': {job_id} | {title[:40]}"
                     )
+
+                    # Check mandatory freelance filter criteria
+                    eligible, reason = is_job_eligible(job, platform="truelancer")
+                    if not eligible:
+                        logger.info(f"[TRUELANCER] ⏭️ Ignored job '{job_id}' ({reason})")
+                        continue
+
+                    new_count += 1
+                    total_new_count += 1
 
                     content, embed = format_truelancer_job_message(
                         job=job,

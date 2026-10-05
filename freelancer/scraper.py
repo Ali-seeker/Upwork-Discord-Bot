@@ -124,6 +124,12 @@ class FreelancerScraper:
         bid_stats = raw_p.get("bid_stats", {}) or {}
         bids_count = str(bid_stats.get("bid_count", 0))
 
+        is_payment_verified = bool(
+            raw_p.get("is_escrow_project")
+            or raw_p.get("requires_upfront_funding")
+            or raw_p.get("active_prepaid_milestone")
+        )
+
         return {
             "job_id": pid,
             "title": title,
@@ -132,6 +138,8 @@ class FreelancerScraper:
             "skills": skills,
             "posted_time": time_submitted,
             "bids_count": bids_count,
+            "proposals_count": bids_count,
+            "payment_verified": is_payment_verified,
             "project_type": "Fixed Price" if project_type == "fixed" else "Hourly Project",
             "url": project_url,
             "currency": currency_code,

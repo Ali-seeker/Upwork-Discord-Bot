@@ -23,6 +23,7 @@ from upwork.auth_manager import AuthManager, SessionExpiredError
 from upwork.formatter import format_job_message, format_thread_details
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
+from utils.job_filter import is_job_eligible
 from monitor import global_state
 from logger import get_logger
 
@@ -205,7 +206,12 @@ class UpworkPoller(commands.Cog):
                             )
                         except Exception as e:
                             logger.debug(f"[UPWORK] Failed to fetch job details for {job_id}: {e}")
-                            details = {}
+                    # Check mandatory freelance filter criteria
+                    job_to_evaluate = {**job, **details}
+                    eligible, reason = is_job_eligible(job_to_evaluate, platform="upwork")
+                    if not eligible:
+                        logger.info(f"[UPWORK] ⏭️ Ignored job '{job_id}' ({reason})")
+                        continue
 
                     new_count += 1
                     total_new_count += 1

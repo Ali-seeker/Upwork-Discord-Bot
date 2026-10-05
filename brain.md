@@ -140,6 +140,7 @@ E:\Upwork-Discord-Bot\
 │   ├── __init__.py                #   Exports common utilities.
 │   ├── discord_helpers.py         #   send_with_retry (429 handling), split_message, format_relative_time,
 │   │                              #   get_or_create_platform_channel (single channel management).
+│   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget < 100, Intermediate, Verified, Proposals < 5).
 │   ├── translator.py              #   🌐 Global auto-translation engine (GTX endpoint via curl_cffi Chrome 124).
 │   │                              #   Translates non-English posts (PT, JA, ES, etc.) to English before posting.
 │   └── formatter.py               #   Backward-compatible shim re-exporting formatters.
@@ -346,3 +347,19 @@ Every poller loop logs 5 numbered steps prefixed by `[{PLATFORM}]`:
 - **Database Concurrency:** SQLite in WAL mode (`PRAGMA journal_mode=WAL;` and `timeout=30.0`) provides non-blocking concurrent reads and writes.
 - **Browser Mutex:** Use a global lock for Chromium session refresh so at most one browser runs at any given second.
 - **Process Management:** Run grouped platform clusters via PM2 or Docker Compose for crash isolation and auto-restart.
+
+---
+
+## 8. Mandatory Freelance Filtering Rules (All Current & Future 30+ Platforms)
+
+Before ANY freelance job is sent to Discord, it MUST pass **ALL 4** of the following criteria evaluated via `utils.job_filter.is_job_eligible(job, platform)`:
+
+1. 💰 **Budget < 100**: The numeric value of the job budget / rate ceiling must be strictly `< 100` (e.g. `$50`, `$15-$45/hr`, `£80`, `Menos de USD 50`). Projects with budget `>= 100`, or where budget is missing/negotiable ("A combinar", "Negotiable"), **MUST be ignored**.
+2. 🎯 **Skill Level == Intermediate**: The required experience / skill level must be Intermediate (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Jobs for Entry Level / Beginners or Experts / Seniors **MUST be ignored**.
+3. 💳 **Client Payment Verified**: The client must have a verified payment method or pre-funded deposit on file (`payment_verified == True`, `isPreFundedJob == True`, or escrow/deposit). Unverified clients **MUST be ignored**.
+4. 📬 **Proposals < 5**: The project must have strictly fewer than 5 proposals / bids / quotes / applicants (`0`, `1`, `2`, `3`, or `4`). Jobs with 5 or more proposals **MUST be ignored**.
+
+### Critical Architecture Rules:
+- 🔒 **ALL CHECKS MANDATORY**: Every check must evaluate to `True`. If even one check fails, the job **MUST be ignored** and never sent to Discord.
+- 🚫 **EXCLUDED PLATFORMS**: These 4 filters apply **ONLY to freelance job marketplaces**. They do **NOT** apply to social post extraction platforms (`facebook` and `threads`), where raw community posts are monitored.
+- 🔑 **SINGLE QUERY IN `config.json`**: Every platform's `config.json` MUST configure only a single tracked query called `"automation"`.

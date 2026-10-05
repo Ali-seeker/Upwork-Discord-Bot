@@ -163,6 +163,8 @@ class PeoplePerHourScraper:
 
                 url = attr.get("url") or f"{PPH_BASE_URL}/freelance-jobs/{pid}"
 
+                is_pre_funded = bool(attr.get("isPreFundedJob", False))
+
                 parsed_jobs.append({
                     "job_id": pid,
                     "title": title,
@@ -171,6 +173,8 @@ class PeoplePerHourScraper:
                     "skills": skills,
                     "posted_time": posted_dt,
                     "proposal_count": proposal_count,
+                    "proposals_count": proposal_count,
+                    "payment_verified": is_pre_funded,
                     "project_type": type_label,
                     "url": url,
                     "currency": currency,

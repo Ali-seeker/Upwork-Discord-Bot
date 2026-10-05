@@ -69,10 +69,27 @@ E:\Upwork-Discord-Bot\
 3. **Single Channel Per Platform**: All jobs from any given platform (regardless of keyword/query) are sent to a single dedicated channel named after that platform (e.g. `#upwork`, `#guru`, `#peopleperhour`). The matched keyword is tagged in the job embed.
 4. **Dedicated DB Table Per Platform**: Every platform has its own table in `jobs.db` (`{platform}_jobs`), preventing cross-platform collision.
 5. **No Selenium Private Job Verification**: Upwork private job inspection via Selenium has been removed. Listings are processed and de-duplicated directly via content hashing (`sha256` of `title|description|budget`).
+6. **Centralized Job Quality Filter (`utils/job_filter.py`)**: All freelance platforms filter incoming jobs through `is_job_eligible` before broadcasting to Discord.
 
 ---
 
-## 4. Blueprint: How to Add a New Freelancing Platform (e.g. Guru, PeoplePerHour)
+## 4. Mandatory Freelance Job Filtering Rules (All Current & Future 30+ Platforms)
+
+Before ANY freelance job is sent to Discord, it MUST pass **ALL 4** of the following criteria evaluated via `utils.job_filter.is_job_eligible(job, platform)`:
+
+1. 💰 **Budget < 100**: The numeric value of the job budget / rate ceiling must be strictly `< 100` (e.g., `$50`, `$15-$45/hr`, `£80`, `Menos de USD 50`). Projects with budget `>= 100`, or where budget is missing/negotiable ("A combinar", "Negotiable"), **MUST be ignored**.
+2. 🎯 **Skill Level == Intermediate**: The required experience / skill level must be Intermediate (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Jobs for Entry Level / Beginners or Experts / Seniors **MUST be ignored**.
+3. 💳 **Client Payment Verified**: The client must have a verified payment method or pre-funded deposit on file (`payment_verified == True`, `isPreFundedJob == True`, or escrow/deposit). Unverified clients **MUST be ignored**.
+4. 📬 **Proposals < 5**: The project must have strictly fewer than 5 proposals / bids / quotes / applicants (`0`, `1`, `2`, `3`, or `4`). Jobs with 5 or more proposals **MUST be ignored**.
+
+### Critical Platform Rules:
+- 🔒 **ALL CHECKS MANDATORY**: Every check must evaluate to `True`. If even one check fails, the job **MUST be ignored** and never sent to Discord.
+- 🚫 **EXCLUDED PLATFORMS**: These 4 filters apply **ONLY to freelance job marketplaces**. They do **NOT** apply to social post extraction platforms (`facebook` and `threads`), where raw community posts are monitored.
+- 🔑 **SINGLE QUERY IN `config.json`**: Every platform's `config.json` MUST configure only a single tracked query called `"automation"`.
+
+---
+
+## 5. Blueprint: How to Add a New Freelancing Platform (e.g. Guru, PeoplePerHour)
 
 When it is time to add another freelancing platform, follow this exact step-by-step checklist:
 
@@ -80,27 +97,27 @@ When it is time to add another freelancing platform, follow this exact step-by-s
 Create a new folder in the root named after the platform: `{platform}/` (e.g. `guru/` or `peopleperhour/`).
 
 ### Step 2: Create `{platform}/config.json`
-Configure the dedicated channel name and tracked search queries:
+Configure the dedicated channel name and the single tracked search query `"automation"`:
 ```json
 {
-    "channel_name": "guru",
+    "channel_name": "{platform}",
     "channel_id": "",
     "tracked_queries": [
-        { "query": "Python", "label": "Python" },
-        { "query": "React", "label": "React" }
+        { "query": "automation", "label": "Automation" }
     ],
-    "fetch_interval": 30
+    "fetch_interval": 300,
+    "jobs_per_page": 20
 }
 ```
 
 ### Step 3: Create `{platform}/config.py`
-Load environment variables from root `.env` (e.g. `GURU_API_KEY` or credentials), read `{platform}/config.json`, and define tracker mutation functions (`add_new_tracker`, `remove_tracker_by_label`, `set_channel_id`).
+Load environment variables from root `.env` (e.g. `{PLATFORM}_API_KEY` or credentials), read `{platform}/config.json`, and define tracker mutation functions (`add_new_tracker`, `remove_tracker_by_label`, `set_channel_id`).
 
 ### Step 4: Create `{platform}/scraper.py`
 Implement the platform's HTTP client or scraper:
 - Method `fetch_jobs(query: str) -> list[dict]`
 - Ensure `parse_job(raw)` normalizes data into standard dictionary keys:
-  `job_id, title, description, budget, skills, posted_time` (plus platform specifics like url).
+  `job_id, title, description, budget, skills, posted_time, proposals_count, payment_verified, experience_level` (plus platform specifics like `url`).
 
 ### Step 5: Create `{platform}/formatter.py`
 Build the Discord presentation:
@@ -114,7 +131,16 @@ Implement a `commands.Cog` polling loop:
   `channel = await get_or_create_platform_channel(bot, platform_name="{platform}", preferred_channel_id=CHANNEL_ID, save_id_callback=set_channel_id)`
 - Compute content hash: `hashlib.sha256(f"{title}|{description}|{budget}".encode("utf-8")).hexdigest()`.
 - Check de-duplication: `db.get_job_hash(job_id, query, platform="{platform}")`.
-- Save job: `db.save_job(job, query, current_hash, platform="{platform}")`.
+- Save job to SQLite: `db.save_job(job, query, current_hash, platform="{platform}")`.
+- **Apply Freelance Job Filter**:
+  ```python
+  from utils.job_filter import is_job_eligible
+
+  eligible, reason = is_job_eligible(job, platform="{platform}")
+  if not eligible:
+      logger.info(f"[{platform.upper()}] ⏭️ Ignored job '{job_id}' ({reason})")
+      continue
+  ```
 - Post to `channel` using `send_with_retry` and create a details thread.
 
 ### Step 7: Create `{platform}/commands.py` (Optional)
@@ -140,7 +166,7 @@ When `main.py` boots, `db.init_db("{platform}")` automatically creates the `{pla
 
 ---
 
-## 5. Execution Modes
+## 6. Execution Modes
 
 You can run platforms in any combination:
 
@@ -175,11 +201,14 @@ You can run platforms in any combination:
 
 ---
 
-## 6. Verification Commands
+## 7. Verification Commands
 
 ```powershell
 # Compile-check all Python files
-python -m py_compile main.py discord_bot.py db.py logger.py monitor.py utils/discord_helpers.py upwork/config.py upwork/scraper.py upwork/auth_manager.py upwork/formatter.py upwork/poller.py upwork/commands.py guru/config.py guru/scraper.py guru/formatter.py guru/poller.py guru/commands.py freelancer/config.py freelancer/scraper.py freelancer/formatter.py freelancer/poller.py freelancer/commands.py freelancer/__init__.py peopleperhour/config.py peopleperhour/scraper.py peopleperhour/formatter.py peopleperhour/poller.py peopleperhour/commands.py peopleperhour/__init__.py truelancer/config.py truelancer/scraper.py truelancer/formatter.py truelancer/poller.py truelancer/commands.py truelancer/__init__.py facebook/config.py facebook/email_listener.py facebook/formatter.py facebook/poller.py facebook/commands.py facebook/__init__.py 99freelas/config.py 99freelas/scraper.py 99freelas/formatter.py 99freelas/poller.py 99freelas/commands.py 99freelas/__init__.py threads/config.py threads/scraper.py threads/formatter.py threads/poller.py threads/commands.py threads/__init__.py test_threads_sync.py
+python -m py_compile main.py discord_bot.py db.py logger.py monitor.py utils/discord_helpers.py utils/job_filter.py utils/translator.py upwork/config.py upwork/scraper.py upwork/auth_manager.py upwork/formatter.py upwork/poller.py upwork/commands.py guru/config.py guru/scraper.py guru/formatter.py guru/poller.py guru/commands.py freelancer/config.py freelancer/scraper.py freelancer/formatter.py freelancer/poller.py freelancer/commands.py freelancer/__init__.py peopleperhour/config.py peopleperhour/scraper.py peopleperhour/formatter.py peopleperhour/poller.py peopleperhour/commands.py peopleperhour/__init__.py truelancer/config.py truelancer/scraper.py truelancer/formatter.py truelancer/poller.py truelancer/commands.py truelancer/__init__.py facebook/config.py facebook/email_listener.py facebook/formatter.py facebook/poller.py facebook/commands.py facebook/__init__.py 99freelas/config.py 99freelas/scraper.py 99freelas/formatter.py 99freelas/poller.py 99freelas/commands.py 99freelas/__init__.py threads/config.py threads/scraper.py threads/formatter.py threads/poller.py threads/commands.py threads/__init__.py workana/config.py workana/scraper.py workana/formatter.py workana/poller.py workana/commands.py workana/__init__.py
+
+# Run filter tests
+python -c "import sys; sys.path.insert(0, '.'); import scratch.test_job_filter"
 
 # CLI help validation
 python main.py --help
@@ -190,7 +219,7 @@ python -c "import db; print(db.get_all_job_counts())"
 
 ---
 
-## 7. Git & Documentation Workflow (Mandatory Before Every Push)
+## 8. Git & Documentation Workflow (Mandatory Before Every Push)
 
 Before running `git push` to GitHub:
 1. 📝 **Update `README.md`**: Document any new platform capabilities, configuration options, timestamp formats, or CLI flags.
@@ -201,13 +230,16 @@ Before running `git push` to GitHub:
 
 ---
 
-## 8. Final Checklist Before You Finish
+## 9. Final Checklist Before You Finish
 
 - [ ] Read `claude.md` + `brain.md` before making edits
 - [ ] No secrets exposed, logged, or committed in `.env`
 - [ ] Platform code isolated in its `{platform}/` directory
 - [ ] Each platform uses its dedicated single channel (`#{platform}`) and DB table (`{platform}_jobs`)
 - [ ] Terminal logs clearly specify every step and prefix with `[{PLATFORM}]`
+- [ ] Freelance jobs strictly pass all 4 filters (Budget < 100, Intermediate level, Verified payment, Proposals < 5)
+- [ ] Social platforms (Facebook, Threads) bypass freelance filtering
+- [ ] Single query `"automation"` configured in all platforms' `config.json`
 - [ ] `brain.md` and `claude.md` updated and kept in root
 - [ ] **Always update `README.md` before pushing to GitHub**
 - [ ] `python -m py_compile` passes cleanly

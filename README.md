@@ -18,6 +18,13 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
   - **99freelas:** Ultra-fast SSR HTML scraper (`curl_cffi` with Chrome 124 TLS impersonation) for Brazil's top freelance network. Extracts exact millisecond epoch timestamps (`cp-datetime`), experience levels, client details, and proposal counts with zero tokens, cookies, or Selenium.
   - **Threads:** High-speed Meta Threads search monitor extracting latest posts, author details, like counts, and direct links without requiring official API tokens.
   - **Workana:** High-speed native JSON search client (`&format=json` via `curl_cffi` Chrome 124) for Latin America's premier freelance network. Extracts client country, payment verification, proposal count, and budget with zero Selenium, zero tokens, and automatic Spanish/Portuguese-to-English translation.
+- **🛡️ Strict Quality & Budget Filtering (`utils/job_filter.py`):** Centralized validation engine that guarantees high-conversion, relevant freelance opportunities across all platforms. Every freelance job must satisfy ALL 4 strict conditions before being posted to Discord:
+  1. **Budget < 100:** Numeric budget ceiling must be strictly `< 100` (e.g. $50, $15-$45/hr, £80, Menos de USD 50). Missing or >= 100 budgets are ignored.
+  2. **Skill Level == Intermediate:** Requires Intermediate experience (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Entry-level and expert jobs are ignored.
+  3. **Client Payment Verified:** Client must have a verified payment method or pre-funded deposit on file (`payment_verified == True`).
+  4. **Proposals < 5:** Total proposals / bids / quotes / applicants must be strictly `< 5` (`0`, `1`, `2`, `3`, or `4`).
+  *(Note: Social post extraction platforms like Facebook and Threads bypass this filter).*
+- **🔑 Standardized Single Query (`automation`):** Every platform tracks the unified query `"automation"` for laser-focused relevance across all marketplaces.
 - **🌐 Automatic Language Translation:** Integrated, zero-dependency translation engine (`utils/translator.py`) powered by `curl_cffi` with Chrome 124 TLS fingerprinting. Automatically detects posts written in foreign languages (Portuguese, Japanese, Spanish, etc.) and translates title + description into fluent English before dispatching to Discord, while providing a language indicator badge and original text preview in the discussion thread.
 - **Flexible Execution Modes:** Run a single platform, run all platforms together in a single process, or run platforms concurrently in separate terminals.
 - **Interactive Discussion Threads:** Creates a thread under each posted job with full client statistics, budget information, full description, and direct apply links.
@@ -39,6 +46,7 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 │
 ├── utils/                         # 🧰 Shared cross-platform utilities
 │   ├── discord_helpers.py         #   Retry logic, message chunking, timestamp parsing, channel creation
+│   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget < 100, Intermediate, Verified, Proposals < 5)
 │   ├── translator.py              #   🌐 Auto-translation engine for foreign language posts (GTX + curl_cffi)
 │   └── formatter.py               #   Backward-compatible formatter shim
 │

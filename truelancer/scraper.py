@@ -179,6 +179,8 @@ class TruelancerScraper:
 
                 url = p.get("link") or f"{TRUELANCER_BASE_URL}/freelance-project/{pid}"
 
+                is_deposit_verified = bool(p.get("deposit") or p.get("isEnterpriseJob", False) or p.get("is_verified", False))
+
                 parsed_jobs.append({
                     "job_id": pid,
                     "title": title,
@@ -187,6 +189,8 @@ class TruelancerScraper:
                     "skills": skills_str,
                     "posted_time": posted_dt,
                     "proposal_count": proposals_count,
+                    "proposals_count": proposals_count,
+                    "payment_verified": is_deposit_verified,
                     "project_type": job_type,
                     "url": url,
                     "currency": currency,

@@ -177,6 +177,10 @@ class Freelance99Scraper:
 
             # Budget
             budget = "A combinar / Por proposta"
+            is_client_verified = bool(
+                item.select_one(".icon-verificado, .cliente-verificado, .fa-check-circle, .verified")
+                or "verificado" in client_info.lower()
+            )
 
             jobs.append({
                 "job_id": job_id,
@@ -189,6 +193,7 @@ class Freelance99Scraper:
                 "epoch_sec": epoch_sec,
                 "experience_level": experience_level or "Não especificado",
                 "proposals_count": proposals_count,
+                "payment_verified": is_client_verified,
                 "client_name": client_name or "Anônimo",
                 "search_query": search_query,
             })

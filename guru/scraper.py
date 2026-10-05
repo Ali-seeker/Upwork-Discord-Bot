@@ -150,6 +150,8 @@ class GuruScraper:
                 skills_list = [s.text.strip() for s in card.select(".skillsList__skill") if s.text.strip()]
                 skills = ", ".join(skills_list)
 
+                has_verif = bool(card.select_one(".verified, .badge--verified, [class*='verif']") or "verified" in card.text.lower())
+
                 parsed_jobs.append({
                     "job_id": str(gid),
                     "title": title,
@@ -158,6 +160,8 @@ class GuruScraper:
                     "skills": skills,
                     "posted_time": posted_time,
                     "quotes_count": quotes_count,
+                    "proposals_count": quotes_count,
+                    "payment_verified": has_verif,
                     "url": job_url,
                 })
             except Exception as e:

@@ -22,6 +22,7 @@ from freelancer.formatter import (
 )
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
+from utils.job_filter import is_job_eligible
 from monitor import global_state
 from logger import get_logger
 
@@ -134,6 +135,12 @@ class FreelancerPoller(commands.Cog):
                     # Save to freelancer_jobs table in SQLite
                     save_job(job, url_source, current_hash, platform="freelancer")
                     logger.info(f"[FREELANCER] [Step 4/5] 💾 {prefix} Saved to 'freelancer_jobs': {job_id} | {title[:50]}")
+
+                    # Check mandatory freelance filter criteria
+                    eligible, reason = is_job_eligible(job, platform="freelancer")
+                    if not eligible:
+                        logger.info(f"[FREELANCER] ⏭️ Ignored job '{job_id}' ({reason})")
+                        continue
 
                     new_count += 1
                     total_new_count += 1

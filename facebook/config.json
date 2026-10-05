@@ -3,8 +3,8 @@
     "channel_id": "1554376011783602254",
     "tracked_queries": [
         {
-            "query": "all",
-            "label": "All Posts"
+            "query": "automation",
+            "label": "Automation"
         }
     ],
     "tracked_groups": [],

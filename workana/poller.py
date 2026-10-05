@@ -20,6 +20,7 @@ from workana.formatter import format_workana_job_message, format_workana_thread_
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
 from utils.translator import translate_job_to_english
+from utils.job_filter import is_job_eligible
 from monitor import global_state
 from logger import get_logger
 
@@ -131,6 +132,12 @@ class WorkanaPoller(commands.Cog):
                     # Save to [workana_jobs] table in SQLite
                     save_job(job, url_source, current_hash, platform="workana")
                     logger.info(f"[WORKANA] [Step 4/5] 💾 {prefix} Saved to 'workana_jobs': {job_id} | {title[:50]}")
+
+                    # Check mandatory freelance filter criteria
+                    eligible, reason = is_job_eligible(job, platform="workana")
+                    if not eligible:
+                        logger.info(f"[WORKANA] ⏭️ Ignored job '{job_id}' ({reason})")
+                        continue
 
                     new_count += 1
                     total_new_count += 1

@@ -3,24 +3,9 @@
     "channel_id": "1555521027533049926",
     "tracked_queries": [
         {
-            "query": "Python",
-            "url": "https://www.workana.com/jobs?query=Python&format=json",
-            "label": "Python"
-        },
-        {
-            "query": "React",
-            "url": "https://www.workana.com/jobs?query=React&format=json",
-            "label": "React"
-        },
-        {
-            "query": "Web Development",
-            "url": "https://www.workana.com/jobs?query=Web+Development&format=json",
-            "label": "Web Development"
-        },
-        {
-            "query": "Mobile",
-            "url": "https://www.workana.com/jobs?query=Mobile&format=json",
-            "label": "Mobile App"
+            "query": "automation",
+            "url": "https://www.workana.com/jobs?query=automation&format=json",
+            "label": "Automation"
         }
     ],
     "fetch_interval": 300,
