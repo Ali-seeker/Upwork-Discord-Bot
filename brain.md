@@ -124,12 +124,26 @@ main.py (CLI entry point)  [--platform <name> / --all]
    │      - De-duplication: sha256(title | description | budget)
    │      - Format: DevOffer Amber embed (0xF59E0B) + untruncated detail thread
    │
-   └─ [IWORKFREELANCER POLLER]
-          - Channel: #iworkfreelancer (auto-created if not found)
-          - Scraper: Direct REST API client (curl_cffi Chrome 124)
-          - DB Table: iworkfreelancer_jobs
+   ├─ [IWORKFREELANCER POLLER]
+   │      - Channel: #iworkfreelancer (auto-created if not found)
+   │      - Scraper: Direct REST API client (curl_cffi Chrome 124)
+   │      - DB Table: iworkfreelancer_jobs
+   │      - De-duplication: sha256(title | description | budget)
+   │      - Format: iWork Emerald Green embed (0x00A86B) + untruncated detail thread
+   │
+   ├─ [FREELANCEXCHAIN POLLER]
+   │      - Channel: #freelancexchain (auto-created if not found)
+   │      - Scraper: Headless Chromium / Smart Escrow DOM scraper
+   │      - DB Table: freelancexchain_jobs
+   │      - De-duplication: sha256(title | description | budget)
+   │      - Format: Web3 Cyan embed (0x00E5FF) + untruncated detail thread
+   │
+   └─ [SEEMERCE POLLER]
+          - Channel: #seemerce (auto-created if not found)
+          - Scraper: Direct HTTP server-rendered card scraper (curl_cffi Chrome 124)
+          - DB Table: seemerce_jobs
           - De-duplication: sha256(title | description | budget)
-          - Format: iWork Emerald Green embed (0x00A86B) + untruncated detail thread
+          - Format: Seemerce Emerald/Teal embed (0x0D9488) + auto-translated English & Persian detail thread
 ```
 
 ---

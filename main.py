@@ -113,6 +113,10 @@ AVAILABLE_PLATFORMS = {
         "name": "FreelanceXchain",
         "setup": lambda bot: _setup_freelancexchain_platform(bot),
     },
+    "seemerce": {
+        "name": "Seemerce",
+        "setup": lambda bot: _setup_seemerce_platform(bot),
+    },
 }
 
 
@@ -193,6 +197,12 @@ async def _setup_freelancexchain_platform(bot: commands.Bot):
     """Sets up FreelanceXchain platform components."""
     from freelancexchain import setup_freelancexchain
     await setup_freelancexchain(bot)
+
+
+async def _setup_seemerce_platform(bot: commands.Bot):
+    """Sets up Seemerce platform components."""
+    from seemerce import setup_seemerce
+    await setup_seemerce(bot)
 
 
 # ---------------------------------------------------------------------------
