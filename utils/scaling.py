@@ -26,8 +26,8 @@ _PLATFORM_REGISTRY: list[str] = []
 # Predefined platform clusters for multi-terminal or PM2 scaling
 PLATFORM_CLUSTERS = {
     1: ["upwork", "guru", "freelancer", "peopleperhour", "truelancer", "99freelas"],
-    2: ["workana", "threads", "facebook", "zinnhub"],
-    3: [],  # Allocated for future platforms 11–15
+    2: ["workana", "threads", "facebook", "zinnhub", "devoffer"],
+    3: [],  # Allocated for future platforms 12–15
     4: [],  # Allocated for future platforms 16–21
     5: [],  # Allocated for future platforms 22–30+
 }

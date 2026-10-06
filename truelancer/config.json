@@ -9,5 +9,5 @@
         }
     ],
     "fetch_interval": 600,
-    "jobs_per_page": 30
+    "jobs_per_page": 15
 }

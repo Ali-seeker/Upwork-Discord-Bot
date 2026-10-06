@@ -1,14 +1,14 @@
 # Multi-Platform Freelance Job Discord Bot
 
-An intelligent, modular, and fully automated Discord bot system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Threads**, **Workana**, and **Zinn Hub**) in real-time, de-duplicates job postings via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`) with rich embeds and detailed auto-created discussion threads.
+An intelligent, modular, and fully automated Discord bot system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Threads**, **Workana**, **Zinn Hub**, and **DevOffer**) in real-time, de-duplicates job postings via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`) with rich embeds and detailed auto-created discussion threads.
 
 ---
 
 ## 🌟 Key Features
 
-- **Multi-Platform Architecture:** Modular design where each platform is an isolated package (`upwork/`, `guru/`, `freelancer/`, `peopleperhour/`, `truelancer/`, `facebook/`, `99freelas/`, `threads/`, `workana/`, `zinnhub/`) with its own scraper/listener, poller, formatter, and configuration.
-- **Dedicated Single Channels:** All jobs for a platform (across any tracked search query or keyword) are sent to a single dedicated channel (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`). The channel is automatically created in your Discord server if it does not already exist.
-- **Isolated SQLite Storage:** Jobs are stored in platform-specific tables (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`) in `jobs.db` using SHA-256 content hashes to prevent duplicate alerts.
+- **Multi-Platform Architecture:** Modular design where each platform is an isolated package (`upwork/`, `guru/`, `freelancer/`, `peopleperhour/`, `truelancer/`, `facebook/`, `99freelas/`, `threads/`, `workana/`, `zinnhub/`, `devoffer/`) with its own scraper/listener, poller, formatter, and configuration.
+- **Dedicated Single Channels:** All jobs for a platform (across any tracked search query or keyword) are sent to a single dedicated channel (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`). The channel is automatically created in your Discord server if it does not already exist.
+- **Isolated SQLite Storage:** Jobs are stored in platform-specific tables (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`) in `jobs.db` using SHA-256 content hashes to prevent duplicate alerts.
 - **Fast, Lightweight Polling:**
   - **Upwork:** GraphQL search API with automatic headless Selenium visitor token refresh when expired (401/403). Includes resilient headless browser search fallback to bypass Cloudflare Turnstile blocks directly from Upwork's search page DOM. Private job checking with Selenium has been removed for blazing-fast cycles.
   - **Guru:** Fast public HTTP scraping (`curl_cffi` + `BeautifulSoup`) requiring zero tokens, zero cookies, and zero Selenium. Supports multi-page pagination when `jobs_per_page > 20`.
@@ -19,6 +19,7 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
   - **Threads:** High-speed Meta Threads search monitor extracting latest posts, author details, like counts, and direct links without requiring official API tokens.
   - **Workana:** High-speed native JSON search client (`&format=json` via `curl_cffi` Chrome 124) for Latin America's premier freelance network. Extracts client country, payment verification, proposal count, and budget with zero Selenium, zero tokens, and automatic Spanish/Portuguese-to-English translation.
   - **Zinn Hub:** High-speed project scraper (`curl_cffi` Chrome 124) for London-based digital freelance marketplace (`zinnhub.com`). Extracts exact USD budgets from `data-usd-cents`, proposal counts, standard tier experience levels, client details, and 100% untruncated project descriptions with zero tokens, zero cookies, and zero Selenium.
+  - **DevOffer:** Direct high-speed REST API client for Google Cloud Firestore (`firestore.googleapis.com/v1/projects/devoffer-org`) via `curl_cffi` (Chrome 124 TLS). Extracts 100% untruncated project descriptions, exact budgets, application counts, client names, and locations with zero tokens, zero cookies, and zero Selenium.
 - **🛡️ Strict Quality & Budget Filtering (`utils/job_filter.py`):** Centralized validation engine that guarantees high-conversion, relevant freelance opportunities across all platforms. Every freelance job must satisfy ALL 4 strict conditions before being posted to Discord:
   1. **Budget <= 100:** Numeric budget ceiling must be `<= 100` (e.g. $50, $15-$45/hr, £80, $100, Menos de USD 50). Missing or > 100 budgets are ignored.
   2. **Skill Level == Intermediate:** Requires Intermediate experience (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Entry-level and expert jobs are ignored.
@@ -143,13 +144,21 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 │   ├── formatter.py               #   Workana rich embed (Cyan) and thread formatter
 │   └── commands.py                #   Workana slash commands (/workana_add_tracker, etc.)
 │
-└── zinnhub/                       # 🏢 Zinn Hub platform package
-    ├── config.json                #   Zinn Hub tracked queries & channel settings (#zinnhub)
-    ├── config.py                  #   Zinn Hub configuration loader
-    ├── scraper.py                 #   Zinn Hub HTTP scraper (curl_cffi Chrome 124 + BeautifulSoup)
-    ├── poller.py                  #   Zinn Hub polling loop (posts to #zinnhub)
-    ├── formatter.py               #   Zinn Hub rich embed (Indigo 0x6366F1) and thread formatter
-    └── commands.py                #   Zinn Hub slash commands (/zinnhub_add_tracker, etc.)
+├── zinnhub/                       # 🏢 Zinn Hub platform package
+│   ├── config.json                #   Zinn Hub tracked queries & channel settings (#zinnhub)
+│   ├── config.py                  #   Zinn Hub configuration loader
+│   ├── scraper.py                 #   Zinn Hub HTTP scraper (curl_cffi Chrome 124 + BeautifulSoup)
+│   ├── poller.py                  #   Zinn Hub polling loop (posts to #zinnhub)
+│   ├── formatter.py               #   Zinn Hub rich embed (Indigo 0x6366F1) and thread formatter
+│   └── commands.py                #   Zinn Hub slash commands (/zinnhub_add_tracker, etc.)
+│
+└── devoffer/                      # 🏢 DevOffer platform package
+    ├── config.json                #   DevOffer tracked queries & channel settings (#devoffer)
+    ├── config.py                  #   DevOffer configuration loader
+    ├── scraper.py                 #   DevOffer Firestore REST scraper (curl_cffi Chrome 124)
+    ├── poller.py                  #   DevOffer polling loop (posts to #devoffer)
+    ├── formatter.py               #   DevOffer rich embed (Amber 0xF59E0B) and thread formatter
+    └── commands.py                #   DevOffer slash commands (/devoffer_add_tracker, etc.)
 ```
 
 ---
@@ -235,34 +244,39 @@ python main.py --platform workana
 python main.py --platform zinnhub
 ```
 
-### Option 11: Run Clustered Platform Groups (Production Scaling)
+### Option 11: Run DevOffer Only
+```powershell
+python main.py --platform devoffer
+```
+
+### Option 12: Run Clustered Platform Groups (Production Scaling)
 ```powershell
 # Run Cluster 1 (Upwork, Guru, Freelancer, PeoplePerHour, Truelancer, 99freelas)
 python main.py --cluster 1
 
-# Run Cluster 2 (Facebook, Threads, Workana, Zinn Hub)
+# Run Cluster 2 (Facebook, Threads, Workana, Zinn Hub, DevOffer)
 python main.py --cluster 2
 ```
 
-### Option 11: Run Custom Platform Subsets (Comma-Separated)
+### Option 13: Run Custom Platform Subsets (Comma-Separated)
 ```powershell
-python main.py --platform upwork,guru,workana
+python main.py --platform upwork,guru,workana,devoffer
 ```
 
-### Option 12: Run All Platforms in One Process
+### Option 14: Run All Platforms in One Process
 ```powershell
 python main.py --all
 ```
 
-### Option 13: Run 24/7 Production Daemon with PM2
+### Option 15: Run 24/7 Production Daemon with PM2
 ```bash
-# Start all platform clusters with auto-restart and 1GB RAM safeguards
+# Start all platform clusters with auto-restart and memory safeguards
 pm2 start ecosystem.config.js
 pm2 save
 pm2 startup
 ```
 
-### Option 14: Run in Separate Terminals (Parallel)
+### Option 16: Run in Separate Terminals (Parallel)
 - **Terminal 1:** `python main.py --platform upwork`
 - **Terminal 2:** `python main.py --platform guru`
 - **Terminal 3:** `python main.py --platform freelancer`
@@ -272,6 +286,8 @@ pm2 startup
 - **Terminal 7:** `python main.py --platform 99freelas`
 - **Terminal 8:** `python main.py --platform threads`
 - **Terminal 9:** `python main.py --platform workana`
+- **Terminal 10:** `python main.py --platform zinnhub`
+- **Terminal 11:** `python main.py --platform devoffer`
 
 ---
 

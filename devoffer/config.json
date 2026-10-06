@@ -1,0 +1,13 @@
+{
+    "channel_name": "devoffer",
+    "channel_id": "",
+    "tracked_queries": [
+        {
+            "query": "automation",
+            "label": "Automation",
+            "url": "https://www.devoffer.org/marketplace?search=automation"
+        }
+    ],
+    "fetch_interval": 600,
+    "jobs_per_page": 15
+}

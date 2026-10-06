@@ -101,6 +101,10 @@ AVAILABLE_PLATFORMS = {
         "name": "Zinn Hub",
         "setup": lambda bot: _setup_zinnhub_platform(bot),
     },
+    "devoffer": {
+        "name": "DevOffer",
+        "setup": lambda bot: _setup_devoffer_platform(bot),
+    },
 }
 
 
@@ -163,6 +167,12 @@ async def _setup_zinnhub_platform(bot: commands.Bot):
     """Sets up Zinn Hub platform components."""
     from zinnhub import setup_zinnhub
     await setup_zinnhub(bot)
+
+
+async def _setup_devoffer_platform(bot: commands.Bot):
+    """Sets up DevOffer platform components."""
+    from devoffer import setup_devoffer
+    await setup_devoffer(bot)
 
 
 # ---------------------------------------------------------------------------
