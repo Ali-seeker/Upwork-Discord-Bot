@@ -109,6 +109,10 @@ AVAILABLE_PLATFORMS = {
         "name": "iWork Freelancer",
         "setup": lambda bot: _setup_iworkfreelancer_platform(bot),
     },
+    "freelancexchain": {
+        "name": "FreelanceXchain",
+        "setup": lambda bot: _setup_freelancexchain_platform(bot),
+    },
 }
 
 
@@ -183,6 +187,12 @@ async def _setup_iworkfreelancer_platform(bot: commands.Bot):
     """Sets up iWork Freelancer platform components."""
     from iworkfreelancer import setup_iworkfreelancer
     await setup_iworkfreelancer(bot)
+
+
+async def _setup_freelancexchain_platform(bot: commands.Bot):
+    """Sets up FreelanceXchain platform components."""
+    from freelancexchain import setup_freelancexchain
+    await setup_freelancexchain(bot)
 
 
 # ---------------------------------------------------------------------------

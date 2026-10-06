@@ -271,13 +271,13 @@ python main.py --cluster 1
 # Run Cluster 2 (Facebook, Threads, Workana, Zinn Hub, DevOffer)
 python main.py --cluster 2
 
-# Run Cluster 3 (iWork Freelancer)
+# Run Cluster 3 (iWork Freelancer, FreelanceXchain)
 python main.py --cluster 3
 ```
 
 ### Option 14: Run Custom Platform Subsets (Comma-Separated)
 ```powershell
-python main.py --platform upwork,guru,workana,devoffer,iworkfreelancer
+python main.py --platform upwork,guru,workana,devoffer,iworkfreelancer,freelancexchain
 ```
 
 ### Option 15: Run All Platforms in One Process
@@ -306,6 +306,7 @@ pm2 startup
 - **Terminal 10:** `python main.py --platform zinnhub`
 - **Terminal 11:** `python main.py --platform devoffer`
 - **Terminal 12:** `python main.py --platform iworkfreelancer`
+- **Terminal 13:** `python main.py --platform freelancexchain`
 
 ---
 

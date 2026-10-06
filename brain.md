@@ -292,6 +292,9 @@ Each platform routes all search queries into its single dedicated channel:
 - Threads: `#threads`
 - Workana: `#workana`
 - Zinn Hub: `#zinnhub`
+- DevOffer: `#devoffer`
+- iWork Freelancer: `#iworkfreelancer`
+- FreelanceXchain: `#freelancexchain`
 When a poller starts, `get_or_create_platform_channel()` checks if the channel exists. If not, it creates it automatically in the Discord guild.
 
 ### Database Schema (`[{platform}_jobs]`)
@@ -400,6 +403,9 @@ CREATE TABLE IF NOT EXISTS [{platform}_jobs] (
    - Terminal 8: `python main.py --platform threads`
    - Terminal 9: `python main.py --platform workana`
    - Terminal 10: `python main.py --platform zinnhub`
+   - Terminal 11: `python main.py --platform devoffer`
+   - Terminal 12: `python main.py --platform iworkfreelancer`
+   - Terminal 13: `python main.py --platform freelancexchain`
 
 ---
 

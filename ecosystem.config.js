@@ -30,6 +30,16 @@ module.exports = {
       args: "--cluster 2",
       interpreter: "python",
       autorestart: true,
+      env: {
+        PYTHONUNBUFFERED: "1",
+      },
+    },
+    {
+      name: "freelance-bot-cluster-3",
+      script: "main.py",
+      args: "--cluster 3",
+      interpreter: "python",
+      autorestart: true,
       max_memory_restart: "800M",
       restart_delay: 10000,
       env: {

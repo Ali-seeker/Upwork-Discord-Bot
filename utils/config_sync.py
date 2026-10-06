@@ -42,6 +42,7 @@ SUPPORTED_PLATFORMS = [
     "zinnhub",
     "devoffer",
     "iworkfreelancer",
+    "freelancexchain",
 ]
 
 _LAST_ROOT_CONFIG_HASH = None
@@ -97,6 +98,8 @@ def generate_platform_url(platform: str, query: str) -> str:
         return f"https://www.devoffer.org/marketplace?search={encoded}"
     elif platform_clean == "iworkfreelancer":
         return f"https://www.iworkfreelancer.com/jobs?q={encoded}"
+    elif platform_clean == "freelancexchain":
+        return f"https://www.freelancexchain.works/projects?q={encoded}"
     return ""
 
 
