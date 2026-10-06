@@ -138,12 +138,19 @@ main.py (CLI entry point)  [--platform <name> / --all]
    │      - De-duplication: sha256(title | description | budget)
    │      - Format: Web3 Cyan embed (0x00E5FF) + untruncated detail thread
    │
-   └─ [SEEMERCE POLLER]
-          - Channel: #seemerce (auto-created if not found)
-          - Scraper: Direct HTTP server-rendered card scraper (curl_cffi Chrome 124)
-          - DB Table: seemerce_jobs
+   ├─ [SEEMERCE POLLER]
+   │      - Channel: #seemerce (auto-created if not found)
+   │      - Scraper: Direct HTTP server-rendered card scraper (curl_cffi Chrome 124)
+   │      - DB Table: seemerce_jobs
+   │      - De-duplication: sha256(title | description | budget)
+   │      - Format: Seemerce Emerald/Teal embed (0x0D9488) + auto-translated English & Persian detail thread
+   │
+   └─ [TASKLADA POLLER]
+          - Channel: #tasklada (auto-created if not found)
+          - Scraper: Direct AJAX Search API client (curl_cffi Chrome 124)
+          - DB Table: tasklada_jobs
           - De-duplication: sha256(title | description | budget)
-          - Format: Seemerce Emerald/Teal embed (0x0D9488) + auto-translated English & Persian detail thread
+          - Format: TaskLada Violet/Indigo embed (0x7C3AED) + untruncated detail thread
 ```
 
 ---

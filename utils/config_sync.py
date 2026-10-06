@@ -44,6 +44,7 @@ SUPPORTED_PLATFORMS = [
     "iworkfreelancer",
     "freelancexchain",
     "seemerce",
+    "tasklada",
 ]
 
 _LAST_ROOT_CONFIG_HASH = None
@@ -103,6 +104,8 @@ def generate_platform_url(platform: str, query: str) -> str:
         return f"https://www.freelancexchain.works/projects?q={encoded}"
     elif platform_clean == "seemerce":
         return f"https://seemerce.com/projects/?s={encoded}"
+    elif platform_clean == "tasklada":
+        return f"https://www.tasklada.com/jobs?q={encoded}"
     return ""
 
 

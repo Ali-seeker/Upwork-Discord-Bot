@@ -1,0 +1,18 @@
+{
+    "channel_name": "tasklada",
+    "channel_id": "1557021808639737876",
+    "tracked_queries": [
+        {
+            "query": "automation",
+            "label": "Automation",
+            "url": "https://www.tasklada.com/jobs?q=automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.tasklada.com/jobs?q=Python"
+        }
+    ],
+    "fetch_interval": 600,
+    "jobs_per_page": 15
+}

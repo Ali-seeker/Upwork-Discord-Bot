@@ -117,6 +117,10 @@ AVAILABLE_PLATFORMS = {
         "name": "Seemerce",
         "setup": lambda bot: _setup_seemerce_platform(bot),
     },
+    "tasklada": {
+        "name": "TaskLada",
+        "setup": lambda bot: _setup_tasklada_platform(bot),
+    },
 }
 
 
@@ -203,6 +207,12 @@ async def _setup_seemerce_platform(bot: commands.Bot):
     """Sets up Seemerce platform components."""
     from seemerce import setup_seemerce
     await setup_seemerce(bot)
+
+
+async def _setup_tasklada_platform(bot: commands.Bot):
+    """Sets up TaskLada platform components."""
+    from tasklada import setup_tasklada
+    await setup_tasklada(bot)
 
 
 # ---------------------------------------------------------------------------
