@@ -7,11 +7,11 @@
 
 ## 1. Concept
 
-A modular, multi-platform **Discord bot** system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, and **Meta Threads**) for **new job postings** in real time, de-duplicates jobs via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`) as rich embeds with full job details in auto-created threads.
+A modular, multi-platform **Discord bot** system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Meta Threads**, **Workana**, and **Zinn Hub**) for **new job postings** in real time, de-duplicates jobs via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`) as rich embeds with full job details in auto-created threads.
 
 ### Key Tenets
-1. **Single Channel Per Platform**: All jobs from a platform (across any tracked search query or keyword) post into a single dedicated channel (`#upwork` for Upwork, `#guru` for Guru, `#freelancer` for Freelancer, `#peopleperhour` for PeoplePerHour, `#truelancer` for Truelancer, `#facebook` for Facebook, `#99freelas` for 99freelas, `#threads` for Threads). Each embed clearly tags the matched keyword.
-2. **Dedicated Database Table Per Platform**: Every platform has its own table in `jobs.db` (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `[99freelas_jobs]`, `threads_jobs`) to isolate jobs and prevent collisions.
+1. **Single Channel Per Platform**: All jobs from a platform (across any tracked search query or keyword) post into a single dedicated channel (`#upwork` for Upwork, `#guru` for Guru, `#freelancer` for Freelancer, `#peopleperhour` for PeoplePerHour, `#truelancer` for Truelancer, `#facebook` for Facebook, `#99freelas` for 99freelas, `#threads` for Threads, `#workana` for Workana, `#zinnhub` for Zinn Hub). Each embed clearly tags the matched keyword.
+2. **Dedicated Database Table Per Platform**: Every platform has its own table in `jobs.db` (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`) to isolate jobs and prevent collisions.
 3. **Independent or Parallel Execution**: Each platform can be run individually (`python main.py --platform <name>`), all together in parallel in one process (`python main.py --all`), or across separate terminals.
 4. **Fast Polling Without Selenium Job Verification**: 
    - Upwork: Uses GraphQL scraper + Turnstile session refresh when tokens expire.
@@ -22,6 +22,8 @@ A modular, multi-platform **Discord bot** system that monitors freelance marketp
    - Facebook: Uses cookie-based HTTP poller (`c_user` & `xs`) or IMAP email listener (`imaplib` + `BeautifulSoup`). Automatically resolves canonical permalinks (`/groups/{id}/posts/{post_id}/`) and extracts full post descriptions from Facebook's Relay JSON store into Discord embeds and detail threads. 0 browser overhead.
    - 99freelas: Uses high-speed SSR HTML scraper (`curl_cffi` chrome124 + `bs4`) extracting exact millisecond timestamps (`cp-datetime`), experience level, proposal count, and full description. 0 tokens, 0 cookies, 0 Selenium.
    - Threads: Uses direct public SSR search scraping (`curl_cffi` chrome124) extracting preloaded Relay JSON data (`caption.text`, `user`, `taken_at`). 0 tokens, 0 cookies, 0 Selenium.
+   - Workana: Uses native JSON search endpoint (`&format=json`) via `curl_cffi` Chrome 124. 0 tokens, 0 cookies, 0 Selenium.
+   - Zinn Hub: Uses high-speed project catalogue scraper (`curl_cffi` chrome124 + `bs4`) extracting exact USD budgets from `data-usd-cents`, proposals count, standard tier experience level, client details, and 100% untruncated project descriptions. 0 tokens, 0 cookies, 0 Selenium.
 
 ---
 
@@ -99,12 +101,19 @@ main.py (CLI entry point)  [--platform <name> / --all]
    │      - De-duplication: sha256(title | description | job_id)
    │      - Format: Threads signature dark embed + detail thread
    │
-   └─ [WORKANA POLLER]
-          - Channel: #workana (auto-created if not found)
-          - Scraper: Native JSON search endpoint (&format=json) via curl_cffi Chrome 124
-          - DB Table: workana_jobs
+   ├─ [WORKANA POLLER]
+   │      - Channel: #workana (auto-created if not found)
+   │      - Scraper: Native JSON search endpoint (&format=json) via curl_cffi Chrome 124
+   │      - DB Table: workana_jobs
+   │      - De-duplication: sha256(title | description | budget)
+   │      - Format: Workana Vibrant Cyan embed + detail thread
+   │
+   └─ [ZINNHUB POLLER]
+          - Channel: #zinnhub (auto-created if not found)
+          - Scraper: Project catalogue scraper (curl_cffi Chrome 124 + bs4)
+          - DB Table: zinnhub_jobs
           - De-duplication: sha256(title | description | budget)
-          - Format: Workana Vibrant Cyan embed + detail thread
+          - Format: Zinn Hub Indigo embed (0x6366F1) + untruncated detail thread
 ```
 
 ---
@@ -218,14 +227,32 @@ E:\Upwork-Discord-Bot\
 │   ├── formatter.py               #   99freelas embed and thread detail formatter (Emerald Green branding).
 │   └── commands.py                #   99freelas slash commands (/99freelas_add_tracker, etc.).
 │
-└── threads/                       # 🏢 THREADS PLATFORM PACKAGE
-    ├── __init__.py                #   Exports ThreadsScraper, ThreadsPoller, setup_threads.
-    ├── config.py                  #   Threads configs, channel settings, tracker mutator helpers.
-    ├── config.json                #   Threads tracked queries & dedicated single channel (#threads).
-    ├── scraper.py                 #   Threads public SSR search scraper (curl_cffi chrome124 + Relay JSON parser).
-    ├── poller.py                  #   Threads polling loop; routes to #threads and threads_jobs table.
-    ├── formatter.py               #   Threads embed and thread detail formatter (Signature Dark branding).
-    └── commands.py                #   Threads slash commands (/threads_add_tracker, etc.).
+├── threads/                       # 🏢 THREADS PLATFORM PACKAGE
+│   ├── __init__.py                #   Exports ThreadsScraper, ThreadsPoller, setup_threads.
+│   ├── config.py                  #   Threads configs, channel settings, tracker mutator helpers.
+│   ├── config.json                #   Threads tracked queries & dedicated single channel (#threads).
+│   ├── scraper.py                 #   Threads public SSR search scraper (curl_cffi chrome124 + Relay JSON parser).
+│   ├── poller.py                  #   Threads polling loop; routes to #threads and threads_jobs table.
+│   ├── formatter.py               #   Threads embed and thread detail formatter (Signature Dark branding).
+│   └── commands.py                #   Threads slash commands (/threads_add_tracker, etc.).
+│
+├── workana/                       # 🏢 WORKANA PLATFORM PACKAGE
+│   ├── __init__.py                #   Exports WorkanaScraper, WorkanaPoller, setup_workana.
+│   ├── config.py                  #   Workana configs, channel settings, tracker mutator helpers.
+│   ├── config.json                #   Workana tracked queries & dedicated single channel (#workana).
+│   ├── scraper.py                 #   Workana native JSON search endpoint (&format=json) scraper.
+│   ├── poller.py                  #   Workana polling loop; routes to #workana and workana_jobs table.
+│   ├── formatter.py               #   Workana embed and thread detail formatter (Cyan branding).
+│   └── commands.py                #   Workana slash commands (/workana_add_tracker, etc.).
+│
+└── zinnhub/                       # 🏢 ZINN HUB PLATFORM PACKAGE
+    ├── __init__.py                #   Exports ZinnHubScraper, ZinnHubPoller, setup_zinnhub.
+    ├── config.py                  #   Zinn Hub configs, channel settings, tracker mutator helpers.
+    ├── config.json                #   Zinn Hub tracked queries & dedicated single channel (#zinnhub).
+    ├── scraper.py                 #   Zinn Hub project catalogue scraper (curl_cffi chrome124 + bs4).
+    ├── poller.py                  #   Zinn Hub polling loop; routes to #zinnhub and zinnhub_jobs table.
+    ├── formatter.py               #   Zinn Hub embed and thread detail formatter (Indigo branding).
+    └── commands.py                #   Zinn Hub slash commands (/zinnhub_add_tracker, etc.).
 ```
 
 ---
@@ -242,6 +269,8 @@ Each platform routes all search queries into its single dedicated channel:
 - Facebook: `#facebook`
 - 99freelas: `#99freelas`
 - Threads: `#threads`
+- Workana: `#workana`
+- Zinn Hub: `#zinnhub`
 When a poller starts, `get_or_create_platform_channel()` checks if the channel exists. If not, it creates it automatically in the Discord guild.
 
 ### Database Schema (`[{platform}_jobs]`)
@@ -309,32 +338,37 @@ CREATE TABLE IF NOT EXISTS [{platform}_jobs] (
    python main.py --platform workana
    ```
 
-10. **Run Clustered Groups (Production Scaling)**:
+10. **Run Zinn Hub Only**:
+   ```powershell
+   python main.py --platform zinnhub
+   ```
+
+11. **Run Clustered Groups (Production Scaling)**:
    ```powershell
    # Cluster 1: upwork, guru, freelancer, peopleperhour, truelancer, 99freelas
    python main.py --cluster 1
 
-   # Cluster 2: facebook, threads, workana
+   # Cluster 2: facebook, threads, workana, zinnhub
    python main.py --cluster 2
    ```
 
-11. **Run Custom Subsets (Comma-Separated)**:
+12. **Run Custom Subsets (Comma-Separated)**:
    ```powershell
-   python main.py --platform upwork,guru,workana
+   python main.py --platform upwork,guru,workana,zinnhub
    ```
 
-12. **Run All Platforms in One Process**:
+13. **Run All Platforms in One Process**:
    ```powershell
    python main.py --all
    ```
 
-13. **Run 24/7 Production Clustered Daemon via PM2**:
+14. **Run 24/7 Production Clustered Daemon via PM2**:
    ```bash
    pm2 start ecosystem.config.js
    pm2 save
    ```
 
-14. **Run in Separate Terminals**:
+15. **Run in Separate Terminals**:
    - Terminal 1: `python main.py --platform upwork`
    - Terminal 2: `python main.py --platform guru`
    - Terminal 3: `python main.py --platform freelancer`
@@ -344,6 +378,7 @@ CREATE TABLE IF NOT EXISTS [{platform}_jobs] (
    - Terminal 7: `python main.py --platform 99freelas`
    - Terminal 8: `python main.py --platform threads`
    - Terminal 9: `python main.py --platform workana`
+   - Terminal 10: `python main.py --platform zinnhub`
 
 ---
 

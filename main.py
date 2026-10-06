@@ -97,6 +97,10 @@ AVAILABLE_PLATFORMS = {
         "name": "Workana",
         "setup": lambda bot: _setup_workana_platform(bot),
     },
+    "zinnhub": {
+        "name": "Zinn Hub",
+        "setup": lambda bot: _setup_zinnhub_platform(bot),
+    },
 }
 
 
@@ -153,6 +157,12 @@ async def _setup_workana_platform(bot: commands.Bot):
     """Sets up Workana platform components."""
     from workana import setup_workana
     await setup_workana(bot)
+
+
+async def _setup_zinnhub_platform(bot: commands.Bot):
+    """Sets up Zinn Hub platform components."""
+    from zinnhub import setup_zinnhub
+    await setup_zinnhub(bot)
 
 
 # ---------------------------------------------------------------------------

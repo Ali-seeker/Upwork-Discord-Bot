@@ -224,13 +224,13 @@ You can run platforms in any combination:
    # Cluster 1: upwork, guru, freelancer, peopleperhour, truelancer, 99freelas
    python main.py --cluster 1
 
-   # Cluster 2: facebook, threads, workana
+   # Cluster 2: facebook, threads, workana, zinnhub
    python main.py --cluster 2
    ```
 
 3. **Run custom subset of platforms (Comma-separated)**:
    ```powershell
-   python main.py --platform upwork,guru,workana
+   python main.py --platform upwork,guru,workana,zinnhub
    ```
 
 4. **Run all platforms in parallel in a single process**:
@@ -256,6 +256,7 @@ You can run platforms in any combination:
    - Terminal 7: `python main.py --platform 99freelas`
    - Terminal 8: `python main.py --platform threads`
    - Terminal 9: `python main.py --platform workana`
+   - Terminal 10: `python main.py --platform zinnhub`
    *(Port conflict on `:5000` is handled automatically by `monitor.py`)*
 
 7. **Backward-compatible execution**:
@@ -269,7 +270,7 @@ You can run platforms in any combination:
 
 ```powershell
 # Compile-check all Python files
-python -m py_compile main.py discord_bot.py db.py logger.py monitor.py utils/discord_helpers.py utils/job_filter.py utils/translator.py utils/browser_lock.py utils/scaling.py utils/resilience.py upwork/config.py upwork/scraper.py upwork/auth_manager.py upwork/formatter.py upwork/poller.py upwork/commands.py guru/config.py guru/scraper.py guru/formatter.py guru/poller.py guru/commands.py freelancer/config.py freelancer/scraper.py freelancer/formatter.py freelancer/poller.py freelancer/commands.py freelancer/__init__.py peopleperhour/config.py peopleperhour/scraper.py peopleperhour/formatter.py peopleperhour/poller.py peopleperhour/commands.py peopleperhour/__init__.py truelancer/config.py truelancer/scraper.py truelancer/formatter.py truelancer/poller.py truelancer/commands.py truelancer/__init__.py facebook/config.py facebook/email_listener.py facebook/formatter.py facebook/poller.py facebook/commands.py facebook/__init__.py 99freelas/config.py 99freelas/scraper.py 99freelas/formatter.py 99freelas/poller.py 99freelas/commands.py 99freelas/__init__.py threads/config.py threads/scraper.py threads/formatter.py threads/poller.py threads/commands.py threads/__init__.py workana/config.py workana/scraper.py workana/formatter.py workana/poller.py workana/commands.py workana/__init__.py
+python -m py_compile main.py discord_bot.py db.py logger.py monitor.py utils/discord_helpers.py utils/job_filter.py utils/translator.py utils/browser_lock.py utils/scaling.py utils/resilience.py upwork/config.py upwork/scraper.py upwork/auth_manager.py upwork/formatter.py upwork/poller.py upwork/commands.py guru/config.py guru/scraper.py guru/formatter.py guru/poller.py guru/commands.py freelancer/config.py freelancer/scraper.py freelancer/formatter.py freelancer/poller.py freelancer/commands.py freelancer/__init__.py peopleperhour/config.py peopleperhour/scraper.py peopleperhour/formatter.py peopleperhour/poller.py peopleperhour/commands.py peopleperhour/__init__.py truelancer/config.py truelancer/scraper.py truelancer/formatter.py truelancer/poller.py truelancer/commands.py truelancer/__init__.py facebook/config.py facebook/email_listener.py facebook/formatter.py facebook/poller.py facebook/commands.py facebook/__init__.py 99freelas/config.py 99freelas/scraper.py 99freelas/formatter.py 99freelas/poller.py 99freelas/commands.py 99freelas/__init__.py threads/config.py threads/scraper.py threads/formatter.py threads/poller.py threads/commands.py threads/__init__.py workana/config.py workana/scraper.py workana/formatter.py workana/poller.py workana/commands.py workana/__init__.py zinnhub/config.py zinnhub/scraper.py zinnhub/formatter.py zinnhub/poller.py zinnhub/commands.py zinnhub/__init__.py
 
 # Run filter tests
 python -c "import sys; sys.path.insert(0, '.'); from utils.job_filter import is_job_eligible; ok, r = is_job_eligible({'budget':'50','proposals_count':'2','payment_verified':True,'experience_level':'Intermediate','client_location':'US','description':'Valid project description for testing automation.'}); print('Filter Test:', ok, r)"

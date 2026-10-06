@@ -1,0 +1,13 @@
+{
+    "channel_name": "zinnhub",
+    "channel_id": "",
+    "tracked_queries": [
+        {
+            "query": "automation",
+            "url": "https://zinnhub.com/projects/?q=automation",
+            "label": "Automation"
+        }
+    ],
+    "fetch_interval": 600,
+    "jobs_per_page": 20
+}
