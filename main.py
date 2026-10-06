@@ -105,6 +105,10 @@ AVAILABLE_PLATFORMS = {
         "name": "DevOffer",
         "setup": lambda bot: _setup_devoffer_platform(bot),
     },
+    "iworkfreelancer": {
+        "name": "iWork Freelancer",
+        "setup": lambda bot: _setup_iworkfreelancer_platform(bot),
+    },
 }
 
 
@@ -173,6 +177,12 @@ async def _setup_devoffer_platform(bot: commands.Bot):
     """Sets up DevOffer platform components."""
     from devoffer import setup_devoffer
     await setup_devoffer(bot)
+
+
+async def _setup_iworkfreelancer_platform(bot: commands.Bot):
+    """Sets up iWork Freelancer platform components."""
+    from iworkfreelancer import setup_iworkfreelancer
+    await setup_iworkfreelancer(bot)
 
 
 # ---------------------------------------------------------------------------

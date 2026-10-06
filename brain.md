@@ -7,11 +7,11 @@
 
 ## 1. Concept
 
-A modular, multi-platform **Discord bot** system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Meta Threads**, **Workana**, **Zinn Hub**, and **DevOffer**) for **new job postings** in real time, de-duplicates jobs via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`) as rich embeds with full job details in auto-created threads.
+A modular, multi-platform **Discord bot** system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Meta Threads**, **Workana**, **Zinn Hub**, **DevOffer**, and **iWork Freelancer**) for **new job postings** in real time, de-duplicates jobs via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`) as rich embeds with full job details in auto-created threads.
 
 ### Key Tenets
-1. **Single Channel Per Platform**: All jobs from a platform (across any tracked search query or keyword) post into a single dedicated channel (`#upwork` for Upwork, `#guru` for Guru, `#freelancer` for Freelancer, `#peopleperhour` for PeoplePerHour, `#truelancer` for Truelancer, `#facebook` for Facebook, `#99freelas` for 99freelas, `#threads` for Threads, `#workana` for Workana, `#zinnhub` for Zinn Hub, `#devoffer` for DevOffer). Each embed clearly tags the matched keyword.
-2. **Dedicated Database Table Per Platform**: Every platform has its own table in `jobs.db` (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`) to isolate jobs and prevent collisions.
+1. **Single Channel Per Platform**: All jobs from a platform (across any tracked search query or keyword) post into a single dedicated channel (`#upwork` for Upwork, `#guru` for Guru, `#freelancer` for Freelancer, `#peopleperhour` for PeoplePerHour, `#truelancer` for Truelancer, `#facebook` for Facebook, `#99freelas` for 99freelas, `#threads` for Threads, `#workana` for Workana, `#zinnhub` for Zinn Hub, `#devoffer` for DevOffer, `#iworkfreelancer` for iWork Freelancer). Each embed clearly tags the matched keyword.
+2. **Dedicated Database Table Per Platform**: Every platform has its own table in `jobs.db` (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`, `iworkfreelancer_jobs`) to isolate jobs and prevent collisions.
 3. **Independent or Parallel Execution**: Each platform can be run individually (`python main.py --platform <name>`), all together in parallel in one process (`python main.py --all`), or across separate terminals.
 4. **Fast Polling Without Selenium Job Verification**: 
    - Upwork: Uses GraphQL scraper + Turnstile session refresh when tokens expire.
@@ -25,6 +25,7 @@ A modular, multi-platform **Discord bot** system that monitors freelance marketp
    - Workana: Uses native JSON search endpoint (`&format=json`) via `curl_cffi` Chrome 124. 0 tokens, 0 cookies, 0 Selenium.
    - Zinn Hub: Uses high-speed project catalogue scraper (`curl_cffi` chrome124 + `bs4`) extracting exact USD budgets from `data-usd-cents`, proposals count, standard tier experience level, client details, and 100% untruncated project descriptions. 0 tokens, 0 cookies, 0 Selenium.
    - DevOffer: Uses direct high-speed REST API client for Google Cloud Firestore (`firestore.googleapis.com/v1/projects/devoffer-org`) via `curl_cffi` (Chrome 124 TLS). Extracts 100% untruncated project descriptions, exact budgets, application counts, client names, and locations with 0 tokens, 0 cookies, and 0 Selenium.
+   - iWork Freelancer: Uses direct high-speed REST API client (`server.iworkfreelancer.com/v1/search/jobs`) via `curl_cffi` (Chrome 124 TLS). Extracts 100% untruncated project descriptions, budgets, bid counts, client profiles, and skill tags with 0 tokens, 0 cookies, and 0 Selenium.
 
 ---
 
@@ -116,12 +117,19 @@ main.py (CLI entry point)  [--platform <name> / --all]
    │      - De-duplication: sha256(title | description | budget)
    │      - Format: Zinn Hub Indigo embed (0x6366F1) + untruncated detail thread
    │
-   └─ [DEVOFFER POLLER]
-          - Channel: #devoffer (auto-created if not found)
-          - Scraper: Firestore REST API query client (curl_cffi Chrome 124)
-          - DB Table: devoffer_jobs
+   ├─ [DEVOFFER POLLER]
+   │      - Channel: #devoffer (auto-created if not found)
+   │      - Scraper: Firestore REST API query client (curl_cffi Chrome 124)
+   │      - DB Table: devoffer_jobs
+   │      - De-duplication: sha256(title | description | budget)
+   │      - Format: DevOffer Amber embed (0xF59E0B) + untruncated detail thread
+   │
+   └─ [IWORKFREELANCER POLLER]
+          - Channel: #iworkfreelancer (auto-created if not found)
+          - Scraper: Direct REST API client (curl_cffi Chrome 124)
+          - DB Table: iworkfreelancer_jobs
           - De-duplication: sha256(title | description | budget)
-          - Format: DevOffer Amber embed (0xF59E0B) + untruncated detail thread
+          - Format: iWork Emerald Green embed (0x00A86B) + untruncated detail thread
 ```
 
 ---

@@ -41,6 +41,7 @@ SUPPORTED_PLATFORMS = [
     "workana",
     "zinnhub",
     "devoffer",
+    "iworkfreelancer",
 ]
 
 _LAST_ROOT_CONFIG_HASH = None
@@ -163,6 +164,8 @@ def build_platform_queries(platform: str, root_data: dict) -> list[dict]:
             entry["url"] = f"https://zinnhub.com/projects/?q={encoded}"
         elif platform_clean == "devoffer":
             entry["url"] = f"https://www.devoffer.org/marketplace?search={encoded}"
+        elif platform_clean == "iworkfreelancer":
+            entry["url"] = f"https://www.iworkfreelancer.com/jobs?q={encoded}"
 
         results.append(entry)
 
