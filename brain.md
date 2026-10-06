@@ -124,10 +124,14 @@ main.py (CLI entry point)  [--platform <name> / --all]
 E:\Upwork-Discord-Bot\
 │
 ├── main.py                        # 🚀 MULTI-PLATFORM CLI. Runs single platform or all platforms.
-│                                  #   Flags: --platform <name> / --all
+│                                  #   Flags: --platform <name> / --all / --sync
 │
 ├── discord_bot.py                 # 🔄 BACKWARD-COMPATIBLE ENTRY POINT.
 │                                  #   Delegates to main.py (defaults to Upwork).
+│
+├── config.json                    # ⚙️ ROOT CENTRAL CONFIGURATION. Single-point search keyword & intervals manager.
+│
+├── sync_config.py                 # 🔄 STANDALONE CONFIG SYNCHRONIZATION CLI. Propagates root config.json to all platforms.
 │
 ├── db.py                          # 🗄️ MULTI-PLATFORM SQLITE LAYER.
 │                                  #   Manages jobs.db with dedicated tables per platform
@@ -155,6 +159,7 @@ E:\Upwork-Discord-Bot\
 │   ├── discord_helpers.py         #   send_with_retry (429 handling), split_message, format_relative_time,
 │   │                              #   get_or_create_platform_channel (single channel management).
 │   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget <= 100, Intermediate, Verified, Proposals < 5).
+│   ├── config_sync.py             #   🔄 Centralized configuration synchronization engine (syncs root config.json to all platforms).
 │   ├── translator.py              #   🌐 Global auto-translation engine (GTX endpoint via curl_cffi Chrome 124).
 │   │                              #   Translates non-English posts (PT, JA, ES, etc.) to English before posting.
 │   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium (keeps RAM < 1.5GB across 30+ platforms).

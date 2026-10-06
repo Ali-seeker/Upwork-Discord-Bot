@@ -4,8 +4,8 @@
     "tracked_queries": [
         {
             "query": "automation",
-            "url": "https://www.freelancer.com/jobs/?keyword=automation",
-            "label": "Automation"
+            "label": "Automation",
+            "url": "https://www.freelancer.com/jobs/?keyword=automation"
         }
     ],
     "fetch_interval": 600,

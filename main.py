@@ -177,6 +177,15 @@ def create_bot(target_platforms: list[str]) -> commands.Bot:
 
     @bot.event
     async def setup_hook():
+        # Synchronize root config.json search keyword to all platform configs
+        try:
+            from utils.config_sync import sync_all_platform_configs
+            sync_res = sync_all_platform_configs()
+            if sync_res.get("updated_platforms"):
+                logger.info(f"🔄 Synced search keyword from root config.json to {len(sync_res['updated_platforms'])} platforms.")
+        except Exception as e:
+            logger.warning(f"⚠️ Could not sync root config.json on boot: {e}")
+
         # Initialize database tables for all target platforms
         for p in target_platforms:
             init_db(platform=p)
@@ -191,9 +200,20 @@ def create_bot(target_platforms: list[str]) -> commands.Bot:
             else:
                 logger.warning(f"Platform '{p}' is not yet registered in AVAILABLE_PLATFORMS.")
 
+    @tasks.loop(seconds=30)
+    async def root_config_sync_watcher():
+        try:
+            from utils.config_sync import check_and_sync_if_modified
+            if check_and_sync_if_modified():
+                logger.info("🔄 [HOT-RELOAD] Detected change in root config.json! Updated all platform configs.")
+        except Exception as e:
+            logger.debug(f"Root config sync check error: {e}")
+
     @bot.event
     async def on_ready():
         start_dashboard()
+        if not root_config_sync_watcher.is_running():
+            root_config_sync_watcher.start()
         global_state["platform"] = ",".join(target_platforms)
 
         # Automatically rename bot display name/nickname to "Bot" across all joined servers
@@ -358,8 +378,22 @@ def main():
         action="store_true",
         help="Run all available platforms in parallel in this process",
     )
+    parser.add_argument(
+        "--sync",
+        "--sync-config",
+        action="store_true",
+        help="Synchronize root config.json to all platform config.json files and exit",
+    )
 
     args = parser.parse_args()
+
+    if args.sync:
+        from utils.config_sync import sync_all_platform_configs, load_root_config
+        root_data = load_root_config()
+        res = sync_all_platform_configs(force=True)
+        updated = res.get("updated_platforms", [])
+        print(f"🔄 Synced {len(updated)} platform configs with keyword: '{root_data.get('search_keyword')}'")
+        sys.exit(0)
 
     if args.cluster:
         cluster_platforms = get_platforms_for_cluster(args.cluster)

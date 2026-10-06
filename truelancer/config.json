@@ -4,8 +4,8 @@
     "tracked_queries": [
         {
             "query": "automation",
-            "url": "https://www.truelancer.com/freelance-jobs?q=automation",
-            "label": "Automation"
+            "label": "Automation",
+            "url": "https://www.truelancer.com/freelance-jobs?q=automation"
         }
     ],
     "fetch_interval": 600,

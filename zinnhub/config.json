@@ -1,11 +1,11 @@
 {
     "channel_name": "zinnhub",
-    "channel_id": "",
+    "channel_id": "1556908813272223807",
     "tracked_queries": [
         {
             "query": "automation",
-            "url": "https://zinnhub.com/projects/?q=automation",
-            "label": "Automation"
+            "label": "Automation",
+            "url": "https://zinnhub.com/projects/?q=automation"
         }
     ],
     "fetch_interval": 600,

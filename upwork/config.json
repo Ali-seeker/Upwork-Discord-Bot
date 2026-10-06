@@ -4,8 +4,8 @@
     "tracked_queries": [
         {
             "query": "automation",
-            "url": "https://www.upwork.com/nx/search/jobs/?q=automation&sort=recency",
-            "label": "Automation"
+            "label": "Automation",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=automation&sort=recency"
         }
     ],
     "fetch_interval": 600,

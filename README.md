@@ -25,7 +25,8 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
   3. **Client Payment Verified:** Client must have a verified payment method or pre-funded deposit on file (`payment_verified == True`).
   4. **Proposals < 5:** Total proposals / bids / quotes / applicants must be strictly `< 5` (`0`, `1`, `2`, `3`, or `4`).
   *(Note: Social post extraction platforms like Facebook and Threads bypass this filter).*
-- **🔑 Standardized Single Query (`automation`):** Every platform tracks the unified query `"automation"` for laser-focused relevance across all marketplaces.
+- **⚙️ Centralized Search Keyword Management (`config.json` & `sync_config.py`):** Single root `config.json` where you update your searching keyword (e.g. `"search_keyword": "automation"`). Any change automatically synchronizes across all 10 platform `config.json` files on bot startup, dynamically via a 30-second hot-reload background watcher in `main.py`, or immediately via `python sync_config.py` / `python main.py --sync`.
+- **🔑 Standardized Single Query Model:** Every platform maintains dedicated channels while tracking the unified query across all marketplaces.
 - **🌐 Automatic Language Translation:** Integrated, zero-dependency translation engine (`utils/translator.py`) powered by `curl_cffi` with Chrome 124 TLS fingerprinting. Automatically detects posts written in foreign languages (Portuguese, Japanese, Spanish, etc.) and translates title + description into fluent English before dispatching to Discord, while providing a language indicator badge and original text preview in the discussion thread.
 - **🚀 30+ Platform Scaling Engine (`utils/scaling.py` & `SCALING_STRATEGY.md`):** Built-in architecture designed to scale seamlessly to 30+ concurrent platforms on a modest 2 vCPU, 4 GB RAM VPS:
   - **Batch Polling Cadence:** 10–15 minute intervals (`fetch_interval: 600`) with 20 jobs per batch, keeping network activity down to ~2–3 requests/minute total.
@@ -41,8 +42,10 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 ## 🏗️ Directory Structure
 
 ```
-├── main.py                        # 🚀 Multi-platform CLI runner (--platform, --cluster, --all)
+├── main.py                        # 🚀 Multi-platform CLI runner (--platform, --cluster, --all, --sync)
 ├── discord_bot.py                 # 🔄 Backward-compatible entry point
+├── config.json                    # ⚙️ ROOT CENTRAL CONFIGURATION: Single-point search keyword manager
+├── sync_config.py                 # 🔄 Standalone CLI utility to sync root config.json to all platforms
 ├── db.py                          # 🗄️ Multi-platform SQLite database (WAL mode, timeout=30.0)
 ├── logger.py                      # 📝 Global logging setup
 ├── monitor.py                     # 📊 Status dashboard (:5000/status) with port collision fallback
@@ -59,6 +62,7 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 ├── utils/                         # 🧰 Shared cross-platform utilities
 │   ├── discord_helpers.py         #   Retry logic, message chunking, timestamp parsing, channel creation
 │   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget <= 100, Intermediate, Verified, Proposals < 5)
+│   ├── config_sync.py             #   🔄 Centralized configuration synchronization engine (syncs root config.json)
 │   ├── translator.py              #   🌐 Auto-translation engine for foreign language posts (GTX + curl_cffi)
 │   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium sessions
 │   ├── scaling.py                 #   ⚡ Scaling helper (startup stagger, platform clusters, dynamic intervals)

@@ -4,8 +4,8 @@
     "tracked_queries": [
         {
             "query": "automation",
-            "url": "https://www.workana.com/jobs?query=automation&format=json",
-            "label": "Automation"
+            "label": "Automation",
+            "url": "https://www.workana.com/jobs?query=automation&format=json"
         }
     ],
     "fetch_interval": 600,

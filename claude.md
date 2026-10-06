@@ -37,6 +37,8 @@ E:\Upwork-Discord-Bot\
 │
 ├── main.py                        # 🚀 Multi-platform CLI runner (--platform upwork / --platform all)
 ├── discord_bot.py                 # 🔄 Backward-compatible entry point
+├── config.json                    # ⚙️ ROOT CENTRAL CONFIG: Single-point search keyword & intervals manager
+├── sync_config.py                 # 🔄 Standalone CLI utility to sync root config.json to all platform configs
 ├── db.py                          # 🗄️ Global SQLite database layer (per-platform tables: upwork_jobs, guru_jobs)
 ├── logger.py                      # 📝 Global logging setup
 ├── monitor.py                     # 📊 Global Flask status dashboard (:5000/status) with port collision fallback
@@ -56,6 +58,7 @@ E:\Upwork-Discord-Bot\
 │   ├── __init__.py
 │   ├── discord_helpers.py         #   Shared Discord utilities (send_with_retry, split_message, get_or_create_platform_channel)
 │   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget <= 100, Intermediate, Verified, Proposals < 5)
+│   ├── config_sync.py             #   🔄 Centralized config synchronization engine (propagates root config.json to all platforms)
 │   ├── translator.py              #   🌐 Global auto-translation engine for foreign language posts (GTX + curl_cffi)
 │   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium (keeps RAM < 1.5GB across 30+ platforms)
 │   ├── scaling.py                 #   ⚡ Centralized scaling engine (startup stagger jitter, clusters, dynamic intervals)
@@ -81,6 +84,7 @@ E:\Upwork-Discord-Bot\
 6. **Centralized Job Quality Filter (`utils/job_filter.py`)**: All freelance platforms filter incoming jobs through `is_job_eligible` before broadcasting to Discord.
 7. **Upwork Resilient Browser Fallback (`upwork/scraper.py`)**: When Upwork's direct GraphQL API returns 401/403 (due to Cloudflare bot protection), Upwork automatically uses an integrated headless browser search fallback (`fetch_jobs_via_browser`) under mutex lock to extract live job listings directly from Upwork's search page DOM.
 8. **Foolproof Multi-Level Deduplication (`db.py`)**: Platforms check `is_job_duplicate(job_id, content_hash, platform)` to prevent duplicate Discord posts by both ID and content hash. Facebook tracking parameters (`notif_id`, `ref`, etc.) are stripped from URLs.
+9. **Centralized Keyword Synchronization (`config.json` & `utils/config_sync.py`)**: The root `config.json` provides single-point management for search keywords across all platforms. Modifying `config.json` automatically synchronizes all 10 platform `config.json` files on bot startup, via the 30-second hot-reload background watcher in `main.py`, or immediately via `python sync_config.py` / `python main.py --sync`.
 
 ---
 
@@ -270,7 +274,7 @@ You can run platforms in any combination:
 
 ```powershell
 # Compile-check all Python files
-python -m py_compile main.py discord_bot.py db.py logger.py monitor.py utils/discord_helpers.py utils/job_filter.py utils/translator.py utils/browser_lock.py utils/scaling.py utils/resilience.py upwork/config.py upwork/scraper.py upwork/auth_manager.py upwork/formatter.py upwork/poller.py upwork/commands.py guru/config.py guru/scraper.py guru/formatter.py guru/poller.py guru/commands.py freelancer/config.py freelancer/scraper.py freelancer/formatter.py freelancer/poller.py freelancer/commands.py freelancer/__init__.py peopleperhour/config.py peopleperhour/scraper.py peopleperhour/formatter.py peopleperhour/poller.py peopleperhour/commands.py peopleperhour/__init__.py truelancer/config.py truelancer/scraper.py truelancer/formatter.py truelancer/poller.py truelancer/commands.py truelancer/__init__.py facebook/config.py facebook/email_listener.py facebook/formatter.py facebook/poller.py facebook/commands.py facebook/__init__.py 99freelas/config.py 99freelas/scraper.py 99freelas/formatter.py 99freelas/poller.py 99freelas/commands.py 99freelas/__init__.py threads/config.py threads/scraper.py threads/formatter.py threads/poller.py threads/commands.py threads/__init__.py workana/config.py workana/scraper.py workana/formatter.py workana/poller.py workana/commands.py workana/__init__.py zinnhub/config.py zinnhub/scraper.py zinnhub/formatter.py zinnhub/poller.py zinnhub/commands.py zinnhub/__init__.py
+python -m py_compile main.py discord_bot.py sync_config.py db.py logger.py monitor.py utils/discord_helpers.py utils/job_filter.py utils/config_sync.py utils/translator.py utils/browser_lock.py utils/scaling.py utils/resilience.py upwork/config.py upwork/scraper.py upwork/auth_manager.py upwork/formatter.py upwork/poller.py upwork/commands.py guru/config.py guru/scraper.py guru/formatter.py guru/poller.py guru/commands.py freelancer/config.py freelancer/scraper.py freelancer/formatter.py freelancer/poller.py freelancer/commands.py freelancer/__init__.py peopleperhour/config.py peopleperhour/scraper.py peopleperhour/formatter.py peopleperhour/poller.py peopleperhour/commands.py peopleperhour/__init__.py truelancer/config.py truelancer/scraper.py truelancer/formatter.py truelancer/poller.py truelancer/commands.py truelancer/__init__.py facebook/config.py facebook/email_listener.py facebook/formatter.py facebook/poller.py facebook/commands.py facebook/__init__.py 99freelas/config.py 99freelas/scraper.py 99freelas/formatter.py 99freelas/poller.py 99freelas/commands.py 99freelas/__init__.py threads/config.py threads/scraper.py threads/formatter.py threads/poller.py threads/commands.py threads/__init__.py workana/config.py workana/scraper.py workana/formatter.py workana/poller.py workana/commands.py workana/__init__.py zinnhub/config.py zinnhub/scraper.py zinnhub/formatter.py zinnhub/poller.py zinnhub/commands.py zinnhub/__init__.py
 
 # Run filter tests
 python -c "import sys; sys.path.insert(0, '.'); from utils.job_filter import is_job_eligible; ok, r = is_job_eligible({'budget':'50','proposals_count':'2','payment_verified':True,'experience_level':'Intermediate','client_location':'US','description':'Valid project description for testing automation.'}); print('Filter Test:', ok, r)"
