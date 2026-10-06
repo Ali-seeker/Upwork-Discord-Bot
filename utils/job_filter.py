@@ -19,6 +19,9 @@ from logger import get_logger
 
 logger = get_logger(__name__)
 
+# Master toggle for freelance job filters (set to False to pause filtering)
+FILTER_ENABLED = False
+
 # Intermediate keywords across supported languages (English, Portuguese, Spanish, etc.)
 INTERMEDIATE_KEYWORDS = {
     "intermediate",
@@ -252,6 +255,9 @@ def is_job_eligible(job: dict, platform: str = "") -> Tuple[bool, str]:
     Returns (True, "OK") if all checks pass, or (False, reason) if any check fails.
     Social platforms (facebook, threads) should NOT call this function.
     """
+    if not FILTER_ENABLED:
+        return True, "Filter temporarily paused (all jobs pass)"
+
     p_name = platform.lower() if platform else "freelance"
 
     # 1. Budget check (<= 100)
