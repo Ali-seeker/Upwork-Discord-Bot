@@ -6,6 +6,11 @@
             "query": "automation",
             "label": "Automation",
             "url": "https://zinnhub.com/projects/?q=automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://zinnhub.com/projects/?q=Python"
         }
     ],
     "fetch_interval": 600,

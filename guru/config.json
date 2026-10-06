@@ -6,6 +6,11 @@
             "query": "automation",
             "label": "Automation",
             "url": "https://www.guru.com/d/jobs/?q=automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.guru.com/d/jobs/?q=Python"
         }
     ],
     "fetch_interval": 600,

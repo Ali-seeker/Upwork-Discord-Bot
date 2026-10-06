@@ -6,6 +6,11 @@
             "query": "automation",
             "label": "Automation",
             "url": "https://www.upwork.com/nx/search/jobs/?q=automation&sort=recency"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=Python&sort=recency"
         }
     ],
     "fetch_interval": 600,

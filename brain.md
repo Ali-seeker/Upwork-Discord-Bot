@@ -453,4 +453,4 @@ Before ANY freelance job is sent to Discord, it MUST pass **ALL COMPULSORY CRITE
 ### Critical Architecture Rules:
 - 🔒 **ALL CHECKS MANDATORY**: Every check must evaluate to `True`. If even one check fails, the job **MUST be ignored** and never sent to Discord.
 - 🚫 **EXCLUDED PLATFORMS**: These freelance filters apply **ONLY to freelance job marketplaces**. They do **NOT** apply to social post extraction platforms (`facebook` and `threads`), where raw community posts are monitored.
-- 🔑 **SINGLE QUERY IN `config.json`**: Every platform's `config.json` MUST configure only a single tracked query called `"automation"`.
+- 🔑 **SEARCH QUERIES**: Managed centrally via root `config.json` or customized per-platform in `{platform}/config.json`. Custom queries are preserved across restarts and sync cycles.

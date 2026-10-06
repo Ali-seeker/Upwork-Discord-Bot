@@ -1,11 +1,16 @@
 {
     "channel_name": "iworkfreelancer",
-    "channel_id": "",
+    "channel_id": "1556938131243016323",
     "tracked_queries": [
         {
             "query": "automation",
             "label": "Automation",
             "url": "https://www.iworkfreelancer.com/jobs?q=automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.iworkfreelancer.com/jobs?q=Python"
         }
     ],
     "fetch_interval": 600,

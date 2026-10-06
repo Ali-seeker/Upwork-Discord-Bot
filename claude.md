@@ -84,7 +84,7 @@ E:\Upwork-Discord-Bot\
 6. **Centralized Job Quality Filter (`utils/job_filter.py`)**: All freelance platforms filter incoming jobs through `is_job_eligible` before broadcasting to Discord.
 7. **Upwork Resilient Browser Fallback (`upwork/scraper.py`)**: When Upwork's direct GraphQL API returns 401/403 (due to Cloudflare bot protection), Upwork automatically uses an integrated headless browser search fallback (`fetch_jobs_via_browser`) under mutex lock to extract live job listings directly from Upwork's search page DOM.
 8. **Foolproof Multi-Level Deduplication (`db.py`)**: Platforms check `is_job_duplicate(job_id, content_hash, platform)` to prevent duplicate Discord posts by both ID and content hash. Facebook tracking parameters (`notif_id`, `ref`, etc.) are stripped from URLs.
-9. **Centralized Keyword Synchronization (`config.json` & `utils/config_sync.py`)**: The root `config.json` provides single-point management for search keywords across all platforms. Modifying `config.json` automatically synchronizes all 10 platform `config.json` files on bot startup, via the 30-second hot-reload background watcher in `main.py`, or immediately via `python sync_config.py` / `python main.py --sync`.
+9. **Centralized Keyword Synchronization (`config.json` & `utils/config_sync.py`)**: The root `config.json` provides single-point management for search keywords across all platforms. Modifying `config.json` automatically synchronizes all platform `config.json` files on bot startup, via the 30-second hot-reload background watcher in `main.py`, or immediately via `python sync_config.py` / `python main.py --sync`. Platform-specific custom queries added directly to `{platform}/config.json` are preserved across restarts and sync cycles via persistent hash tracking and smart merging.
 
 ---
 
@@ -107,7 +107,7 @@ Before ANY freelance job is sent to Discord, it MUST satisfy **ALL COMPULSORY FI
 ### Critical Platform Rules:
 - 🔒 **ALL CHECKS MANDATORY**: Every check must evaluate to `True`. If even one check fails, the job **MUST be ignored** and never sent to Discord.
 - 🚫 **EXCLUDED PLATFORMS**: These freelance filters apply **ONLY to freelance job marketplaces**. They do **NOT** apply to social post extraction platforms (`facebook` and `threads`), where raw community posts are monitored.
-- 🔑 **SINGLE QUERY IN `config.json`**: Every platform's `config.json` MUST configure only a single tracked query called `"automation"`.
+- 🔑 **SEARCH QUERIES**: Managed centrally via root `config.json` or customized per-platform in `{platform}/config.json`. Custom queries are preserved across restarts and sync cycles.
 
 
 ---

@@ -6,6 +6,11 @@
             "query": "automation",
             "label": "Automation",
             "url": "https://www.peopleperhour.com/freelance-automation-jobs?sort=latest"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.peopleperhour.com/freelance-python-jobs?sort=latest"
         }
     ],
     "fetch_interval": 600,

@@ -45,6 +45,101 @@ SUPPORTED_PLATFORMS = [
 ]
 
 _LAST_ROOT_CONFIG_HASH = None
+HASH_FILE_PATH = os.path.join(ROOT_DIR, ".root_config_hash")
+
+
+def get_persisted_root_config_hash() -> str:
+    """Reads persisted SHA-256 hash of root config.json from disk."""
+    if os.path.exists(HASH_FILE_PATH):
+        try:
+            with open(HASH_FILE_PATH, "r", encoding="utf-8") as f:
+                return f.read().strip()
+        except Exception:
+            return ""
+    return ""
+
+
+def set_persisted_root_config_hash(h: str) -> None:
+    """Persists SHA-256 hash of root config.json to disk."""
+    try:
+        with open(HASH_FILE_PATH, "w", encoding="utf-8") as f:
+            f.write(h.strip())
+    except Exception:
+        pass
+
+
+def generate_platform_url(platform: str, query: str) -> str:
+    """Generates standard search URL for a given platform and query."""
+    platform_clean = platform.strip().lower()
+    encoded = urllib.parse.quote_plus(query)
+    slug = re.sub(r"[^a-zA-Z0-9]+", "-", query.lower()).strip("-")
+    if platform_clean == "upwork":
+        return f"https://www.upwork.com/nx/search/jobs/?q={encoded}&sort=recency"
+    elif platform_clean == "guru":
+        return f"https://www.guru.com/d/jobs/?q={encoded}"
+    elif platform_clean == "freelancer":
+        return f"https://www.freelancer.com/jobs/?keyword={encoded}"
+    elif platform_clean == "peopleperhour":
+        return f"https://www.peopleperhour.com/freelance-{slug}-jobs?sort=latest"
+    elif platform_clean == "truelancer":
+        return f"https://www.truelancer.com/freelance-jobs?q={encoded}"
+    elif platform_clean == "facebook":
+        return ""
+    elif platform_clean == "99freelas":
+        return f"https://www.99freelas.com.br/projects?q={encoded}"
+    elif platform_clean == "threads":
+        return f"https://www.threads.net/search?q={encoded}&serp_type=default&filter=recent"
+    elif platform_clean == "workana":
+        return f"https://www.workana.com/jobs?query={encoded}&format=json"
+    elif platform_clean == "zinnhub":
+        return f"https://zinnhub.com/projects/?q={encoded}"
+    elif platform_clean == "devoffer":
+        return f"https://www.devoffer.org/marketplace?search={encoded}"
+    elif platform_clean == "iworkfreelancer":
+        return f"https://www.iworkfreelancer.com/jobs?q={encoded}"
+    return ""
+
+
+def merge_platform_queries(existing_queries: list, new_root_queries: list, platform: str = "") -> list:
+    """
+    Preserves custom platform-specific queries while ensuring root queries are included.
+    Prevents overwriting custom keywords added directly to individual platform configs.
+    """
+    merged = []
+    seen = set()
+
+    # 1. Include root queries
+    for nq in new_root_queries:
+        q_norm = str(nq.get("query", "")).strip().lower()
+        if q_norm:
+            merged.append(nq)
+            seen.add(q_norm)
+
+    # 2. Preserve custom platform queries that were already added
+    if isinstance(existing_queries, list):
+        for eq in existing_queries:
+            if isinstance(eq, dict):
+                q_norm = str(eq.get("query", "")).strip().lower()
+                if q_norm and q_norm not in seen:
+                    item = dict(eq)
+                    if platform and "url" not in item:
+                        u = generate_platform_url(platform, item.get("query", ""))
+                        if u:
+                            item["url"] = u
+                    merged.append(item)
+                    seen.add(q_norm)
+            elif isinstance(eq, str):
+                q_norm = eq.strip().lower()
+                if q_norm and q_norm not in seen:
+                    item = {"query": eq.strip(), "label": eq.strip().title()}
+                    if platform:
+                        u = generate_platform_url(platform, eq.strip())
+                        if u:
+                            item["url"] = u
+                    merged.append(item)
+                    seen.add(q_norm)
+
+    return merged
 
 
 def get_default_root_config() -> dict:
@@ -130,43 +225,14 @@ def build_platform_queries(platform: str, root_data: dict) -> list[dict]:
     if not items_to_process:
         items_to_process.append({"query": "automation", "label": "Automation"})
 
-    platform_clean = platform.strip().lower()
     results = []
-
     for item in items_to_process:
         q = item["query"]
         lbl = item["label"]
-        encoded = urllib.parse.quote_plus(q)
-        slug = re.sub(r"[^a-zA-Z0-9]+", "-", q.lower()).strip("-")
-
         entry = {"query": q, "label": lbl}
-
-        if platform_clean == "upwork":
-            entry["url"] = f"https://www.upwork.com/nx/search/jobs/?q={encoded}&sort=recency"
-        elif platform_clean == "guru":
-            entry["url"] = f"https://www.guru.com/d/jobs/?q={encoded}"
-        elif platform_clean == "freelancer":
-            entry["url"] = f"https://www.freelancer.com/jobs/?keyword={encoded}"
-        elif platform_clean == "peopleperhour":
-            entry["url"] = f"https://www.peopleperhour.com/freelance-{slug}-jobs?sort=latest"
-        elif platform_clean == "truelancer":
-            entry["url"] = f"https://www.truelancer.com/freelance-jobs?q={encoded}"
-        elif platform_clean == "facebook":
-            # Facebook uses query directly in notification & Relay scrapers
-            pass
-        elif platform_clean == "99freelas":
-            entry["url"] = f"https://www.99freelas.com.br/projects?q={encoded}"
-        elif platform_clean == "threads":
-            entry["url"] = f"https://www.threads.net/search?q={encoded}&serp_type=default&filter=recent"
-        elif platform_clean == "workana":
-            entry["url"] = f"https://www.workana.com/jobs?query={encoded}&format=json"
-        elif platform_clean == "zinnhub":
-            entry["url"] = f"https://zinnhub.com/projects/?q={encoded}"
-        elif platform_clean == "devoffer":
-            entry["url"] = f"https://www.devoffer.org/marketplace?search={encoded}"
-        elif platform_clean == "iworkfreelancer":
-            entry["url"] = f"https://www.iworkfreelancer.com/jobs?q={encoded}"
-
+        url = generate_platform_url(platform, q)
+        if url:
+            entry["url"] = url
         results.append(entry)
 
     return results
@@ -181,8 +247,14 @@ def sync_all_platform_configs(force: bool = False) -> dict:
     global _LAST_ROOT_CONFIG_HASH
 
     current_hash = get_root_config_hash()
-    if not force and _LAST_ROOT_CONFIG_HASH and current_hash == _LAST_ROOT_CONFIG_HASH:
-        return {"status": "unchanged", "updated_platforms": []}
+    persisted_hash = get_persisted_root_config_hash()
+
+    if not force:
+        if _LAST_ROOT_CONFIG_HASH and current_hash == _LAST_ROOT_CONFIG_HASH:
+            return {"status": "unchanged", "updated_platforms": []}
+        if persisted_hash and current_hash == persisted_hash:
+            _LAST_ROOT_CONFIG_HASH = current_hash
+            return {"status": "unchanged", "updated_platforms": []}
 
     root_data = load_root_config()
     fetch_interval = root_data.get("fetch_interval", 600)
@@ -203,11 +275,13 @@ def sync_all_platform_configs(force: bool = False) -> dict:
             logger.error(f"[CONFIG_SYNC] Failed to read {plat_config_path}: {e}")
             plat_data = {"channel_name": platform, "channel_id": ""}
 
-        # Build platform-specific queries
-        new_queries = build_platform_queries(platform, root_data)
+        # Build platform-specific root queries and merge with existing custom queries
+        root_queries = build_platform_queries(platform, root_data)
+        existing_queries = plat_data.get("tracked_queries", [])
+        merged_queries = merge_platform_queries(existing_queries, root_queries, platform=platform)
 
         # Update fields while preserving channel_name, channel_id, and custom settings
-        plat_data["tracked_queries"] = new_queries
+        plat_data["tracked_queries"] = merged_queries
         if "fetch_interval" in plat_data:
             plat_data["fetch_interval"] = fetch_interval
         if "jobs_per_page" in plat_data:
@@ -220,9 +294,10 @@ def sync_all_platform_configs(force: bool = False) -> dict:
         except Exception as e:
             logger.error(f"[CONFIG_SYNC] Failed to write {plat_config_path}: {e}")
 
-    _LAST_ROOT_CONFIG_HASH = get_root_config_hash()
+    _LAST_ROOT_CONFIG_HASH = current_hash
+    set_persisted_root_config_hash(current_hash)
     logger.info(
-        f"🔄 [CONFIG_SYNC] Synchronized {len(updated_platforms)} platform configs from root config.json"
+        f"🔄 [CONFIG_SYNC] Synchronized {len(updated_platforms)} platform configs (custom keywords preserved)"
     )
     return {"status": "success", "updated_platforms": updated_platforms}
 
@@ -234,7 +309,8 @@ def check_and_sync_if_modified() -> bool:
     Returns True if an update was performed, False otherwise.
     """
     current_hash = get_root_config_hash()
-    if current_hash != _LAST_ROOT_CONFIG_HASH:
+    persisted_hash = get_persisted_root_config_hash()
+    if current_hash != _LAST_ROOT_CONFIG_HASH or current_hash != persisted_hash:
         res = sync_all_platform_configs(force=True)
         return len(res.get("updated_platforms", [])) > 0
     return False

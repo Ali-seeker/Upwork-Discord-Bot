@@ -6,6 +6,11 @@
             "query": "automation",
             "label": "Automation",
             "url": "https://www.devoffer.org/marketplace?search=automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.devoffer.org/marketplace?search=Python"
         }
     ],
     "fetch_interval": 600,

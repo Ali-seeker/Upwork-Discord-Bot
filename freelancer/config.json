@@ -6,6 +6,11 @@
             "query": "automation",
             "label": "Automation",
             "url": "https://www.freelancer.com/jobs/?keyword=automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.freelancer.com/jobs/?keyword=Python"
         }
     ],
     "fetch_interval": 600,

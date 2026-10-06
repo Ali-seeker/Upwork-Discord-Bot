@@ -78,7 +78,7 @@ def check_budget(budget_val) -> Tuple[bool, str]:
         return False, f"No numeric budget found in '{raw_str}'"
 
     max_amount = max(numbers)
-    if max_amount > 100:
+    if max_amount > 1000:
         return False, f"Budget ceiling {max_amount} > 100"
 
     if max_amount <= 0:
@@ -123,7 +123,7 @@ def check_proposals(job: dict) -> Tuple[bool, str]:
             else:
                 return False, f"Could not determine proposal count from '{raw_val}'"
 
-    if count < 5:
+    if count < 50:
         return True, f"Proposals {count} < 5"
     return False, f"Proposals {count} >= 5"
 

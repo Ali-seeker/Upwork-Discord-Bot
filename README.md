@@ -311,25 +311,46 @@ pm2 startup
 
 ## ⚙️ Configuration
 
-Configure tracked search queries, intervals, and batch sizes in `{platform}/config.json`:
-
+### Centralized Root Configuration (`config.json`)
+You can manage global search keywords and polling intervals centrally from root `config.json`:
 ```json
 {
-    "channel_name": "upwork",
-    "channel_id": "",
+    "search_keyword": "automation",
+    "search_label": "Automation",
+    "tracked_queries": [
+        { "query": "automation", "label": "Automation" },
+        { "query": "Python", "label": "Python" }
+    ],
+    "fetch_interval": 600,
+    "jobs_per_page": 15
+}
+```
+- Modifying `config.json` automatically synchronizes all platforms on bot boot, via background watcher, or via `python sync_config.py`.
+- **Smart Query Merging & Preservation:** Platform-specific custom queries added directly to individual `{platform}/config.json` files are preserved across reboots and sync cycles—the sync engine merges root queries without deleting your custom platform keywords.
+
+### Platform-Specific Configuration (`{platform}/config.json`)
+Each platform also retains its own config file (`upwork/config.json`, `iworkfreelancer/config.json`, etc.):
+```json
+{
+    "channel_name": "iworkfreelancer",
+    "channel_id": "1556938131243016323",
     "tracked_queries": [
         {
             "query": "automation",
-            "url": "https://www.upwork.com/nx/search/jobs/?q=automation&sort=recency",
-            "label": "Automation"
+            "label": "Automation",
+            "url": "https://www.iworkfreelancer.com/jobs?q=automation"
+        },
+        {
+            "query": "scraper",
+            "label": "Scraper",
+            "url": "https://www.iworkfreelancer.com/jobs?q=scraper"
         }
     ],
-    "fetch_interval": 10,
-    "jobs_per_page": 10
+    "fetch_interval": 600,
+    "jobs_per_page": 15
 }
 ```
-- `fetch_interval`: Delay between polling cycles in seconds.
-- `jobs_per_page`: Number of jobs fetched per search query (e.g. 10 or 20).
+- Custom platform queries can be defined here directly and will never be overwritten on restart.
 
 ---
 

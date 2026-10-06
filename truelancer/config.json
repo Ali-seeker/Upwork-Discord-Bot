@@ -6,6 +6,11 @@
             "query": "automation",
             "label": "Automation",
             "url": "https://www.truelancer.com/freelance-jobs?q=automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.truelancer.com/freelance-jobs?q=Python"
         }
     ],
     "fetch_interval": 600,

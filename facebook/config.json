@@ -5,6 +5,10 @@
         {
             "query": "automation",
             "label": "Automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python"
         }
     ],
     "tracked_groups": [],
