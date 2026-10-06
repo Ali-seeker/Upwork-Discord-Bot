@@ -76,6 +76,49 @@ class ZinnHubScraper:
             except Exception as e:
                 logger.error(f"[ZINNHUB] Error parsing project card: {e}")
 
+        # If user requested more jobs than the initial 10 cards, fetch next pages via Zinn Hub's AJAX endpoint
+        if len(jobs) < limit:
+            match = re.search(r"var zp_ajax\s*=\s*({[^}]+});", resp.text)
+            if match:
+                try:
+                    import json
+                    ajax_data = json.loads(match.group(1))
+                    ajax_url = ajax_data.get("url")
+                    nonce = ajax_data.get("nonce")
+                    page = 2
+
+                    while len(jobs) < limit and ajax_url and nonce:
+                        load_url = f"{ajax_url}?action=zp_load_more_hub&nonce={nonce}&page={page}&type=open"
+                        resp_more = self.session.get(load_url, headers=headers, timeout=15)
+                        if resp_more.status_code != 200:
+                            break
+
+                        d = resp_more.json()
+                        if not d.get("success"):
+                            break
+
+                        html = d.get("data", {}).get("html", "")
+                        if not html:
+                            break
+
+                        soup_more = BeautifulSoup(html, "html.parser")
+                        cards_more = soup_more.select(".zp-card.zp-project-card")
+                        if not cards_more:
+                            break
+
+                        for card in cards_more:
+                            if len(jobs) >= limit:
+                                break
+                            job_data = self._parse_card(card)
+                            if job_data:
+                                jobs.append(job_data)
+
+                        if not d.get("data", {}).get("has_more"):
+                            break
+                        page += 1
+                except Exception as e:
+                    logger.debug(f"[ZINNHUB] Error fetching additional pages: {e}")
+
         logger.info(f"[ZINNHUB] Extracted {len(jobs)} projects from catalogue")
         return jobs
 
