@@ -37,7 +37,7 @@ sys.stderr = io.TextIOWrapper(
 load_dotenv()
 
 import discord
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 from logger import get_logger
 from monitor import global_state, start_dashboard
