@@ -1,14 +1,14 @@
 # Multi-Platform Freelance Job Discord Bot
 
-An intelligent, modular, and fully automated Discord bot system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Threads**, **Workana**, **Zinn Hub**, **DevOffer**, **iWork Freelancer**, **FreelanceXchain**, **Seemerce**, **TaskLada**, **Indeelancer**, **Hourspent**, **Freelancermap**, **20Pila / VintePila**, **SoyFreelancer**, **Zeerk**, **Microworkers**, **SEOClerks**, **Kolabtree**, **Cad Crowd**, **DesignCrowd**, **99designs**, and **Legiit**) in real-time, de-duplicates job postings via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`, `#20pila`, `#soyfreelancer`, `#zeerk`, `#microworkers`, `#seoclerks`, `#kolabtree`, `#cadcrowd`, `#designcrowd`, `#99designs`, `#legiit`) with rich embeds and detailed auto-created discussion threads.
+An intelligent, modular, and fully automated Discord bot system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Threads**, **Workana**, **Zinn Hub**, **DevOffer**, **iWork Freelancer**, **FreelanceXchain**, **Seemerce**, **TaskLada**, **Indeelancer**, **Hourspent**, **Freelancermap**, **20Pila / VintePila**, **SoyFreelancer**, **Zeerk**, **Microworkers**, **SEOClerks**, **Kolabtree**, **Cad Crowd**, **DesignCrowd**, **99designs**, **Legiit**, **WorkChest**, and **SolidGigs**) in real-time, de-duplicates job postings via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`, `#20pila`, `#soyfreelancer`, `#zeerk`, `#microworkers`, `#seoclerks`, `#kolabtree`, `#cadcrowd`, `#designcrowd`, `#99designs`, `#legiit`, `#workchest`, `#solidgigs`) with rich embeds and detailed auto-created discussion threads.
 
 ---
 
 ## 🌟 Key Features
 
-- **Multi-Platform Architecture:** Modular design where each platform is an isolated package (`upwork/`, `guru/`, `freelancer/`, `peopleperhour/`, `truelancer/`, `facebook/`, `99freelas/`, `threads/`, `workana/`, `zinnhub/`, `devoffer/`, `iworkfreelancer/`, `freelancexchain/`, `seemerce/`, `tasklada/`, `indeelancer/`, `hourspent/`, `freelancermap/`, `20pila/`, `soyfreelancer/`, `zeerk/`, `microworkers/`, `seoclerks/`, `kolabtree/`, `cadcrowd/`, `designcrowd/`, `designs99/`, `legiit/`) with its own scraper/listener, poller, formatter, and configuration.
-- **Dedicated Single Channels:** All jobs for a platform (across any tracked search query or keyword) are sent to a single dedicated channel (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`, `#20pila`, `#soyfreelancer`, `#zeerk`, `#microworkers`, `#seoclerks`, `#kolabtree`, `#cadcrowd`, `#designcrowd`, `#99designs`, `#legiit`). The channel is automatically created in your Discord server if it does not already exist.
-- **Isolated SQLite Storage:** Jobs are stored in platform-specific tables (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`, `iworkfreelancer_jobs`, `freelancexchain_jobs`, `seemerce_jobs`, `tasklada_jobs`, `indeelancer_jobs`, `hourspent_jobs`, `freelancermap_jobs`, `20pila_jobs`, `soyfreelancer_jobs`, `zeerk_jobs`, `microworkers_jobs`, `seoclerks_jobs`, `kolabtree_jobs`, `cadcrowd_jobs`, `designcrowd_jobs`, `99designs_jobs`, `legiit_jobs`) in `jobs.db` using SHA-256 content hashes to prevent duplicate alerts.
+- **Multi-Platform Architecture:** Modular design where each platform is an isolated package (`upwork/`, `guru/`, `freelancer/`, `peopleperhour/`, `truelancer/`, `facebook/`, `99freelas/`, `threads/`, `workana/`, `zinnhub/`, `devoffer/`, `iworkfreelancer/`, `freelancexchain/`, `seemerce/`, `tasklada/`, `indeelancer/`, `hourspent/`, `freelancermap/`, `20pila/`, `soyfreelancer/`, `zeerk/`, `microworkers/`, `seoclerks/`, `kolabtree/`, `cadcrowd/`, `designcrowd/`, `designs99/`, `legiit/`, `workchest/`, `solidgigs/`) with its own scraper/listener, poller, formatter, and configuration.
+- **Dedicated Single Channels:** All jobs for a platform (across any tracked search query or keyword) are sent to a single dedicated channel (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`, `#20pila`, `#soyfreelancer`, `#zeerk`, `#microworkers`, `#seoclerks`, `#kolabtree`, `#cadcrowd`, `#designcrowd`, `#99designs`, `#legiit`, `#workchest`, `#solidgigs`). The channel is automatically created in your Discord server if it does not already exist.
+- **Isolated SQLite Storage:** Jobs are stored in platform-specific tables (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`, `iworkfreelancer_jobs`, `freelancexchain_jobs`, `seemerce_jobs`, `tasklada_jobs`, `indeelancer_jobs`, `hourspent_jobs`, `freelancermap_jobs`, `20pila_jobs`, `soyfreelancer_jobs`, `zeerk_jobs`, `microworkers_jobs`, `seoclerks_jobs`, `kolabtree_jobs`, `cadcrowd_jobs`, `designcrowd_jobs`, `99designs_jobs`, `legiit_jobs`, `workchest_jobs`, `solidgigs_jobs`) in `jobs.db` using SHA-256 content hashes to prevent duplicate alerts.
 - **Fast, Lightweight Polling:**
   - **Upwork:** GraphQL search API with automatic headless Selenium visitor token refresh when expired (401/403). Includes resilient headless browser search fallback to bypass Cloudflare Turnstile blocks directly from Upwork's search page DOM. Private job checking with Selenium has been removed for blazing-fast cycles.
   - **Guru:** Fast public HTTP scraping (`curl_cffi` + `BeautifulSoup`) requiring zero tokens, zero cookies, and zero Selenium. Supports multi-page pagination when `jobs_per_page > 20`.
@@ -37,6 +37,8 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
   - **DesignCrowd:** Direct high-speed design contest and project scraper (`curl_cffi` Chrome 110 TLS) for `designcrowd.com/jobs`. Extracts 100% untruncated design briefs, multi-currency guaranteed budgets, design categories, and submission links with zero tokens, zero cookies, and zero Selenium.
   - **99designs:** High-speed contest extraction via trusted Google proxy to bypass Cloudflare Turnstile WAF. Extracts 100% untruncated creative contest briefs, prize awards, categories, guaranteed flags, and direct contest URLs with zero tokens, zero cookies, and zero Selenium.
   - **Legiit:** Direct high-speed buyer request and custom job scraper (`curl_cffi` Chrome 124 TLS) for `legiit.com/job`. Extracts 100% untruncated buyer scopes, budget ranges, buyer usernames, proposal counts, and direct proposal links with zero tokens, zero cookies, and zero Selenium.
+  - **WorkChest:** Direct high-speed online freelance job scraper (`curl_cffi` Chrome 124 TLS) for `workchest.com/online-jobs`. Extracts untruncated job scopes, category fields, applicant bids, and direct apply links with zero tokens, zero cookies, and zero Selenium.
+  - **SolidGigs:** Direct high-speed vetted freelance lead scraper (`curl_cffi` Chrome 124 TLS) for `solidgigs.com/freelance-jobs/{category}/`. Extracts hand-picked leads, pay rates, locations, skill badges, and overviews with zero tokens, zero cookies, and zero Selenium.
 - **🛡️ Strict Quality & Budget Filtering (`utils/job_filter.py`):** Centralized validation engine that guarantees high-conversion, relevant freelance opportunities across all platforms. Every freelance job must satisfy ALL 4 strict conditions before being posted to Discord:
   1. **Budget <= 100:** Numeric budget ceiling must be `<= 100` (e.g. $50, $15-$45/hr, £80, $100, Menos de USD 50). Missing or > 100 budgets are ignored.
   2. **Skill Level == Intermediate:** Requires Intermediate experience (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Entry-level and expert jobs are ignored.
@@ -305,13 +307,29 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 │   ├── formatter.py               #   99designs rich embed (Crimson Coral 0xFA5D00) & threads
 │   └── commands.py                #   99designs slash commands (/d99_add_tracker, etc.)
 │
-└── legiit/                        # 🏢 Legiit platform package
-    ├── config.json                #   Legiit queries & settings (#legiit)
-    ├── config.py                  #   Legiit configuration loader
-    ├── scraper.py                 #   Legiit buyer requests scraper (curl_cffi Chrome 124)
-    ├── poller.py                  #   Legiit polling loop (posts to #legiit)
-    ├── formatter.py               #   Legiit rich embed (Purple Violet 0x4C35DE) & threads
-    └── commands.py                #   Legiit slash commands (/legiit_add_tracker, etc.)
+├── legiit/                        # 🏢 Legiit platform package
+│   ├── config.json                #   Legiit queries & settings (#legiit)
+│   ├── config.py                  #   Legiit configuration loader
+│   ├── scraper.py                 #   Legiit buyer requests scraper (curl_cffi Chrome 124)
+│   ├── poller.py                  #   Legiit polling loop (posts to #legiit)
+│   ├── formatter.py               #   Legiit rich embed (Purple Violet 0x4C35DE) & threads
+│   └── commands.py                #   Legiit slash commands (/legiit_add_tracker, etc.)
+│
+├── workchest/                     # 🏢 WorkChest platform package
+│   ├── config.json                #   WorkChest queries & settings (#workchest)
+│   ├── config.py                  #   WorkChest configuration loader
+│   ├── scraper.py                 #   WorkChest online jobs scraper (curl_cffi Chrome 124)
+│   ├── poller.py                  #   WorkChest polling loop (posts to #workchest)
+│   ├── formatter.py               #   WorkChest rich embed (Emerald Green 0x059669) & threads
+│   └── commands.py                #   WorkChest slash commands (/workchest_add_tracker, etc.)
+│
+└── solidgigs/                     # 🏢 SolidGigs platform package
+    ├── config.json                #   SolidGigs queries & settings (#solidgigs)
+    ├── config.py                  #   SolidGigs configuration loader
+    ├── scraper.py                 #   SolidGigs lead scraper (curl_cffi Chrome 124)
+    ├── poller.py                  #   SolidGigs polling loop (posts to #solidgigs)
+    ├── formatter.py               #   SolidGigs rich embed (Coral Red 0xFF5A5F) & threads
+    └── commands.py                #   SolidGigs slash commands (/solidgigs_add_tracker, etc.)
 ```
 
 ---
@@ -487,7 +505,17 @@ python main.py --platform 99designs
 python main.py --platform legiit
 ```
 
-### Option 29: Run Clustered Platform Groups (Production Scaling)
+### Option 29: Run WorkChest Only
+```powershell
+python main.py --platform workchest
+```
+
+### Option 30: Run SolidGigs Only
+```powershell
+python main.py --platform solidgigs
+```
+
+### Option 31: Run Clustered Platform Groups (Production Scaling)
 ```powershell
 # Run Cluster 1 (Upwork, Guru, Freelancer, PeoplePerHour, Truelancer, 99freelas)
 python main.py --cluster 1
@@ -501,21 +529,21 @@ python main.py --cluster 3
 # Run Cluster 4 (20Pila, SoyFreelancer, Zeerk, Microworkers, SEOClerks, Kolabtree)
 python main.py --cluster 4
 
-# Run Cluster 5 (Cad Crowd, DesignCrowd, 99designs, Legiit)
+# Run Cluster 5 (Cad Crowd, DesignCrowd, 99designs, Legiit, WorkChest, SolidGigs)
 python main.py --cluster 5
 ```
 
-### Option 30: Run Custom Platform Subsets (Comma-Separated)
+### Option 32: Run Custom Platform Subsets (Comma-Separated)
 ```powershell
-python main.py --platform upwork,guru,designcrowd,99designs,legiit
+python main.py --platform upwork,guru,workchest,solidgigs
 ```
 
-### Option 31: Run All Platforms in One Process
+### Option 33: Run All Platforms in One Process
 ```powershell
 python main.py --all
 ```
 
-### Option 32: Run 24/7 Production Daemon with PM2
+### Option 34: Run 24/7 Production Daemon with PM2
 ```bash
 # Start all platform clusters with auto-restart and memory safeguards
 pm2 start ecosystem.config.js
@@ -523,7 +551,7 @@ pm2 save
 pm2 startup
 ```
 
-### Option 33: Run in Separate Terminals (Parallel)
+### Option 35: Run in Separate Terminals (Parallel)
 - **Terminal 1:** `python main.py --platform upwork`
 - **Terminal 2:** `python main.py --platform guru`
 - **Terminal 3:** `python main.py --platform freelancer`
@@ -552,6 +580,8 @@ pm2 startup
 - **Terminal 26:** `python main.py --platform designcrowd`
 - **Terminal 27:** `python main.py --platform 99designs`
 - **Terminal 28:** `python main.py --platform legiit`
+- **Terminal 29:** `python main.py --platform workchest`
+- **Terminal 30:** `python main.py --platform solidgigs`
 
 ---
 

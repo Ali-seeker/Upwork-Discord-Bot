@@ -1,0 +1,18 @@
+{
+    "channel_name": "workchest",
+    "channel_id": "1557403673041047662",
+    "fetch_interval": 900,
+    "jobs_per_page": 15,
+    "tracked_queries": [
+        {
+            "query": "Automation",
+            "label": "Automation",
+            "url": "https://workchest.com/online-jobs"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://workchest.com/online-jobs"
+        }
+    ]
+}

@@ -173,6 +173,14 @@ AVAILABLE_PLATFORMS = {
         "name": "Legiit",
         "setup": lambda bot: _setup_legiit_platform(bot),
     },
+    "workchest": {
+        "name": "WorkChest",
+        "setup": lambda bot: _setup_workchest_platform(bot),
+    },
+    "solidgigs": {
+        "name": "SolidGigs",
+        "setup": lambda bot: _setup_solidgigs_platform(bot),
+    },
 }
 
 PLATFORM_ALIASES = {
@@ -353,6 +361,18 @@ async def _setup_legiit_platform(bot: commands.Bot):
     """Sets up Legiit platform components."""
     from legiit import setup_legiit
     await setup_legiit(bot)
+
+
+async def _setup_workchest_platform(bot: commands.Bot):
+    """Sets up WorkChest platform components."""
+    from workchest import setup_workchest
+    await setup_workchest(bot)
+
+
+async def _setup_solidgigs_platform(bot: commands.Bot):
+    """Sets up SolidGigs platform components."""
+    from solidgigs import setup_solidgigs
+    await setup_solidgigs(bot)
 
 
 

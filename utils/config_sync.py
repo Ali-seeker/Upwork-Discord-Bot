@@ -58,6 +58,8 @@ SUPPORTED_PLATFORMS = [
     "designcrowd",
     "99designs",
     "legiit",
+    "workchest",
+    "solidgigs",
 ]
 
 _LAST_ROOT_CONFIG_HASH = None
@@ -143,6 +145,10 @@ def generate_platform_url(platform: str, query: str) -> str:
         return f"https://99designs.com/contests/search?search={encoded}"
     elif platform_clean == "legiit":
         return f"https://legiit.com/job"
+    elif platform_clean == "workchest":
+        return "https://workchest.com/online-jobs"
+    elif platform_clean == "solidgigs":
+        return f"https://solidgigs.com/freelance-jobs/{slug}/" if slug else "https://solidgigs.com/freelance-jobs/software/"
     return ""
 
 

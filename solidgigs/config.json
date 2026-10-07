@@ -1,0 +1,23 @@
+{
+    "channel_name": "solidgigs",
+    "channel_id": "1557403868755923016",
+    "fetch_interval": 900,
+    "jobs_per_page": 15,
+    "tracked_queries": [
+        {
+            "query": "Automation",
+            "label": "Automation",
+            "url": "https://solidgigs.com/freelance-jobs/automation/"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://solidgigs.com/freelance-jobs/python/"
+        },
+        {
+            "query": "software",
+            "label": "Software & Tech",
+            "url": "https://solidgigs.com/freelance-jobs/software/"
+        }
+    ]
+}
