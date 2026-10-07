@@ -158,7 +158,6 @@ class MicroworkersPollerCog(commands.Cog):
                     logger.info(f"[MICROWORKERS] [Step 5/5] 💬 Sent to #{channel.name} with details thread")
                     new_for_query += 1
                     total_new_count += 1
-                    global_state.add_job("microworkers")
 
                 await asyncio.sleep(1.0)
 

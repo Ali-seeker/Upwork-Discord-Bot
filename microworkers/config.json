@@ -3,12 +3,24 @@
     "channel_id": "1557347269445951583",
     "tracked_queries": [
         {
-            "query": "automation",
-            "label": "Automation"
+            "query": "Testing",
+            "label": "Testing"
         },
         {
-            "query": "Python",
-            "label": "Python"
+            "query": "Data Annotation",
+            "label": "Data Annotation"
+        },
+        {
+            "query": "AI",
+            "label": "AI Tasks"
+        },
+        {
+            "query": "Transcription",
+            "label": "Transcription"
+        },
+        {
+            "query": "",
+            "label": "All Tasks"
         }
     ],
     "fetch_interval": 900,

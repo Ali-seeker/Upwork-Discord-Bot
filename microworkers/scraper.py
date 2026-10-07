@@ -98,7 +98,7 @@ class MicroworkersScraper:
 
         # Step 2: If no jobs or no auth, query public templates & task categories
         if not jobs:
-            logger.info(f"[MICROWORKERS] 🌐 Fetching public template tasks from {TTV_URL}...")
+            logger.info(f"[MICROWORKERS] 🌐 Fetching public template tasks from microworkers.com...")
             jobs = self._fetch_public_templates()
 
         # Step 3: Filter by query keyword if query is provided
@@ -109,6 +109,14 @@ class MicroworkersScraper:
                 if clean_q not in haystack:
                     continue
             filtered_jobs.append(j)
+
+        # Fallback: If keyword yielded 0 hits, provide available active platform tasks
+        if not filtered_jobs and jobs:
+            logger.info(
+                f"[MICROWORKERS] ℹ️ Keyword '{query}' yielded 0 specific matches; "
+                f"falling back to {len(jobs)} active platform tasks."
+            )
+            filtered_jobs = jobs
 
         logger.info(f"[MICROWORKERS] 📥 Total parsed jobs matching '{query}': {len(filtered_jobs)}")
         return filtered_jobs[:limit]
