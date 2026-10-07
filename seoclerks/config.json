@@ -1,0 +1,18 @@
+{
+    "channel_name": "seoclerks",
+    "channel_id": "1557357466482909416",
+    "tracked_queries": [
+        {
+            "query": "Automation",
+            "label": "Automation",
+            "url": "https://www.seoclerks.com/want?s=Automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.seoclerks.com/want?s=Python"
+        }
+    ],
+    "fetch_interval": 900,
+    "jobs_per_page": 15
+}

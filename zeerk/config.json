@@ -3,12 +3,14 @@
     "channel_id": "1557340636678463528",
     "tracked_queries": [
         {
-            "query": "automation",
-            "label": "Automation"
+            "query": "Automation",
+            "label": "Automation",
+            "url": "https://zeerk.com/search-requests/?term=Automation"
         },
         {
             "query": "Python",
-            "label": "Python"
+            "label": "Python",
+            "url": "https://zeerk.com/search-requests/?term=Python"
         }
     ],
     "fetch_interval": 900,

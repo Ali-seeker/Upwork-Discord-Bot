@@ -149,6 +149,10 @@ AVAILABLE_PLATFORMS = {
         "name": "Microworkers",
         "setup": lambda bot: _setup_microworkers_platform(bot),
     },
+    "seoclerks": {
+        "name": "SEOClerks",
+        "setup": lambda bot: _setup_seoclerks_platform(bot),
+    },
 }
 
 PLATFORM_ALIASES = {
@@ -292,6 +296,12 @@ async def _setup_microworkers_platform(bot: commands.Bot):
     """Sets up Microworkers platform components."""
     from microworkers import setup_microworkers
     await setup_microworkers(bot)
+
+
+async def _setup_seoclerks_platform(bot: commands.Bot):
+    """Sets up SEOClerks platform components."""
+    from seoclerks import setup_seoclerks
+    await setup_seoclerks(bot)
 
 
 # ---------------------------------------------------------------------------

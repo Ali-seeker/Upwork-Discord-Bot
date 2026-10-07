@@ -3,24 +3,14 @@
     "channel_id": "1557347269445951583",
     "tracked_queries": [
         {
-            "query": "Testing",
-            "label": "Testing"
+            "query": "Automation",
+            "label": "Automation",
+            "url": "https://www.microworkers.com/jobs.php"
         },
         {
-            "query": "Data Annotation",
-            "label": "Data Annotation"
-        },
-        {
-            "query": "AI",
-            "label": "AI Tasks"
-        },
-        {
-            "query": "Transcription",
-            "label": "Transcription"
-        },
-        {
-            "query": "",
-            "label": "All Tasks"
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.microworkers.com/jobs.php"
         }
     ],
     "fetch_interval": 900,

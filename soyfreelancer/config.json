@@ -3,12 +3,14 @@
     "channel_id": "1557329251479461891",
     "tracked_queries": [
         {
-            "query": "automation",
-            "label": "Automation"
+            "query": "Automation",
+            "label": "Automation",
+            "url": "https://www.soyfreelancer.com/proyectos-freelance?q=Automation"
         },
         {
             "query": "Python",
-            "label": "Python"
+            "label": "Python",
+            "url": "https://www.soyfreelancer.com/proyectos-freelance?q=Python"
         }
     ],
     "fetch_interval": 900,

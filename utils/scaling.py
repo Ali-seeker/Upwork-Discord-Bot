@@ -31,7 +31,7 @@ PLATFORM_CLUSTERS = {
     1: ["upwork", "guru", "freelancer", "peopleperhour", "truelancer", "99freelas"],     # Platforms 1–6
     2: ["facebook", "threads", "workana", "zinnhub", "devoffer", "iworkfreelancer"],     # Platforms 7–12
     3: ["freelancexchain", "seemerce", "tasklada", "indeelancer", "hourspent", "freelancermap"], # Platforms 13–18
-    4: ["20pila", "soyfreelancer", "zeerk", "microworkers"],  # Platforms 19–24 (Platform #19: 20Pila, #20: SoyFreelancer, #21: Zeerk, #22: Microworkers)
+    4: ["20pila", "soyfreelancer", "zeerk", "microworkers", "seoclerks"],  # Platforms 19–24 (Platform #19: 20Pila, #20: SoyFreelancer, #21: Zeerk, #22: Microworkers, #23: SEOClerks)
     5: [],  # Allocated for platforms 25–30
     6: [],  # Allocated for platforms 31–33+
 }

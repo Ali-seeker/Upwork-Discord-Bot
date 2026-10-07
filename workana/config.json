@@ -3,9 +3,9 @@
     "channel_id": "1555521027533049926",
     "tracked_queries": [
         {
-            "query": "automation",
+            "query": "Automation",
             "label": "Automation",
-            "url": "https://www.workana.com/jobs?query=automation&format=json"
+            "url": "https://www.workana.com/jobs?query=Automation&format=json"
         },
         {
             "query": "Python",
