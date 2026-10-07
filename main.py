@@ -161,10 +161,23 @@ AVAILABLE_PLATFORMS = {
         "name": "Cad Crowd",
         "setup": lambda bot: _setup_cadcrowd_platform(bot),
     },
+    "designcrowd": {
+        "name": "DesignCrowd",
+        "setup": lambda bot: _setup_designcrowd_platform(bot),
+    },
+    "99designs": {
+        "name": "99designs",
+        "setup": lambda bot: _setup_99designs_platform(bot),
+    },
+    "legiit": {
+        "name": "Legiit",
+        "setup": lambda bot: _setup_legiit_platform(bot),
+    },
 }
 
 PLATFORM_ALIASES = {
     "vintepila": "20pila",
+    "designs99": "99designs",
 }
 
 
@@ -322,6 +335,24 @@ async def _setup_cadcrowd_platform(bot: commands.Bot):
     """Sets up Cad Crowd platform components."""
     from cadcrowd import setup_cadcrowd
     await setup_cadcrowd(bot)
+
+
+async def _setup_designcrowd_platform(bot: commands.Bot):
+    """Sets up DesignCrowd platform components."""
+    from designcrowd import setup_designcrowd
+    await setup_designcrowd(bot)
+
+
+async def _setup_99designs_platform(bot: commands.Bot):
+    """Sets up 99designs platform components."""
+    from designs99 import setup_99designs
+    await setup_99designs(bot)
+
+
+async def _setup_legiit_platform(bot: commands.Bot):
+    """Sets up Legiit platform components."""
+    from legiit import setup_legiit
+    await setup_legiit(bot)
 
 
 

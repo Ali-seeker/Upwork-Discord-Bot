@@ -1,0 +1,18 @@
+{
+    "channel_name": "99designs",
+    "channel_id": "1557386553016328326",
+    "tracked_queries": [
+        {
+            "query": "Automation",
+            "label": "Automation",
+            "url": "https://99designs.com/contests/search?search=Automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://99designs.com/contests/search?search=Python"
+        }
+    ],
+    "fetch_interval": 900,
+    "jobs_per_page": 15
+}

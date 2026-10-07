@@ -1,0 +1,18 @@
+{
+    "channel_name": "designcrowd",
+    "channel_id": "1557386362343399505",
+    "tracked_queries": [
+        {
+            "query": "Automation",
+            "label": "Automation",
+            "url": "https://www.designcrowd.com/jobs?q=Automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.designcrowd.com/jobs?q=Python"
+        }
+    ],
+    "fetch_interval": 900,
+    "jobs_per_page": 15
+}

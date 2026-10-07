@@ -55,6 +55,9 @@ SUPPORTED_PLATFORMS = [
     "seoclerks",
     "kolabtree",
     "cadcrowd",
+    "designcrowd",
+    "99designs",
+    "legiit",
 ]
 
 _LAST_ROOT_CONFIG_HASH = None
@@ -134,6 +137,12 @@ def generate_platform_url(platform: str, query: str) -> str:
         return f"https://www.kolabtree.com/projects?search={encoded}"
     elif platform_clean == "cadcrowd":
         return f"https://www.cadcrowd.com/jobs/search?keyword={encoded}"
+    elif platform_clean == "designcrowd":
+        return f"https://www.designcrowd.com/jobs?q={encoded}"
+    elif platform_clean in ("99designs", "designs99"):
+        return f"https://99designs.com/contests/search?search={encoded}"
+    elif platform_clean == "legiit":
+        return f"https://legiit.com/job"
     return ""
 
 
@@ -300,7 +309,8 @@ def sync_all_platform_configs(force: bool = False) -> dict:
     updated_platforms = []
 
     for platform in SUPPORTED_PLATFORMS:
-        plat_config_path = os.path.join(ROOT_DIR, platform, "config.json")
+        plat_dir = "designs99" if platform == "99designs" else platform
+        plat_config_path = os.path.join(ROOT_DIR, plat_dir, "config.json")
         if not os.path.exists(plat_config_path):
             logger.warning(f"[CONFIG_SYNC] Platform config not found: {plat_config_path}")
             continue
