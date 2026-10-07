@@ -1,0 +1,16 @@
+{
+    "channel_name": "zeerk",
+    "channel_id": "1557340636678463528",
+    "tracked_queries": [
+        {
+            "query": "developer",
+            "label": "Developer"
+        },
+        {
+            "query": "",
+            "label": "All Requests"
+        }
+    ],
+    "fetch_interval": 900,
+    "jobs_per_page": 15
+}

@@ -49,6 +49,8 @@ SUPPORTED_PLATFORMS = [
     "hourspent",
     "freelancermap",
     "20pila",
+    "soyfreelancer",
+    "zeerk",
 ]
 
 _LAST_ROOT_CONFIG_HASH = None
@@ -116,6 +118,10 @@ def generate_platform_url(platform: str, query: str) -> str:
         return f"https://hourspent.com/marketplace?search={encoded}"
     elif platform_clean == "freelancermap":
         return f"https://www.freelancermap.com/projects?query={encoded}"
+    elif platform_clean == "soyfreelancer":
+        return f"https://www.soyfreelancer.com/proyectos-freelance?q={encoded}"
+    elif platform_clean == "zeerk":
+        return f"https://zeerk.com/search-requests/?term={encoded}"
     return ""
 
 

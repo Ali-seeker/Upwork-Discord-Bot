@@ -141,6 +141,10 @@ AVAILABLE_PLATFORMS = {
         "name": "SoyFreelancer",
         "setup": lambda bot: _setup_soyfreelancer_platform(bot),
     },
+    "zeerk": {
+        "name": "Zeerk",
+        "setup": lambda bot: _setup_zeerk_platform(bot),
+    },
 }
 
 PLATFORM_ALIASES = {
@@ -272,6 +276,12 @@ async def _setup_soyfreelancer_platform(bot: commands.Bot):
     """Sets up SoyFreelancer platform components."""
     from soyfreelancer import setup_soyfreelancer
     await setup_soyfreelancer(bot)
+
+
+async def _setup_zeerk_platform(bot: commands.Bot):
+    """Sets up Zeerk platform components."""
+    from zeerk import setup_zeerk
+    await setup_zeerk(bot)
 
 
 # ---------------------------------------------------------------------------
