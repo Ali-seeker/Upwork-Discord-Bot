@@ -51,6 +51,7 @@ SUPPORTED_PLATFORMS = [
     "20pila",
     "soyfreelancer",
     "zeerk",
+    "microworkers",
 ]
 
 _LAST_ROOT_CONFIG_HASH = None
@@ -122,6 +123,8 @@ def generate_platform_url(platform: str, query: str) -> str:
         return f"https://www.soyfreelancer.com/proyectos-freelance?q={encoded}"
     elif platform_clean == "zeerk":
         return f"https://zeerk.com/search-requests/?term={encoded}"
+    elif platform_clean == "microworkers":
+        return f"https://www.microworkers.com/jobs.php"
     return ""
 
 

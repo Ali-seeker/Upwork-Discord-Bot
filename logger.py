@@ -15,6 +15,7 @@ def get_logger(name: str) -> logging.Logger:
         return logger
 
     logger.setLevel(logging.INFO)
+    logger.propagate = False
 
     # Detailed formatter for file
     file_formatter = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")

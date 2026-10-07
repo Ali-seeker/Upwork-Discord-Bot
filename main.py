@@ -145,6 +145,10 @@ AVAILABLE_PLATFORMS = {
         "name": "Zeerk",
         "setup": lambda bot: _setup_zeerk_platform(bot),
     },
+    "microworkers": {
+        "name": "Microworkers",
+        "setup": lambda bot: _setup_microworkers_platform(bot),
+    },
 }
 
 PLATFORM_ALIASES = {
@@ -282,6 +286,12 @@ async def _setup_zeerk_platform(bot: commands.Bot):
     """Sets up Zeerk platform components."""
     from zeerk import setup_zeerk
     await setup_zeerk(bot)
+
+
+async def _setup_microworkers_platform(bot: commands.Bot):
+    """Sets up Microworkers platform components."""
+    from microworkers import setup_microworkers
+    await setup_microworkers(bot)
 
 
 # ---------------------------------------------------------------------------
