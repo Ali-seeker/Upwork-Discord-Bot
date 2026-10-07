@@ -3,12 +3,12 @@
     "channel_id": "1557340636678463528",
     "tracked_queries": [
         {
-            "query": "developer",
-            "label": "Developer"
+            "query": "automation",
+            "label": "Automation"
         },
         {
-            "query": "",
-            "label": "All Requests"
+            "query": "Python",
+            "label": "Python"
         }
     ],
     "fetch_interval": 900,
