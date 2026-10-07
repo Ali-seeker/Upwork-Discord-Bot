@@ -1,0 +1,16 @@
+{
+    "channel_name": "soyfreelancer",
+    "channel_id": "1557329251479461891",
+    "tracked_queries": [
+        {
+            "query": "automation",
+            "label": "Automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python"
+        }
+    ],
+    "fetch_interval": 900,
+    "jobs_per_page": 15
+}

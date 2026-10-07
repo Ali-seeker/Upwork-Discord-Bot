@@ -177,12 +177,19 @@ main.py (CLI entry point)  [--platform <name> / --all]
    │      - De-duplication: sha256(title | description | budget)
    │      - Format: Freelancermap Mint Teal embed (0x00FFC8) + untruncated detail thread
    │
-   └─ [20PILA / VINTEPILA POLLER]
-          - Channel: #20pila (auto-created if not found)
-          - Scraper: Public feed extraction via trusted Google proxy (requests)
-          - DB Table: 20pila_jobs
+   ├─ [20PILA / VINTEPILA POLLER]
+   │      - Channel: #20pila (auto-created if not found)
+   │      - Scraper: Public feed extraction via trusted Google proxy (requests)
+   │      - DB Table: 20pila_jobs
+   │      - De-duplication: sha256(title | description | budget)
+   │      - Format: VintePila Purple embed (0x5E17EB) + PT-BR & English detail thread
+   │
+   └─ [SOYFREELANCER POLLER]
+          - Channel: #soyfreelancer (auto-created if not found)
+          - Scraper: Algolia InstantSearch REST client (curl_cffi Chrome 124 / requests)
+          - DB Table: soyfreelancer_jobs
           - De-duplication: sha256(title | description | budget)
-          - Format: VintePila Purple embed (0x5E17EB) + PT-BR & English detail thread
+          - Format: SoyFreelancer Sky Blue embed (0x1890FF) + Spanish & English detail thread
 ```
 
 ---

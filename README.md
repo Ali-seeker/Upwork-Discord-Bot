@@ -223,13 +223,21 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 │   ├── formatter.py               #   Freelancermap rich embed (Mint Teal 0x00FFC8) & threads
 │   └── commands.py                #   Freelancermap slash commands (/flm_add_tracker, etc.)
 │
-└── 20pila/                      # 🏢 20Pila / VintePila platform package
-    ├── config.json                #   20Pila queries & settings (#20pila)
-    ├── config.py                  #   20Pila configuration loader
-    ├── scraper.py                 #   20Pila public feed scraper via Google proxy (requests)
-    ├── poller.py                  #   20Pila polling loop (posts to #20pila)
-    ├── formatter.py               #   20Pila rich embed (VintePila Purple 0x5E17EB) & threads
-    └── commands.py                #   20Pila slash commands (/20pila_add_tracker, etc.)
+├── 20pila/                        # 🏢 20Pila / VintePila platform package
+│   ├── config.json                #   20Pila queries & settings (#20pila)
+│   ├── config.py                  #   20Pila configuration loader
+│   ├── scraper.py                 #   20Pila public feed scraper via Google proxy (requests)
+│   ├── poller.py                  #   20Pila polling loop (posts to #20pila)
+│   ├── formatter.py               #   20Pila rich embed (VintePila Purple 0x5E17EB) & threads
+│   └── commands.py                #   20Pila slash commands (/20pila_add_tracker, etc.)
+│
+└── soyfreelancer/                 # 🏢 SoyFreelancer platform package
+    ├── config.json                #   SoyFreelancer queries & settings (#soyfreelancer)
+    ├── config.py                  #   SoyFreelancer configuration loader
+    ├── scraper.py                 #   Algolia InstantSearch REST client (sub-second JSON)
+    ├── poller.py                  #   SoyFreelancer polling loop (posts to #soyfreelancer)
+    ├── formatter.py               #   SoyFreelancer rich embed (Sky Blue 0x1890FF) & threads
+    └── commands.py                #   SoyFreelancer slash commands (/sf_add_tracker, etc.)
 ```
 
 ---

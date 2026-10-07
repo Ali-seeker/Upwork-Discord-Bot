@@ -270,6 +270,7 @@ You can run platforms in any combination:
    - Terminal 17: `python main.py --platform hourspent`
    - Terminal 18: `python main.py --platform freelancermap`
    - Terminal 19: `python main.py --platform 20pila`
+   - Terminal 20: `python main.py --platform soyfreelancer`
    *(Port conflict on `:5000` is handled automatically by `monitor.py`)*
 
 7. **Backward-compatible execution**:

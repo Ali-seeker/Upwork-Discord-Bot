@@ -137,6 +137,10 @@ AVAILABLE_PLATFORMS = {
         "name": "20Pila",
         "setup": lambda bot: _setup_20pila_platform(bot),
     },
+    "soyfreelancer": {
+        "name": "SoyFreelancer",
+        "setup": lambda bot: _setup_soyfreelancer_platform(bot),
+    },
 }
 
 PLATFORM_ALIASES = {
@@ -262,6 +266,12 @@ async def _setup_20pila_platform(bot: commands.Bot):
 
 # Backward compatibility alias
 _setup_vintepila_platform = _setup_20pila_platform
+
+
+async def _setup_soyfreelancer_platform(bot: commands.Bot):
+    """Sets up SoyFreelancer platform components."""
+    from soyfreelancer import setup_soyfreelancer
+    await setup_soyfreelancer(bot)
 
 
 # ---------------------------------------------------------------------------
