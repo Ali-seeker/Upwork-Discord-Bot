@@ -1,0 +1,18 @@
+{
+    "channel_name": "kolabtree",
+    "channel_id": "1557376381996896258",
+    "tracked_queries": [
+        {
+            "query": "Automation",
+            "label": "Automation",
+            "url": "https://www.kolabtree.com/projects?search=Automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.kolabtree.com/projects?search=Python"
+        }
+    ],
+    "fetch_interval": 900,
+    "jobs_per_page": 15
+}

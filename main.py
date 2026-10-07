@@ -153,6 +153,14 @@ AVAILABLE_PLATFORMS = {
         "name": "SEOClerks",
         "setup": lambda bot: _setup_seoclerks_platform(bot),
     },
+    "kolabtree": {
+        "name": "Kolabtree",
+        "setup": lambda bot: _setup_kolabtree_platform(bot),
+    },
+    "cadcrowd": {
+        "name": "Cad Crowd",
+        "setup": lambda bot: _setup_cadcrowd_platform(bot),
+    },
 }
 
 PLATFORM_ALIASES = {
@@ -302,6 +310,19 @@ async def _setup_seoclerks_platform(bot: commands.Bot):
     """Sets up SEOClerks platform components."""
     from seoclerks import setup_seoclerks
     await setup_seoclerks(bot)
+
+
+async def _setup_kolabtree_platform(bot: commands.Bot):
+    """Sets up Kolabtree platform components."""
+    from kolabtree import setup_kolabtree
+    await setup_kolabtree(bot)
+
+
+async def _setup_cadcrowd_platform(bot: commands.Bot):
+    """Sets up Cad Crowd platform components."""
+    from cadcrowd import setup_cadcrowd
+    await setup_cadcrowd(bot)
+
 
 
 # ---------------------------------------------------------------------------

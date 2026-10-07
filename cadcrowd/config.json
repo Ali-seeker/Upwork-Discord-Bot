@@ -1,0 +1,18 @@
+{
+    "channel_name": "cadcrowd",
+    "channel_id": "1557376592228122656",
+    "tracked_queries": [
+        {
+            "query": "Automation",
+            "label": "Automation",
+            "url": "https://www.cadcrowd.com/jobs/search?keyword=Automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.cadcrowd.com/jobs/search?keyword=Python"
+        }
+    ],
+    "fetch_interval": 900,
+    "jobs_per_page": 15
+}

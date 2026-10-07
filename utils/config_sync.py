@@ -53,6 +53,8 @@ SUPPORTED_PLATFORMS = [
     "zeerk",
     "microworkers",
     "seoclerks",
+    "kolabtree",
+    "cadcrowd",
 ]
 
 _LAST_ROOT_CONFIG_HASH = None
@@ -128,6 +130,10 @@ def generate_platform_url(platform: str, query: str) -> str:
         return f"https://www.microworkers.com/jobs.php"
     elif platform_clean == "seoclerks":
         return f"https://www.seoclerks.com/want?s={encoded}"
+    elif platform_clean == "kolabtree":
+        return f"https://www.kolabtree.com/projects?search={encoded}"
+    elif platform_clean == "cadcrowd":
+        return f"https://www.cadcrowd.com/jobs/search?keyword={encoded}"
     return ""
 
 

@@ -1,14 +1,14 @@
 # Multi-Platform Freelance Job Discord Bot
 
-An intelligent, modular, and fully automated Discord bot system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Threads**, **Workana**, **Zinn Hub**, **DevOffer**, **iWork Freelancer**, **FreelanceXchain**, **Seemerce**, **TaskLada**, **Indeelancer**, **Hourspent**, **Freelancermap**, **20Pila / VintePila**, **SoyFreelancer**, **Zeerk**, **Microworkers**, and **SEOClerks**) in real-time, de-duplicates job postings via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`, `#20pila`, `#soyfreelancer`, `#zeerk`, `#microworkers`, `#seoclerks`) with rich embeds and detailed auto-created discussion threads.
+An intelligent, modular, and fully automated Discord bot system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Threads**, **Workana**, **Zinn Hub**, **DevOffer**, **iWork Freelancer**, **FreelanceXchain**, **Seemerce**, **TaskLada**, **Indeelancer**, **Hourspent**, **Freelancermap**, **20Pila / VintePila**, **SoyFreelancer**, **Zeerk**, **Microworkers**, **SEOClerks**, **Kolabtree**, and **Cad Crowd**) in real-time, de-duplicates job postings via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`, `#20pila`, `#soyfreelancer`, `#zeerk`, `#microworkers`, `#seoclerks`, `#kolabtree`, `#cadcrowd`) with rich embeds and detailed auto-created discussion threads.
 
 ---
 
 ## 🌟 Key Features
 
-- **Multi-Platform Architecture:** Modular design where each platform is an isolated package (`upwork/`, `guru/`, `freelancer/`, `peopleperhour/`, `truelancer/`, `facebook/`, `99freelas/`, `threads/`, `workana/`, `zinnhub/`, `devoffer/`, `iworkfreelancer/`, `freelancexchain/`, `seemerce/`, `tasklada/`, `indeelancer/`, `hourspent/`, `freelancermap/`, `20pila/`, `soyfreelancer/`, `zeerk/`, `microworkers/`, `seoclerks/`) with its own scraper/listener, poller, formatter, and configuration.
-- **Dedicated Single Channels:** All jobs for a platform (across any tracked search query or keyword) are sent to a single dedicated channel (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`, `#20pila`, `#soyfreelancer`, `#zeerk`, `#microworkers`, `#seoclerks`). The channel is automatically created in your Discord server if it does not already exist.
-- **Isolated SQLite Storage:** Jobs are stored in platform-specific tables (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`, `iworkfreelancer_jobs`, `freelancexchain_jobs`, `seemerce_jobs`, `tasklada_jobs`, `indeelancer_jobs`, `hourspent_jobs`, `freelancermap_jobs`, `20pila_jobs`, `soyfreelancer_jobs`, `zeerk_jobs`, `microworkers_jobs`, `seoclerks_jobs`) in `jobs.db` using SHA-256 content hashes to prevent duplicate alerts.
+- **Multi-Platform Architecture:** Modular design where each platform is an isolated package (`upwork/`, `guru/`, `freelancer/`, `peopleperhour/`, `truelancer/`, `facebook/`, `99freelas/`, `threads/`, `workana/`, `zinnhub/`, `devoffer/`, `iworkfreelancer/`, `freelancexchain/`, `seemerce/`, `tasklada/`, `indeelancer/`, `hourspent/`, `freelancermap/`, `20pila/`, `soyfreelancer/`, `zeerk/`, `microworkers/`, `seoclerks/`, `kolabtree/`, `cadcrowd/`) with its own scraper/listener, poller, formatter, and configuration.
+- **Dedicated Single Channels:** All jobs for a platform (across any tracked search query or keyword) are sent to a single dedicated channel (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`, `#20pila`, `#soyfreelancer`, `#zeerk`, `#microworkers`, `#seoclerks`, `#kolabtree`, `#cadcrowd`). The channel is automatically created in your Discord server if it does not already exist.
+- **Isolated SQLite Storage:** Jobs are stored in platform-specific tables (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`, `iworkfreelancer_jobs`, `freelancexchain_jobs`, `seemerce_jobs`, `tasklada_jobs`, `indeelancer_jobs`, `hourspent_jobs`, `freelancermap_jobs`, `20pila_jobs`, `soyfreelancer_jobs`, `zeerk_jobs`, `microworkers_jobs`, `seoclerks_jobs`, `kolabtree_jobs`, `cadcrowd_jobs`) in `jobs.db` using SHA-256 content hashes to prevent duplicate alerts.
 - **Fast, Lightweight Polling:**
   - **Upwork:** GraphQL search API with automatic headless Selenium visitor token refresh when expired (401/403). Includes resilient headless browser search fallback to bypass Cloudflare Turnstile blocks directly from Upwork's search page DOM. Private job checking with Selenium has been removed for blazing-fast cycles.
   - **Guru:** Fast public HTTP scraping (`curl_cffi` + `BeautifulSoup`) requiring zero tokens, zero cookies, and zero Selenium. Supports multi-page pagination when `jobs_per_page > 20`.
@@ -32,6 +32,8 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
   - **Zeerk:** High-speed micro-job and buyer request extraction via `curl_cffi` Chrome 124 TLS (`zeerk.com/search-requests/` and `zeerk.com/all-requests/`). Extracts 100% untruncated project briefs, USD budgets, buyer usernames, proposal counts, and Zeerk escrow status with zero tokens, zero cookies, and zero Selenium.
   - **Microworkers:** High-speed task and crowdsourced campaign extraction via `curl_cffi` Chrome 124 TLS (`microworkers.com/jobs.php` with session authentication and `microworkers.com` public task templates). Extracts task names, payout rewards, approval success rates, review turnaround (TTR), and slots with zero tokens, zero cookies, and zero Selenium.
   - **SEOClerks:** Direct high-speed buyer request scraper (`curl_cffi` Chrome 124 TLS) for `seoclerks.com/want` and `/job/category/Programming`. Extracts 100% untruncated project descriptions via detail page lookups, USD budgets, buyer usernames, category tags, and direct bid links with zero tokens, zero cookies, and zero Selenium.
+  - **Kolabtree:** Direct high-speed scientific and technical project scraper (`curl_cffi` Chrome 124 TLS) for `kolabtree.com/projects`. Extracts 100% untruncated project scopes, proposed fees, service types, hiring timelines, subject areas, and direct proposal links with zero tokens, zero cookies, and zero Selenium.
+  - **Cad Crowd:** Direct high-speed CAD drafting, 3D design, and engineering job card scraper (`curl_cffi` Chrome 124 TLS) for `cadcrowd.com/jobs/search`. Extracts 100% untruncated project briefs, fixed/hourly rates, remote models, experience levels, applicant counts, and direct proposal links with zero tokens, zero cookies, and zero Selenium.
 - **🛡️ Strict Quality & Budget Filtering (`utils/job_filter.py`):** Centralized validation engine that guarantees high-conversion, relevant freelance opportunities across all platforms. Every freelance job must satisfy ALL 4 strict conditions before being posted to Discord:
   1. **Budget <= 100:** Numeric budget ceiling must be `<= 100` (e.g. $50, $15-$45/hr, £80, $100, Menos de USD 50). Missing or > 100 budgets are ignored.
   2. **Skill Level == Intermediate:** Requires Intermediate experience (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Entry-level and expert jobs are ignored.
@@ -260,13 +262,29 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 │   ├── formatter.py               #   Microworkers rich embed (Steel Blue 0x2C5282) & threads
 │   └── commands.py                #   Microworkers slash commands (/mw_add_tracker, etc.)
 │
-└── seoclerks/                     # 🏢 SEOClerks platform package
-    ├── config.json                #   SEOClerks queries & settings (#seoclerks)
-    ├── config.py                  #   SEOClerks configuration loader
-    ├── scraper.py                 #   SEOClerks buyer requests scraper (curl_cffi Chrome 124)
-    ├── poller.py                  #   SEOClerks polling loop (posts to #seoclerks)
-    ├── formatter.py               #   SEOClerks rich embed (Emerald Green 0x28A745) & threads
-    └── commands.py                #   SEOClerks slash commands (/seoclerks_add_tracker, etc.)
+├── seoclerks/                     # 🏢 SEOClerks platform package
+│   ├── config.json                #   SEOClerks queries & settings (#seoclerks)
+│   ├── config.py                  #   SEOClerks configuration loader
+│   ├── scraper.py                 #   SEOClerks buyer requests scraper (curl_cffi Chrome 124)
+│   ├── poller.py                  #   SEOClerks polling loop (posts to #seoclerks)
+│   ├── formatter.py               #   SEOClerks rich embed (Emerald Green 0x28A745) & threads
+│   └── commands.py                #   SEOClerks slash commands (/seoclerks_add_tracker, etc.)
+│
+├── kolabtree/                     # 🏢 Kolabtree platform package
+│   ├── config.json                #   Kolabtree queries & settings (#kolabtree)
+│   ├── config.py                  #   Kolabtree configuration loader
+│   ├── scraper.py                 #   Kolabtree projects scraper (curl_cffi Chrome 124)
+│   ├── poller.py                  #   Kolabtree polling loop (posts to #kolabtree)
+│   ├── formatter.py               #   Kolabtree rich embed (Deep Royal Blue 0x0D47A1) & threads
+│   └── commands.py                #   Kolabtree slash commands (/kolabtree_add_tracker, etc.)
+│
+└── cadcrowd/                      # 🏢 Cad Crowd platform package
+    ├── config.json                #   Cad Crowd queries & settings (#cadcrowd)
+    ├── config.py                  #   Cad Crowd configuration loader
+    ├── scraper.py                 #   Cad Crowd jobs scraper (curl_cffi Chrome 124)
+    ├── poller.py                  #   Cad Crowd polling loop (posts to #cadcrowd)
+    ├── formatter.py               #   Cad Crowd rich embed (Electric Orange 0xFF6600) & threads
+    └── commands.py                #   Cad Crowd slash commands (/cadcrowd_add_tracker, etc.)
 ```
 
 ---
@@ -417,7 +435,17 @@ python main.py --platform microworkers
 python main.py --platform seoclerks
 ```
 
-### Option 24: Run Clustered Platform Groups (Production Scaling)
+### Option 24: Run Kolabtree Only
+```powershell
+python main.py --platform kolabtree
+```
+
+### Option 25: Run Cad Crowd Only
+```powershell
+python main.py --platform cadcrowd
+```
+
+### Option 26: Run Clustered Platform Groups (Production Scaling)
 ```powershell
 # Run Cluster 1 (Upwork, Guru, Freelancer, PeoplePerHour, Truelancer, 99freelas)
 python main.py --cluster 1
@@ -428,21 +456,24 @@ python main.py --cluster 2
 # Run Cluster 3 (FreelanceXchain, Seemerce, TaskLada, Indeelancer, Hourspent, Freelancermap)
 python main.py --cluster 3
 
-# Run Cluster 4 (20Pila, SoyFreelancer, Zeerk, Microworkers, SEOClerks)
+# Run Cluster 4 (20Pila, SoyFreelancer, Zeerk, Microworkers, SEOClerks, Kolabtree)
 python main.py --cluster 4
+
+# Run Cluster 5 (Cad Crowd)
+python main.py --cluster 5
 ```
 
-### Option 25: Run Custom Platform Subsets (Comma-Separated)
+### Option 27: Run Custom Platform Subsets (Comma-Separated)
 ```powershell
-python main.py --platform upwork,guru,workana,microworkers,seoclerks
+python main.py --platform upwork,guru,workana,microworkers,seoclerks,kolabtree,cadcrowd
 ```
 
-### Option 26: Run All Platforms in One Process
+### Option 28: Run All Platforms in One Process
 ```powershell
 python main.py --all
 ```
 
-### Option 27: Run 24/7 Production Daemon with PM2
+### Option 29: Run 24/7 Production Daemon with PM2
 ```bash
 # Start all platform clusters with auto-restart and memory safeguards
 pm2 start ecosystem.config.js
@@ -450,7 +481,7 @@ pm2 save
 pm2 startup
 ```
 
-### Option 28: Run in Separate Terminals (Parallel)
+### Option 30: Run in Separate Terminals (Parallel)
 - **Terminal 1:** `python main.py --platform upwork`
 - **Terminal 2:** `python main.py --platform guru`
 - **Terminal 3:** `python main.py --platform freelancer`
@@ -474,6 +505,8 @@ pm2 startup
 - **Terminal 21:** `python main.py --platform zeerk`
 - **Terminal 22:** `python main.py --platform microworkers`
 - **Terminal 23:** `python main.py --platform seoclerks`
+- **Terminal 24:** `python main.py --platform kolabtree`
+- **Terminal 25:** `python main.py --platform cadcrowd`
 
 ---
 
