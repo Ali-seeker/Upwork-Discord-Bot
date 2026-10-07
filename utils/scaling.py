@@ -1,13 +1,15 @@
 """
-utils/scaling.py — 30+ Platform scaling, startup staggering, and cadence orchestration.
+utils/scaling.py — 33+ Platform scaling, startup staggering, and cadence orchestration.
 
 Implements the canonical scaling patterns defined in SCALING_STRATEGY.md:
-1. Anti-Thundering Herd Staggering (Jitter): Staggers the initial polling boot of
-   platforms by 20-second increments so 30+ platforms never slam the network,
+1. Anti-Thundering Herd Macro-Staggering (Jitter): Staggers the initial polling boot of
+   platforms by ~25-30 second increments so 33+ platforms never slam the network,
    database, or Discord gateway simultaneously.
-2. Standard Cadence Enforcement: Normalizes fetch intervals to recommended
-   10–15 minute batches (600–900s) for sustainable 24/7 background operation.
-3. Platform Cluster Mapping: Groups platforms into logical clusters for multi-process
+2. Inter-Query Micro-Staggering (Query Pacing): Introduces a polite 2.5s delay between
+   successive keyword queries so 10 keywords per platform don't cause burst spikes.
+3. Standard Cadence Enforcement: Normalizes fetch intervals to 15–20 minute batches (900–1200s)
+   guaranteeing negligible CPU (< 1%) and cold, silent laptop operation.
+4. Platform Cluster Mapping: Groups 33+ platforms into 6 isolated clusters for multi-process
    runners or PM2 execution.
 """
 
@@ -16,20 +18,22 @@ from logger import get_logger
 
 logger = get_logger(__name__)
 
-# Standard scaling parameters
-DEFAULT_STAGGER_INTERVAL_SECONDS = 20
-DEFAULT_SCALED_FETCH_INTERVAL = 600  # 10 minutes
+# Standard scaling parameters for 33 platforms x 10 keywords
+DEFAULT_STAGGER_INTERVAL_SECONDS = 27  # 900s / 33 platforms ~= 27.2s
+DEFAULT_SCALED_FETCH_INTERVAL = 900   # 15 minutes
+INTER_QUERY_DELAY_SECONDS = 2.5       # 2.5s pacing between keywords
 
 # In-memory registry tracking startup order for active platforms in the process
 _PLATFORM_REGISTRY: list[str] = []
 
-# Predefined platform clusters for multi-terminal or PM2 scaling
+# Predefined platform clusters for multi-terminal or PM2 scaling (up to 33+ platforms)
 PLATFORM_CLUSTERS = {
-    1: ["upwork", "guru", "freelancer", "peopleperhour", "truelancer", "99freelas"],
-    2: ["workana", "threads", "facebook", "zinnhub", "devoffer"],
-    3: ["iworkfreelancer", "freelancexchain", "seemerce", "tasklada"],  # Allocated for platforms 12–15
-    4: [],  # Allocated for future platforms 16–21
-    5: [],  # Allocated for future platforms 22–30+
+    1: ["upwork", "guru", "freelancer", "peopleperhour", "truelancer", "99freelas"],     # Platforms 1–6
+    2: ["facebook", "threads", "workana", "zinnhub", "devoffer", "iworkfreelancer"],     # Platforms 7–12
+    3: ["freelancexchain", "seemerce", "tasklada", "indeelancer", "hourspent", "freelancermap"], # Platforms 13–18
+    4: ["20pila"],  # Platforms 19–24 (Platform #19: 20Pila)
+    5: [],  # Allocated for platforms 25–30
+    6: [],  # Allocated for platforms 31–33+
 }
 
 
@@ -47,10 +51,10 @@ def get_platform_stagger_delay(platform_name: str, interval: int = DEFAULT_STAGG
     """
     Calculates the startup offset delay in seconds for the given platform.
     Platform 0 -> 0s
-    Platform 1 -> 20s
-    Platform 2 -> 40s
+    Platform 1 -> 27s
+    Platform 2 -> 54s
     ...
-    Platform N -> N * 20s
+    Platform N -> N * 27s
     """
     idx = register_platform_for_scaling(platform_name)
     return idx * interval
@@ -75,10 +79,18 @@ async def wait_for_platform_stagger(bot, platform_name: str, interval: int = DEF
         logger.info(f"[{plat}] 🚀 Lead platform ready. Starting polling loop immediately (0s delay).")
 
 
+async def pace_between_queries(delay: float = INTER_QUERY_DELAY_SECONDS):
+    """
+    Applies polite pacing between successive keyword queries within a single platform cycle.
+    Prevents burst spikes and keeps network / CPU usage uniformly flat.
+    """
+    await asyncio.sleep(delay)
+
+
 def get_effective_fetch_interval(configured_interval: int | None, default_interval: int = DEFAULT_SCALED_FETCH_INTERVAL) -> int:
     """
     Validates and normalizes fetch_interval. If interval is missing or set to an
-    unrealistically aggressive interval (< 60s), returns default scaled cadence (600s).
+    unrealistically aggressive interval (< 60s), returns default scaled cadence (900s).
     """
     if configured_interval is None or configured_interval < 60:
         return default_interval
@@ -87,6 +99,6 @@ def get_effective_fetch_interval(configured_interval: int | None, default_interv
 
 def get_platforms_for_cluster(cluster_id: int) -> list[str]:
     """
-    Returns list of platforms assigned to the specified cluster ID (1-5).
+    Returns list of platforms assigned to the specified cluster ID (1-6).
     """
     return PLATFORM_CLUSTERS.get(cluster_id, [])

@@ -121,6 +121,26 @@ AVAILABLE_PLATFORMS = {
         "name": "TaskLada",
         "setup": lambda bot: _setup_tasklada_platform(bot),
     },
+    "indeelancer": {
+        "name": "Indeelancer",
+        "setup": lambda bot: _setup_indeelancer_platform(bot),
+    },
+    "hourspent": {
+        "name": "Hourspent",
+        "setup": lambda bot: _setup_hourspent_platform(bot),
+    },
+    "freelancermap": {
+        "name": "Freelancermap",
+        "setup": lambda bot: _setup_freelancermap_platform(bot),
+    },
+    "20pila": {
+        "name": "20Pila",
+        "setup": lambda bot: _setup_20pila_platform(bot),
+    },
+}
+
+PLATFORM_ALIASES = {
+    "vintepila": "20pila",
 }
 
 
@@ -215,6 +235,35 @@ async def _setup_tasklada_platform(bot: commands.Bot):
     await setup_tasklada(bot)
 
 
+async def _setup_indeelancer_platform(bot: commands.Bot):
+    """Sets up Indeelancer platform components."""
+    from indeelancer import setup_indeelancer
+    await setup_indeelancer(bot)
+
+
+async def _setup_hourspent_platform(bot: commands.Bot):
+    """Sets up Hourspent platform components."""
+    from hourspent import setup_hourspent
+    await setup_hourspent(bot)
+
+
+async def _setup_freelancermap_platform(bot: commands.Bot):
+    """Sets up Freelancermap platform components."""
+    from freelancermap import setup_freelancermap
+    await setup_freelancermap(bot)
+
+
+async def _setup_20pila_platform(bot: commands.Bot):
+    """Sets up 20Pila platform components."""
+    import importlib
+    pila20 = importlib.import_module("20pila")
+    await pila20.setup_20pila(bot)
+
+
+# Backward compatibility alias
+_setup_vintepila_platform = _setup_20pila_platform
+
+
 # ---------------------------------------------------------------------------
 # Bot Factory & Runner
 # ---------------------------------------------------------------------------
@@ -236,13 +285,16 @@ def create_bot(target_platforms: list[str]) -> commands.Bot:
         except Exception as e:
             logger.warning(f"⚠️ Could not sync root config.json on boot: {e}")
 
+        # Canonicalize and deduplicate target platforms
+        deduped_targets = list(dict.fromkeys(PLATFORM_ALIASES.get(p.lower(), p.lower()) for p in target_platforms))
+
         # Initialize database tables for all target platforms
-        for p in target_platforms:
+        for p in deduped_targets:
             init_db(platform=p)
             logger.info(f"🗄️ Initialized database table for platform '{p}'")
 
         # Load platform components
-        for p in target_platforms:
+        for p in deduped_targets:
             if p in AVAILABLE_PLATFORMS:
                 setup_fn = AVAILABLE_PLATFORMS[p]["setup"]
                 await setup_fn(bot)
@@ -391,6 +443,9 @@ def run_platform(target_platforms: list[str]):
         logger.error("   -> Get your bot token from https://discord.com/developers/applications")
         sys.exit(1)
 
+    # Canonicalize and deduplicate platform names
+    target_platforms = list(dict.fromkeys(PLATFORM_ALIASES.get(p.lower(), p.lower()) for p in target_platforms if p))
+
     platforms_display = ", ".join(p.upper() for p in target_platforms)
     logger.info(f"🚀 Starting Freelance Job Bot for [{platforms_display}]...")
     for p in target_platforms:
@@ -447,7 +502,9 @@ def main():
 
     if args.cluster:
         cluster_platforms = get_platforms_for_cluster(args.cluster)
-        platforms_to_run = [p for p in cluster_platforms if p in AVAILABLE_PLATFORMS]
+        platforms_to_run = list(dict.fromkeys(
+            PLATFORM_ALIASES.get(p.lower(), p.lower()) for p in cluster_platforms if PLATFORM_ALIASES.get(p.lower(), p.lower()) in AVAILABLE_PLATFORMS
+        ))
         if not platforms_to_run:
             logger.error(f"Cluster {args.cluster} has no available registered platforms.")
             sys.exit(1)
@@ -458,18 +515,21 @@ def main():
         parts = [p.strip().lower() for p in args.platform.split(",") if p.strip()]
         platforms_to_run = []
         for p in parts:
-            if p not in AVAILABLE_PLATFORMS:
+            p_canon = PLATFORM_ALIASES.get(p, p)
+            if p_canon not in AVAILABLE_PLATFORMS:
                 available_list = ", ".join(AVAILABLE_PLATFORMS.keys())
                 logger.error(f"Unknown platform '{p}'. Currently available: {available_list}")
                 sys.exit(1)
-            platforms_to_run.append(p)
+            if p_canon not in platforms_to_run:
+                platforms_to_run.append(p_canon)
     else:
         plat = args.platform.lower().strip()
-        if plat not in AVAILABLE_PLATFORMS:
+        plat_canon = PLATFORM_ALIASES.get(plat, plat)
+        if plat_canon not in AVAILABLE_PLATFORMS:
             available_list = ", ".join(AVAILABLE_PLATFORMS.keys())
             logger.error(f"Unknown platform '{plat}'. Currently available: {available_list}")
             sys.exit(1)
-        platforms_to_run = [plat]
+        platforms_to_run = [plat_canon]
 
     run_platform(platforms_to_run)
 

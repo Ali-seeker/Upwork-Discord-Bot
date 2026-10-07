@@ -13,6 +13,6 @@
             "url": "https://www.workana.com/jobs?query=Python&format=json"
         }
     ],
-    "fetch_interval": 600,
+    "fetch_interval": 900,
     "jobs_per_page": 15
 }

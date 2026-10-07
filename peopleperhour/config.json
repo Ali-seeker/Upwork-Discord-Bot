@@ -13,6 +13,6 @@
             "url": "https://www.peopleperhour.com/freelance-python-jobs?sort=latest"
         }
     ],
-    "fetch_interval": 600,
+    "fetch_interval": 900,
     "jobs_per_page": 15
 }

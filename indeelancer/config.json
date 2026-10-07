@@ -1,0 +1,18 @@
+{
+    "channel_name": "indeelancer",
+    "channel_id": "1557271107457777726",
+    "tracked_queries": [
+        {
+            "query": "automation",
+            "label": "Automation",
+            "url": "https://www.indeelancer.com/find-work?q=automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.indeelancer.com/find-work?q=Python"
+        }
+    ],
+    "fetch_interval": 900,
+    "jobs_per_page": 15
+}

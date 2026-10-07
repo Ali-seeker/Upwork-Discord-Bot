@@ -13,7 +13,11 @@ logger = get_logger(__name__)
 async def send_with_retry(coro_func, *args, max_retries: int = 3, **kwargs):
     """
     Execute a Discord API coroutine with automatic retry on rate limiting (HTTP 429).
+    Accepts either a coroutine function (e.g. channel.send) or a channel/thread object directly.
     """
+    if hasattr(coro_func, "send") and callable(getattr(coro_func, "send")):
+        coro_func = coro_func.send
+
     for attempt in range(max_retries):
         try:
             return await coro_func(*args, **kwargs)
@@ -31,11 +35,13 @@ async def send_with_retry(coro_func, *args, max_retries: int = 3, **kwargs):
     return None
 
 
-def split_message(text: str, limit: int = 1900) -> list[str]:
+def split_message(text: str, limit: int = 1900, **kwargs) -> list[str]:
     """
     Split a long message into chunks that fit Discord's 2000-char limit.
     Splits at newline boundaries to avoid cutting mid-sentence, and splits long unbroken lines.
     """
+    if "max_length" in kwargs:
+        limit = kwargs["max_length"]
     parts = []
     current = ""
     for line in text.split("\n"):

@@ -13,6 +13,6 @@
             "url": "https://www.upwork.com/nx/search/jobs/?q=Python&sort=recency"
         }
     ],
-    "fetch_interval": 600,
+    "fetch_interval": 900,
     "jobs_per_page": 15
 }

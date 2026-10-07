@@ -135,6 +135,14 @@ def save_job(job_dict: dict, url_source: str, content_hash: str = "", platform: 
     table_name = get_platform_table(platform)
     conn = _get_connection()
     try:
+        skills_val = job_dict.get("skills", "")
+        if isinstance(skills_val, list):
+            skills_val = ", ".join(str(s) for s in skills_val)
+        elif isinstance(skills_val, dict):
+            skills_val = str(skills_val)
+        else:
+            skills_val = str(skills_val or "")
+
         conn.execute(
             f"""
             INSERT OR REPLACE INTO [{table_name}] (
@@ -143,14 +151,14 @@ def save_job(job_dict: dict, url_source: str, content_hash: str = "", platform: 
             """,
             (
                 str(job_dict.get("job_id", "")),
-                url_source,
-                job_dict.get("title", "Untitled"),
-                job_dict.get("description", ""),
-                job_dict.get("budget", ""),
-                job_dict.get("skills", ""),
-                job_dict.get("posted_time", ""),
+                str(url_source or ""),
+                str(job_dict.get("title", "Untitled")),
+                str(job_dict.get("description", "")),
+                str(job_dict.get("budget", "")),
+                skills_val,
+                str(job_dict.get("posted_time", "")),
                 datetime.now(timezone.utc).isoformat(),
-                content_hash,
+                str(content_hash or ""),
             ),
         )
         conn.commit()

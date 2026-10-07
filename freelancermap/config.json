@@ -1,0 +1,18 @@
+{
+    "channel_name": "freelancermap",
+    "channel_id": "1557283246004502528",
+    "tracked_queries": [
+        {
+            "query": "automation",
+            "label": "Automation",
+            "url": "https://www.freelancermap.com/projects?query=automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://www.freelancermap.com/projects?query=Python"
+        }
+    ],
+    "fetch_interval": 900,
+    "jobs_per_page": 15
+}

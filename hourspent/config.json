@@ -1,0 +1,18 @@
+{
+    "channel_name": "hourspent",
+    "channel_id": "1557278061391511602",
+    "tracked_queries": [
+        {
+            "query": "automation",
+            "label": "Automation",
+            "url": "https://hourspent.com/marketplace?search=automation"
+        },
+        {
+            "query": "Python",
+            "label": "Python",
+            "url": "https://hourspent.com/marketplace?search=Python"
+        }
+    ],
+    "fetch_interval": 900,
+    "jobs_per_page": 15
+}

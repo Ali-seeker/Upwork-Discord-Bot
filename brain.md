@@ -7,11 +7,11 @@
 
 ## 1. Concept
 
-A modular, multi-platform **Discord bot** system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Meta Threads**, **Workana**, **Zinn Hub**, **DevOffer**, and **iWork Freelancer**) for **new job postings** in real time, de-duplicates jobs via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`) as rich embeds with full job details in auto-created threads.
+A modular, multi-platform **Discord bot** system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Meta Threads**, **Workana**, **Zinn Hub**, **DevOffer**, **iWork Freelancer**, **FreelanceXchain**, **Seemerce**, **TaskLada**, **Indeelancer**, **Hourspent**, **Freelancermap**, and **20Pila / VintePila**) for **new job postings** in real time, de-duplicates jobs via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`, `#20pila`) as rich embeds with full job details in auto-created threads.
 
 ### Key Tenets
-1. **Single Channel Per Platform**: All jobs from a platform (across any tracked search query or keyword) post into a single dedicated channel (`#upwork` for Upwork, `#guru` for Guru, `#freelancer` for Freelancer, `#peopleperhour` for PeoplePerHour, `#truelancer` for Truelancer, `#facebook` for Facebook, `#99freelas` for 99freelas, `#threads` for Threads, `#workana` for Workana, `#zinnhub` for Zinn Hub, `#devoffer` for DevOffer, `#iworkfreelancer` for iWork Freelancer). Each embed clearly tags the matched keyword.
-2. **Dedicated Database Table Per Platform**: Every platform has its own table in `jobs.db` (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`, `iworkfreelancer_jobs`) to isolate jobs and prevent collisions.
+1. **Single Channel Per Platform**: All jobs from a platform (across any tracked search query or keyword) post into a single dedicated channel (`#upwork` for Upwork, `#guru` for Guru, `#freelancer` for Freelancer, `#peopleperhour` for PeoplePerHour, `#truelancer` for Truelancer, `#facebook` for Facebook, `#99freelas` for 99freelas, `#threads` for Threads, `#workana` for Workana, `#zinnhub` for Zinn Hub, `#devoffer` for DevOffer, `#iworkfreelancer` for iWork Freelancer, `#freelancexchain` for FreelanceXchain, `#seemerce` for Seemerce, `#tasklada` for TaskLada, `#indeelancer` for Indeelancer, `#hourspent` for Hourspent, `#freelancermap` for Freelancermap, `#20pila` for 20Pila). Each embed clearly tags the matched keyword.
+2. **Dedicated Database Table Per Platform**: Every platform has its own table in `jobs.db` (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`, `iworkfreelancer_jobs`, `freelancexchain_jobs`, `seemerce_jobs`, `tasklada_jobs`, `indeelancer_jobs`, `hourspent_jobs`, `freelancermap_jobs`, `20pila_jobs`) to isolate jobs and prevent collisions.
 3. **Independent or Parallel Execution**: Each platform can be run individually (`python main.py --platform <name>`), all together in parallel in one process (`python main.py --all`), or across separate terminals.
 4. **Fast Polling Without Selenium Job Verification**: 
    - Upwork: Uses GraphQL scraper + Turnstile session refresh when tokens expire.
@@ -26,6 +26,10 @@ A modular, multi-platform **Discord bot** system that monitors freelance marketp
    - Zinn Hub: Uses high-speed project catalogue scraper (`curl_cffi` chrome124 + `bs4`) extracting exact USD budgets from `data-usd-cents`, proposals count, standard tier experience level, client details, and 100% untruncated project descriptions. 0 tokens, 0 cookies, 0 Selenium.
    - DevOffer: Uses direct high-speed REST API client for Google Cloud Firestore (`firestore.googleapis.com/v1/projects/devoffer-org`) via `curl_cffi` (Chrome 124 TLS). Extracts 100% untruncated project descriptions, exact budgets, application counts, client names, and locations with 0 tokens, 0 cookies, and 0 Selenium.
    - iWork Freelancer: Uses direct high-speed REST API client (`server.iworkfreelancer.com/v1/search/jobs`) via `curl_cffi` (Chrome 124 TLS). Extracts 100% untruncated project descriptions, budgets, bid counts, client profiles, and skill tags with 0 tokens, 0 cookies, and 0 Selenium.
+   - Indeelancer: Uses direct high-speed REST API client (`/api/brief/browse`) via `curl_cffi` (Chrome 124 TLS). Extracts 100% untruncated project briefs, USD budgets, skill requirements & priority tags, proposal counts, and Stripe milestone buyer profiles with 0 tokens, 0 cookies, and 0 Selenium.
+   - Hourspent: Uses direct high-speed AJAX API client (`POST /public-server`) via `curl_cffi` (Chrome 124 TLS) with dynamic session nonces. Extracts 100% untruncated project descriptions, exact budgets, client profiles, and anti-fraud escrow guarantees with 0 tokens, 0 cookies, and 0 Selenium.
+   - Freelancermap: Uses direct high-speed SSR hydration state extraction (`initialResults` JSON) via `curl_cffi` (Chrome 124 TLS). Extracts 100% untruncated project descriptions, European rates/budgets, client hiring profiles, remote models, and skill requirements with 0 tokens, 0 cookies, and 0 Selenium.
+   - 20Pila / VintePila: Uses high-speed public project feed extraction via trusted Google proxy to bypass Cloudflare WAF. Extracts 100% untruncated project briefs, BRL budgets, delivery deadlines, proposal counts, client escrow status, and Portuguese-to-English auto-translation with 0 tokens, 0 cookies, and 0 Selenium.
 
 ---
 
@@ -145,12 +149,40 @@ main.py (CLI entry point)  [--platform <name> / --all]
    │      - De-duplication: sha256(title | description | budget)
    │      - Format: Seemerce Emerald/Teal embed (0x0D9488) + auto-translated English & Persian detail thread
    │
-   └─ [TASKLADA POLLER]
-          - Channel: #tasklada (auto-created if not found)
-          - Scraper: Direct AJAX Search API client (curl_cffi Chrome 124)
-          - DB Table: tasklada_jobs
+   ├─ [TASKLADA POLLER]
+   │      - Channel: #tasklada (auto-created if not found)
+   │      - Scraper: Direct AJAX Search API client (curl_cffi Chrome 124)
+   │      - DB Table: tasklada_jobs
+   │      - De-duplication: sha256(title | description | budget)
+   │      - Format: TaskLada Violet/Indigo embed (0x7C3AED) + untruncated detail thread
+   │
+   ├─ [INDEELANCER POLLER]
+   │      - Channel: #indeelancer (auto-created if not found)
+   │      - Scraper: Direct REST API client (curl_cffi Chrome 124)
+   │      - DB Table: indeelancer_jobs
+   │      - De-duplication: sha256(title | description | budget)
+   │      - Format: Indeelancer Blurple/Indigo embed (0x635BFF) + untruncated detail thread
+   │
+   ├─ [HOURSPENT POLLER]
+   │      - Channel: #hourspent (auto-created if not found)
+   │      - Scraper: Direct AJAX API client (curl_cffi Chrome 124)
+   │      - DB Table: hourspent_jobs
+   │      - De-duplication: sha256(title | description | budget)
+   │      - Format: Hourspent Logo Blue embed (0x5A69CE) + untruncated detail thread
+   │
+   ├─ [FREELANCERMAP POLLER]
+   │      - Channel: #freelancermap (auto-created if not found)
+   │      - Scraper: Direct SSR hydration state extraction (curl_cffi Chrome 124)
+   │      - DB Table: freelancermap_jobs
+   │      - De-duplication: sha256(title | description | budget)
+   │      - Format: Freelancermap Mint Teal embed (0x00FFC8) + untruncated detail thread
+   │
+   └─ [20PILA / VINTEPILA POLLER]
+          - Channel: #20pila (auto-created if not found)
+          - Scraper: Public feed extraction via trusted Google proxy (requests)
+          - DB Table: 20pila_jobs
           - De-duplication: sha256(title | description | budget)
-          - Format: TaskLada Violet/Indigo embed (0x7C3AED) + untruncated detail thread
+          - Format: VintePila Purple embed (0x5E17EB) + PT-BR & English detail thread
 ```
 
 ---
@@ -316,6 +348,10 @@ Each platform routes all search queries into its single dedicated channel:
 - DevOffer: `#devoffer`
 - iWork Freelancer: `#iworkfreelancer`
 - FreelanceXchain: `#freelancexchain`
+- Seemerce: `#seemerce`
+- TaskLada: `#tasklada`
+- Indeelancer: `#indeelancer`
+- Hourspent: `#hourspent`
 When a poller starts, `get_or_create_platform_channel()` checks if the channel exists. If not, it creates it automatically in the Discord guild.
 
 ### Database Schema (`[{platform}_jobs]`)
@@ -427,6 +463,10 @@ CREATE TABLE IF NOT EXISTS [{platform}_jobs] (
    - Terminal 11: `python main.py --platform devoffer`
    - Terminal 12: `python main.py --platform iworkfreelancer`
    - Terminal 13: `python main.py --platform freelancexchain`
+   - Terminal 14: `python main.py --platform seemerce`
+   - Terminal 15: `python main.py --platform tasklada`
+   - Terminal 16: `python main.py --platform indeelancer`
+   - Terminal 17: `python main.py --platform hourspent`
 
 ---
 

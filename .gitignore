@@ -21,3 +21,4 @@ venv/
 logs/
 scratch/
 .root_config_hash
+downloaded_files/

@@ -1,14 +1,14 @@
 # Multi-Platform Freelance Job Discord Bot
 
-An intelligent, modular, and fully automated Discord bot system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Threads**, **Workana**, **Zinn Hub**, **DevOffer**, **iWork Freelancer**, **FreelanceXchain**, **Seemerce**, and **TaskLada**) in real-time, de-duplicates job postings via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`) with rich embeds and detailed auto-created discussion threads.
+An intelligent, modular, and fully automated Discord bot system that monitors freelance marketplaces and work communities (**Upwork**, **Guru**, **Freelancer.com**, **PeoplePerHour**, **Truelancer**, **Facebook Groups**, **99freelas**, **Threads**, **Workana**, **Zinn Hub**, **DevOffer**, **iWork Freelancer**, **FreelanceXchain**, **Seemerce**, **TaskLada**, **Indeelancer**, **Hourspent**, **Freelancermap**, and **20Pila / VintePila**) in real-time, de-duplicates job postings via SQLite content hashing, and forwards alerts into **dedicated single channels per platform** (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`) with rich embeds and detailed auto-created discussion threads.
 
 ---
 
 ## 🌟 Key Features
 
-- **Multi-Platform Architecture:** Modular design where each platform is an isolated package (`upwork/`, `guru/`, `freelancer/`, `peopleperhour/`, `truelancer/`, `facebook/`, `99freelas/`, `threads/`, `workana/`, `zinnhub/`, `devoffer/`, `iworkfreelancer/`, `freelancexchain/`, `seemerce/`, `tasklada/`) with its own scraper/listener, poller, formatter, and configuration.
-- **Dedicated Single Channels:** All jobs for a platform (across any tracked search query or keyword) are sent to a single dedicated channel (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`). The channel is automatically created in your Discord server if it does not already exist.
-- **Isolated SQLite Storage:** Jobs are stored in platform-specific tables (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`, `iworkfreelancer_jobs`, `freelancexchain_jobs`, `seemerce_jobs`, `tasklada_jobs`) in `jobs.db` using SHA-256 content hashes to prevent duplicate alerts.
+- **Multi-Platform Architecture:** Modular design where each platform is an isolated package (`upwork/`, `guru/`, `freelancer/`, `peopleperhour/`, `truelancer/`, `facebook/`, `99freelas/`, `threads/`, `workana/`, `zinnhub/`, `devoffer/`, `iworkfreelancer/`, `freelancexchain/`, `seemerce/`, `tasklada/`, `indeelancer/`, `hourspent/`, `freelancermap/`) with its own scraper/listener, poller, formatter, and configuration.
+- **Dedicated Single Channels:** All jobs for a platform (across any tracked search query or keyword) are sent to a single dedicated channel (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`). The channel is automatically created in your Discord server if it does not already exist.
+- **Isolated SQLite Storage:** Jobs are stored in platform-specific tables (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`, `iworkfreelancer_jobs`, `freelancexchain_jobs`, `seemerce_jobs`, `tasklada_jobs`, `indeelancer_jobs`, `hourspent_jobs`, `freelancermap_jobs`) in `jobs.db` using SHA-256 content hashes to prevent duplicate alerts.
 - **Fast, Lightweight Polling:**
   - **Upwork:** GraphQL search API with automatic headless Selenium visitor token refresh when expired (401/403). Includes resilient headless browser search fallback to bypass Cloudflare Turnstile blocks directly from Upwork's search page DOM. Private job checking with Selenium has been removed for blazing-fast cycles.
   - **Guru:** Fast public HTTP scraping (`curl_cffi` + `BeautifulSoup`) requiring zero tokens, zero cookies, and zero Selenium. Supports multi-page pagination when `jobs_per_page > 20`.
@@ -24,13 +24,16 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
   - **FreelanceXchain:** Headless Chromium Web3 DOM scraper with global mutex lock protection. Extracts smart contract escrow projects, milestones, multi-token cryptocurrency budgets, and client verification.
   - **Seemerce:** Direct high-speed HTTP server-rendered card scraper (`curl_cffi` Chrome 124 TLS) for Iranian freelance marketplace (`seemerce.com/projects/`). Normalizes Persian numerals, converts Toman budgets, and auto-translates Persian titles and descriptions to English with zero Selenium.
   - **TaskLada:** Direct high-speed Yo!Gigs search AJAX API client (`curl_cffi` Chrome 124 TLS) for online freelance task marketplace (`www.tasklada.com/jobs`). Extracts full project descriptions, deadlines, client profiles, and Nigerian Naira (NGN/USD) budgets with zero tokens, zero cookies, and zero Selenium.
+  - **Indeelancer:** Direct high-speed REST API client (`/api/brief/browse` via `curl_cffi` Chrome 124 TLS) for vetted software development project briefs (`www.indeelancer.com/find-work`). Extracts full un-truncated scope descriptions, USD budgets, skill requirements & priority tags, proposal counts, and Stripe-funded milestone buyer profiles with zero tokens, zero cookies, and zero Selenium.
+  - **Hourspent:** Direct internal endpoint (`POST /public-server`) with dynamic `app-nonce` token extracted via `curl_cffi` Chrome 124 TLS from `hourspent.com/marketplace`. Extracts 100% untruncated project descriptions, fixed/hourly budgets, intermediate experience levels, and client profiles with zero tokens, zero cookies, and zero Selenium.
+  - **Freelancermap:** Direct high-speed SSR hydration state extraction (`initialResults` JSON) via `curl_cffi` (Chrome 124 TLS) from `freelancermap.com/projects`. Extracts 100% untruncated project descriptions, European contracting rates/budgets, hiring organization profiles, work models (remote/hybrid/on-site), and skills with zero tokens, zero cookies, and zero Selenium.
 - **🛡️ Strict Quality & Budget Filtering (`utils/job_filter.py`):** Centralized validation engine that guarantees high-conversion, relevant freelance opportunities across all platforms. Every freelance job must satisfy ALL 4 strict conditions before being posted to Discord:
   1. **Budget <= 100:** Numeric budget ceiling must be `<= 100` (e.g. $50, $15-$45/hr, £80, $100, Menos de USD 50). Missing or > 100 budgets are ignored.
   2. **Skill Level == Intermediate:** Requires Intermediate experience (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Entry-level and expert jobs are ignored.
   3. **Client Payment Verified:** Client must have a verified payment method or pre-funded deposit on file (`payment_verified == True`).
   4. **Proposals < 5:** Total proposals / bids / quotes / applicants must be strictly `< 5` (`0`, `1`, `2`, `3`, or `4`).
   *(Note: Social post extraction platforms like Facebook and Threads bypass this filter).*
-- **⚙️ Centralized Search Keyword Management (`config.json` & `sync_config.py`):** Single root `config.json` where you update your searching keyword (e.g. `"search_keyword": "automation"`). Any change automatically synchronizes across all 12 platform `config.json` files on bot startup, dynamically via a 30-second hot-reload background watcher in `main.py`, or immediately via `python sync_config.py` / `python main.py --sync`.
+- **⚙️ Centralized Search Keyword Management (`config.json` & `sync_config.py`):** Single root `config.json` where you update your searching keyword (e.g. `"search_keyword": "automation"`). Any change automatically synchronizes across all 18 platform `config.json` files on bot startup, dynamically via a 30-second hot-reload background watcher in `main.py`, or immediately via `python sync_config.py` / `python main.py --sync`.
 - **🔑 Standardized Single Query Model:** Every platform maintains dedicated channels while tracking the unified query across all marketplaces.
 - **🌐 Automatic Language Translation:** Integrated, zero-dependency translation engine (`utils/translator.py`) powered by `curl_cffi` with Chrome 124 TLS fingerprinting. Automatically detects posts written in foreign languages (Portuguese, Japanese, Spanish, etc.) and translates title + description into fluent English before dispatching to Discord, while providing a language indicator badge and original text preview in the discussion thread.
 - **🚀 30+ Platform Scaling Engine (`utils/scaling.py` & `SCALING_STRATEGY.md`):** Built-in architecture designed to scale seamlessly to 30+ concurrent platforms on a modest 2 vCPU, 4 GB RAM VPS:
@@ -164,13 +167,69 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 │   ├── formatter.py               #   DevOffer rich embed (Amber 0xF59E0B) and thread formatter
 │   └── commands.py                #   DevOffer slash commands (/devoffer_add_tracker, etc.)
 │
-└── iworkfreelancer/               # 🏢 iWork Freelancer platform package
-    ├── config.json                #   iWork tracked queries & channel settings (#iworkfreelancer)
-    ├── config.py                  #   iWork configuration loader
-    ├── scraper.py                 #   iWork REST API scraper (server.iworkfreelancer.com)
-    ├── poller.py                  #   iWork polling loop (posts to #iworkfreelancer)
-    ├── formatter.py               #   iWork rich embed (Emerald 0x00A86B) and thread formatter
-    └── commands.py                #   iWork slash commands (/iwork_add_tracker, etc.)
+├── iworkfreelancer/               # 🏢 iWork Freelancer platform package
+│   ├── config.json                #   iWork tracked queries & channel settings (#iworkfreelancer)
+│   ├── config.py                  #   iWork configuration loader
+│   ├── scraper.py                 #   iWork REST API scraper (server.iworkfreelancer.com)
+│   ├── poller.py                  #   iWork polling loop (posts to #iworkfreelancer)
+│   ├── formatter.py               #   iWork rich embed (Emerald 0x00A86B) and thread formatter
+│   └── commands.py                #   iWork slash commands (/iwork_add_tracker, etc.)
+│
+├── freelancexchain/               # 🏢 FreelanceXchain platform package
+│   ├── config.json                #   FreelanceXchain queries & settings (#freelancexchain)
+│   ├── config.py                  #   FreelanceXchain configuration loader
+│   ├── scraper.py                 #   Headless Chromium Web3 DOM scraper with mutex lock
+│   ├── poller.py                  #   FreelanceXchain polling loop (posts to #freelancexchain)
+│   ├── formatter.py               #   FreelanceXchain rich embed (Purple 0x8B5CF6) & threads
+│   └── commands.py                #   FreelanceXchain slash commands (/fxc_add_tracker, etc.)
+│
+├── seemerce/                      # 🏢 Seemerce platform package
+│   ├── config.json                #   Seemerce queries & settings (#seemerce)
+│   ├── config.py                  #   Seemerce configuration loader
+│   ├── scraper.py                 #   Seemerce HTTP scraper (curl_cffi Chrome 124)
+│   ├── poller.py                  #   Seemerce polling loop (posts to #seemerce)
+│   ├── formatter.py               #   Seemerce rich embed (Cerulean 0x008080) & threads
+│   └── commands.py                #   Seemerce slash commands (/smc_add_tracker, etc.)
+│
+├── tasklada/                      # 🏢 TaskLada platform package
+│   ├── config.json                #   TaskLada queries & settings (#tasklada)
+│   ├── config.py                  #   TaskLada configuration loader
+│   ├── scraper.py                 #   Yo!Gigs AJAX API scraper (curl_cffi Chrome 124)
+│   ├── poller.py                  #   TaskLada polling loop (posts to #tasklada)
+│   ├── formatter.py               #   TaskLada rich embed (Crimson 0xE11D48) & threads
+│   └── commands.py                #   TaskLada slash commands (/tl_add_tracker, etc.)
+│
+├── indeelancer/                   # 🏢 Indeelancer platform package
+│   ├── config.json                #   Indeelancer queries & settings (#indeelancer)
+│   ├── config.py                  #   Indeelancer configuration loader
+│   ├── scraper.py                 #   Indeelancer Brief Browse REST API scraper (curl_cffi)
+│   ├── poller.py                  #   Indeelancer polling loop (posts to #indeelancer)
+│   ├── formatter.py               #   Indeelancer rich embed (Indigo 0x4F46E5) & threads
+│   └── commands.py                #   Indeelancer slash commands (/ind_add_tracker, etc.)
+│
+├── hourspent/                     # 🏢 Hourspent platform package
+│   ├── config.json                #   Hourspent queries & settings (#hourspent)
+│   ├── config.py                  #   Hourspent configuration loader
+│   ├── scraper.py                 #   Hourspent public-server AJAX scraper with app-nonce
+│   ├── poller.py                  #   Hourspent polling loop (posts to #hourspent)
+│   ├── formatter.py               #   Hourspent rich embed (Hourspent Blue 0x5A69CE) & threads
+│   └── commands.py                #   Hourspent slash commands (/hs_add_tracker, etc.)
+│
+├── freelancermap/                 # 🏢 Freelancermap platform package
+│   ├── config.json                #   Freelancermap queries & settings (#freelancermap)
+│   ├── config.py                  #   Freelancermap configuration loader
+│   ├── scraper.py                 #   Freelancermap SSR initialResults JSON scraper (curl_cffi)
+│   ├── poller.py                  #   Freelancermap polling loop (posts to #freelancermap)
+│   ├── formatter.py               #   Freelancermap rich embed (Mint Teal 0x00FFC8) & threads
+│   └── commands.py                #   Freelancermap slash commands (/flm_add_tracker, etc.)
+│
+└── 20pila/                      # 🏢 20Pila / VintePila platform package
+    ├── config.json                #   20Pila queries & settings (#20pila)
+    ├── config.py                  #   20Pila configuration loader
+    ├── scraper.py                 #   20Pila public feed scraper via Google proxy (requests)
+    ├── poller.py                  #   20Pila polling loop (posts to #20pila)
+    ├── formatter.py               #   20Pila rich embed (VintePila Purple 0x5E17EB) & threads
+    └── commands.py                #   20Pila slash commands (/20pila_add_tracker, etc.)
 ```
 
 ---
@@ -266,7 +325,37 @@ python main.py --platform devoffer
 python main.py --platform iworkfreelancer
 ```
 
-### Option 13: Run Clustered Platform Groups (Production Scaling)
+### Option 13: Run FreelanceXchain Only
+```powershell
+python main.py --platform freelancexchain
+```
+
+### Option 14: Run Seemerce Only
+```powershell
+python main.py --platform seemerce
+```
+
+### Option 15: Run TaskLada Only
+```powershell
+python main.py --platform tasklada
+```
+
+### Option 16: Run Indeelancer Only
+```powershell
+python main.py --platform indeelancer
+```
+
+### Option 17: Run Hourspent Only
+```powershell
+python main.py --platform hourspent
+```
+
+### Option 18: Run Freelancermap Only
+```powershell
+python main.py --platform freelancermap
+```
+
+### Option 19: Run Clustered Platform Groups (Production Scaling)
 ```powershell
 # Run Cluster 1 (Upwork, Guru, Freelancer, PeoplePerHour, Truelancer, 99freelas)
 python main.py --cluster 1
@@ -274,21 +363,24 @@ python main.py --cluster 1
 # Run Cluster 2 (Facebook, Threads, Workana, Zinn Hub, DevOffer)
 python main.py --cluster 2
 
-# Run Cluster 3 (iWork Freelancer, FreelanceXchain)
+# Run Cluster 3 (iWork Freelancer, FreelanceXchain, Seemerce, TaskLada)
 python main.py --cluster 3
+
+# Run Cluster 4 (Indeelancer, Hourspent, Freelancermap)
+python main.py --cluster 4
 ```
 
-### Option 14: Run Custom Platform Subsets (Comma-Separated)
+### Option 20: Run Custom Platform Subsets (Comma-Separated)
 ```powershell
-python main.py --platform upwork,guru,workana,devoffer,iworkfreelancer,freelancexchain
+python main.py --platform upwork,guru,workana,devoffer,tasklada,indeelancer,hourspent,freelancermap
 ```
 
-### Option 15: Run All Platforms in One Process
+### Option 21: Run All Platforms in One Process
 ```powershell
 python main.py --all
 ```
 
-### Option 16: Run 24/7 Production Daemon with PM2
+### Option 22: Run 24/7 Production Daemon with PM2
 ```bash
 # Start all platform clusters with auto-restart and memory safeguards
 pm2 start ecosystem.config.js
@@ -296,7 +388,7 @@ pm2 save
 pm2 startup
 ```
 
-### Option 17: Run in Separate Terminals (Parallel)
+### Option 23: Run in Separate Terminals (Parallel)
 - **Terminal 1:** `python main.py --platform upwork`
 - **Terminal 2:** `python main.py --platform guru`
 - **Terminal 3:** `python main.py --platform freelancer`
@@ -310,6 +402,11 @@ pm2 startup
 - **Terminal 11:** `python main.py --platform devoffer`
 - **Terminal 12:** `python main.py --platform iworkfreelancer`
 - **Terminal 13:** `python main.py --platform freelancexchain`
+- **Terminal 14:** `python main.py --platform seemerce`
+- **Terminal 15:** `python main.py --platform tasklada`
+- **Terminal 16:** `python main.py --platform indeelancer`
+- **Terminal 17:** `python main.py --platform hourspent`
+- **Terminal 18:** `python main.py --platform freelancermap`
 
 ---
 

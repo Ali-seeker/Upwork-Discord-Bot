@@ -13,6 +13,6 @@
             "url": "https://zinnhub.com/projects/?q=Python"
         }
     ],
-    "fetch_interval": 600,
+    "fetch_interval": 900,
     "jobs_per_page": 15
 }

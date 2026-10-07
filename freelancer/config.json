@@ -13,6 +13,6 @@
             "url": "https://www.freelancer.com/jobs/?keyword=Python"
         }
     ],
-    "fetch_interval": 600,
+    "fetch_interval": 900,
     "jobs_per_page": 15
 }

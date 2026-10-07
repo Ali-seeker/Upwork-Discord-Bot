@@ -13,6 +13,6 @@
             "url": "https://www.threads.net/search?q=Python&serp_type=default&filter=recent"
         }
     ],
-    "fetch_interval": 600,
+    "fetch_interval": 900,
     "jobs_per_page": 15
 }
