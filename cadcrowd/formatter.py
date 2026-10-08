@@ -34,6 +34,8 @@ def format_job_message(job: dict, is_updated: bool = False, query_label: str = "
     embed.add_field(name="⏳ Duration", value=duration, inline=True)
     embed.add_field(name="📬 Applicants", value=str(proposals), inline=True)
     embed.add_field(name="🌐 Client Location", value=country, inline=True)
+    if job.get("plan_category"):
+        embed.add_field(name="🎯 Plan Category", value=f"`{job.get('plan_category')}`", inline=True)
 
     skills = job.get("skills", [])
     if skills:
@@ -97,5 +99,16 @@ def format_thread_details(job: dict) -> str:
         "---",
         "💡 *Submit a quote, upload portfolio work, or contact the hiring company directly on Cad Crowd.*"
     ])
+
+    proposal = job.get("proposal_starter")
+    if not proposal:
+        try:
+            from utils.job_filter import generate_zain_proposal
+            proposal = generate_zain_proposal(job)
+        except Exception:
+            proposal = ""
+    if proposal:
+        lines.append("")
+        lines.append(proposal)
 
     return "\n".join(lines)

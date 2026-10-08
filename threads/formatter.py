@@ -116,4 +116,15 @@ def format_threads_thread_details(job: dict) -> str:
         "---",
         "💡 *Tip: Click the direct link above to view or reply to this post on Threads.*",
     ])
+    proposal = job.get("proposal_starter")
+    if not proposal:
+        try:
+            from utils.job_filter import generate_zain_proposal
+            proposal = generate_zain_proposal(job)
+        except Exception:
+            proposal = ""
+    if proposal:
+        lines.append("")
+        lines.append(proposal)
+
     return "\n".join(lines)

@@ -532,23 +532,52 @@ Every poller loop logs 5 numbered steps prefixed by `[{PLATFORM}]`:
 
 ---
 
-## 8. Mandatory Freelance Requirements & Quality Filters (All Current & Future 30+ Platforms)
+## 8. Zain's Freelancing Client-Winning Filter & Quality Rules (ACTIVE & ENFORCED)
 
-Before ANY freelance job is sent to Discord, it MUST pass **ALL COMPULSORY CRITERIA** evaluated via `utils.job_filter.is_job_eligible(job, platform)`:
+All freelance jobs scraped across platforms are evaluated via `utils.job_filter.is_job_eligible(job, platform)` against Zain's **Client-Winning Plan** (`Freelancing_Client_Winning_Plan.docx`):
 
-1. 💰 **Budget <= 100**: The numeric value of the job budget / rate ceiling must be `<= 100` (e.g. `$50`, `$15-$45/hr`, `£80`, `$100`, `Menos de USD 50`). Projects with budget `> 100`, or where budget is missing/negotiable ("A combinar", "Negotiable"), **MUST be ignored**.
-2. 📬 **Proposals < 5**: The project must have strictly fewer than 5 proposals / bids / quotes / applicants (`0`, `1`, `2`, `3`, or `4`). Jobs with 5 or more proposals **MUST be ignored**.
-3. 🎯 **Skill Level == Intermediate**: The required experience / skill level must be Intermediate (`intermediate`, `intermediário`, `intermedio`, `mid-level`, `pleno`). Jobs for Entry Level / Beginners or Experts / Seniors **MUST be ignored**.
-4. 💳 **Client Payment Verified**: The client must have a verified payment method or pre-funded deposit on file (`payment_verified == True`, `isPreFundedJob == True`, or escrow/deposit). Unverified clients **MUST be ignored**.
-5. 👤 **Client Information Present**: Client details (location/country, client name, spend history, rating, or verification) must be known and non-empty.
-6. 📝 **Full Description Present**: A complete, substantive project description (>= 20 characters, not placeholder) must be present.
+1. 🚫 **Scam & Red Flag Elimination**:
+   - Rejects unpaid test work (*"free sample"*, *"unpaid test"*, *"sample first"*).
+   - Rejects off-platform contact/payment scams (*"telegram"*, *"whatsapp"*, *"@gmail.com"*, *"skype"*, *"pay outside"*).
+   - Rejects absurd enterprise scope for tiny pay (*"build full clone of Uber/Amazon for $30"*).
 
-### Compulsory Discord Data Transmission Rule:
-- 📢 **Every single piece of data provided by the platform MUST be forwarded to Discord**:
-  - **Discord Embed**: Prominently shows `💰 Budget`, `📬 Proposals`, `🎯 Skill Level`, `👤 Client Info` (Location/Country + Verification badge), `Exact & Relative Posted Time`, `🏷️ Keyword Tag`, and `🛠️ Skills / Category`.
-  - **Detail Discussion Thread**: Automatically created under every job post, contains the **Full Job Description (100% complete, UNTRUNCATED)** chunked cleanly via `utils.discord_helpers.split_message`, **Complete Client Details** (Name, Country, Spent, Rating, Reviews, Payment status), and **Full Job Specifications** (Budget, Type, Duration, Skills, URL).
+2. 🎯 **11 Service Categories Matching**:
+   Jobs must match one of Zain's 11 active starter plan categories:
+   - `ai_automation`: AI & Workflow Automation ($25–$200 with leeway)
+   - `web_development`: Web Development ($15–$150 with leeway)
+   - `data_analysis`: Data Analysis ($15–$150 with leeway)
+   - `graphic_design`: Graphic Design ($10–$75 with leeway)
+   - `video_editing`: Video Editing ($15–$100 with leeway)
+   - `data_entry`: Data Entry & Research ($10–$60 with leeway)
+   - `virtual_assistance`: Virtual Assistance ($10–$75 with leeway)
+   - `seo`: SEO ($15–$100 with leeway)
+   - `content_writing`: Content Writing ($10–$80 with leeway)
+   - `ecommerce`: E-Commerce ($15–$100 with leeway)
+   - `social_media`: Social Media ($15–$100 with leeway)
+   *Easy Customization*: Easily enable/disable or adjust any category in `utils/job_filter.py` under the `CATEGORIES` dictionary!
+
+3. 💰 **Dynamic Category Budget Guardrails**:
+   Enforces category-specific starter budgets with modest leeway. Astronomical budgets (> $200) and unviable micro-dust (< $8) are rejected.
+
+4. 📬 **Competition Shield (< 5 Proposals)**:
+   Avoids crowded bidding wars. Strictly prioritizes jobs with fewer than 5 proposals / bids / applicants.
+
+5. 📝 **Meaningful Scope**:
+   Requires substantive project descriptions (>= 20 chars, no placeholders).
+
+### Compulsory Discord Data Transmission & Proposal Starter:
+- 📢 **Discord Embed**: Prominently shows `🎯 Plan Category`, `💰 Budget`, `📬 Proposals`, `Exact & Relative Posted Time`, `🏷️ Keyword Tag`, and `🛠️ Skills`.
+- 📝 **Auto-Generated Proposal Starter in Discussion Thread**:
+  Under every matched job post, the discussion thread automatically includes **Zain's Tailored Proposal Starter (Section 6 Template)** pre-populated with:
+  - Addressee & Job Title / Task Summary
+  - Category-specific proven methodology and approach
+  - Suggested pricing based on category baseline / client budget
+  - Estimated delivery timeframe
+  - High-intent clarification question
+  - Sign-off: *Best regards, Zain*
+  - Formatted inside a clean code block for 1-click copy-paste on mobile & desktop!
 
 ### Critical Architecture Rules:
-- 🔒 **ALL CHECKS MANDATORY**: Every check must evaluate to `True`. If even one check fails, the job **MUST be ignored** and never sent to Discord.
-- 🚫 **EXCLUDED PLATFORMS**: These freelance filters apply **ONLY to freelance job marketplaces**. They do **NOT** apply to social post extraction platforms (`facebook` and `threads`), where raw community posts are monitored.
-- 🔑 **SEARCH QUERIES**: Managed centrally via root `config.json` or customized per-platform in `{platform}/config.json`. Custom queries are preserved across restarts and sync cycles.
+- 🔒 **ALL CHECKS MANDATORY**: Every check must evaluate to `True`. If even one check fails, the job is ignored.
+- 🚫 **EXCLUDED PLATFORMS**: These filters apply to freelance marketplaces. Social platforms (`facebook`, `threads`) monitor open community discussions.
+- 🔑 **SEARCH QUERIES**: Managed centrally via root `config.json` or customized per-platform in `{platform}/config.json`.

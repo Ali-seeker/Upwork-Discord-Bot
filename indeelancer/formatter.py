@@ -61,6 +61,8 @@ def format_indeelancer_job_message(
 
     if matched_query:
         embed.add_field(name="🏷️ Keyword", value=f"`{matched_query}`", inline=True)
+    if job.get("plan_category"):
+        embed.add_field(name="🎯 Plan Category", value=f"`{job.get('plan_category')}`", inline=True)
 
     if skills:
         embed.add_field(name="🛠️ Required Skills & Priorities", value=skills[:1024], inline=False)
@@ -118,5 +120,16 @@ def format_indeelancer_thread_details(job: dict) -> str:
         "2. Submit your curated proposal directly to the buyer with milestone breakdowns.",
         "3. All payments are securely protected and disbursed via Stripe milestone approvals.",
     ])
+
+    proposal = job.get("proposal_starter")
+    if not proposal:
+        try:
+            from utils.job_filter import generate_zain_proposal
+            proposal = generate_zain_proposal(job)
+        except Exception:
+            proposal = ""
+    if proposal:
+        lines.append("")
+        lines.append(proposal)
 
     return "\n".join(lines)

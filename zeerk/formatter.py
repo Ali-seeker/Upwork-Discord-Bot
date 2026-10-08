@@ -63,6 +63,8 @@ def format_zeerk_job_message(
 
     if matched_query:
         embed.add_field(name="🏷️ Keyword", value=f"`{matched_query}`", inline=True)
+    if job.get("plan_category"):
+        embed.add_field(name="🎯 Plan Category", value=f"`{job.get('plan_category')}`", inline=True)
 
     footer_text = f"Zeerk • Micro-Jobs & Freelance Services • ID: {job_id}"
     embed.set_footer(text=footer_text[:2048])
@@ -105,5 +107,16 @@ def format_zeerk_thread_details(job: dict) -> str:
         "---",
         f"🔗 **Submit Offer on Zeerk:** {job_url}",
     ]
+
+    proposal = job.get("proposal_starter")
+    if not proposal:
+        try:
+            from utils.job_filter import generate_zain_proposal
+            proposal = generate_zain_proposal(job)
+        except Exception:
+            proposal = ""
+    if proposal:
+        lines.append("")
+        lines.append(proposal)
 
     return "\n".join(lines)

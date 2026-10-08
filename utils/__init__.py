@@ -7,8 +7,9 @@ from utils.discord_helpers import (
     split_message,
     format_relative_time,
     get_or_create_platform_channel,
+    format_thread_with_proposal,
 )
-from utils.job_filter import is_job_eligible
+from utils.job_filter import is_job_eligible, generate_zain_proposal
 from utils.scaling import (
     wait_for_platform_stagger,
     get_effective_fetch_interval,
@@ -30,7 +31,9 @@ __all__ = [
     "split_message",
     "format_relative_time",
     "get_or_create_platform_channel",
+    "format_thread_with_proposal",
     "is_job_eligible",
+    "generate_zain_proposal",
     "wait_for_platform_stagger",
     "get_effective_fetch_interval",
     "get_platform_stagger_delay",

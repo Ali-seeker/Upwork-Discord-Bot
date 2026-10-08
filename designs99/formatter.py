@@ -25,6 +25,8 @@ def format_job_message(job: dict, is_updated: bool = False, query_label: str = "
     guaranteed = "✅ Guaranteed Prize" if job.get("payment_verified") else "Pre-funded Escrow"
 
     embed.add_field(name="💰 Prize / Package", value=f"**{budget}**", inline=True)
+    if job.get("plan_category"):
+        embed.add_field(name="🎯 Plan Category", value=f"`{job.get('plan_category')}`", inline=True)
     embed.add_field(name="🏷️ Category", value=category, inline=True)
     embed.add_field(name="📬 Entries / Designs", value=str(proposals), inline=True)
     embed.add_field(name="💳 Payment Guarantee", value=guaranteed, inline=True)
@@ -61,4 +63,15 @@ def format_thread_details(job: dict) -> str:
         "---",
         "💡 *Submit entries, review project guidelines, or submit design concepts directly on 99designs.*"
     ]
+    proposal = job.get("proposal_starter")
+    if not proposal:
+        try:
+            from utils.job_filter import generate_zain_proposal
+            proposal = generate_zain_proposal(job)
+        except Exception:
+            proposal = ""
+    if proposal:
+        lines.append("")
+        lines.append(proposal)
+
     return "\n".join(lines)

@@ -226,3 +226,26 @@ async def get_or_create_platform_channel(
 
     logger.error(f"Failed to resolve or create channel #{target_name} across all available guilds.")
     return None
+
+
+def format_thread_with_proposal(thread_text: str, job: dict) -> str:
+    """
+    Appends Zain's Section 6 proposal starter code block to the thread text
+    if not already present.
+    """
+    if not job:
+        return thread_text
+
+    proposal = job.get("proposal_starter")
+    if not proposal:
+        try:
+            from utils.job_filter import generate_zain_proposal
+            proposal = generate_zain_proposal(job)
+            job["proposal_starter"] = proposal
+        except Exception:
+            proposal = ""
+
+    if proposal and proposal not in thread_text:
+        return f"{thread_text.strip()}\n\n{proposal}"
+    return thread_text
+

@@ -25,6 +25,8 @@ def format_job_message(job: dict, is_updated: bool = False, query_label: str = "
     timeline = job.get("timeline", "Not specified")
 
     embed.add_field(name="💰 Proposed Fee", value=f"**{budget}**", inline=True)
+    if job.get("plan_category"):
+        embed.add_field(name="🎯 Plan Category", value=f"`{job.get('plan_category')}`", inline=True)
     embed.add_field(name="🧬 Service / Type", value=service_type, inline=True)
     embed.add_field(name="📅 Posted", value=posted_date, inline=True)
 
@@ -83,5 +85,16 @@ def format_thread_details(job: dict) -> str:
         "---",
         "💡 *Submit quotes, bid on statement of work, or collaborate directly with the client on Kolabtree.*"
     ])
+
+    proposal = job.get("proposal_starter")
+    if not proposal:
+        try:
+            from utils.job_filter import generate_zain_proposal
+            proposal = generate_zain_proposal(job)
+        except Exception:
+            proposal = ""
+    if proposal:
+        lines.append("")
+        lines.append(proposal)
 
     return "\n".join(lines)

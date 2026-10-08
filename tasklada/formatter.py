@@ -70,6 +70,8 @@ def format_tasklada_job_message(
 
     if matched_query:
         embed.add_field(name="🏷️ Keyword", value=f"`{matched_query}`", inline=True)
+    if job.get("plan_category"):
+        embed.add_field(name="🎯 Plan Category", value=f"`{job.get('plan_category')}`", inline=True)
 
     if category:
         embed.add_field(name="📂 Category", value=f"📁 {category}", inline=True)
@@ -134,5 +136,16 @@ def format_tasklada_thread_details(job: dict) -> str:
         f"1. Open the project page: [View on TaskLada]({job_url})",
         "2. Submit your proposal and milestone delivery details directly via TaskLada's escrow client system.",
     ])
+
+    proposal = job.get("proposal_starter")
+    if not proposal:
+        try:
+            from utils.job_filter import generate_zain_proposal
+            proposal = generate_zain_proposal(job)
+        except Exception:
+            proposal = ""
+    if proposal:
+        lines.append("")
+        lines.append(proposal)
 
     return "\n".join(lines)

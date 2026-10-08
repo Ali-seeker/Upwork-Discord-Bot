@@ -26,6 +26,8 @@ def format_job_message(job: dict, is_updated: bool = False, query_label: str = "
     guaranteed = "✅ Guaranteed" if job.get("payment_verified") else "Escrow Available"
 
     embed.add_field(name="💰 Budget / Prize", value=f"**{budget}**", inline=True)
+    if job.get("plan_category"):
+        embed.add_field(name="🎯 Plan Category", value=f"`{job.get('plan_category')}`", inline=True)
     embed.add_field(name="🏷️ Category", value=category, inline=True)
     embed.add_field(name="⏳ Timeline", value=time_left, inline=True)
 
@@ -65,4 +67,15 @@ def format_thread_details(job: dict) -> str:
         "---",
         "💡 *Submit creative entries, view design briefs, or participate directly on DesignCrowd.*"
     ]
+    proposal = job.get("proposal_starter")
+    if not proposal:
+        try:
+            from utils.job_filter import generate_zain_proposal
+            proposal = generate_zain_proposal(job)
+        except Exception:
+            proposal = ""
+    if proposal:
+        lines.append("")
+        lines.append(proposal)
+
     return "\n".join(lines)

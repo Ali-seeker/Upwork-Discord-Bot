@@ -9,6 +9,7 @@ from discord.ext import commands, tasks
 
 import db
 from logger import get_logger
+from utils.job_filter import is_job_eligible
 from utils.discord_helpers import (
     get_or_create_platform_channel,
     send_with_retry,
@@ -99,6 +100,11 @@ class WorkChestPoller(commands.Cog):
                     continue
 
                 is_updated = existing_hash is not None
+                eligible, reason = is_job_eligible(job, platform="workchest")
+                if not eligible:
+                    logger.info(f"[WORKCHEST] ⏭️ Ignored job '{job_id}' ({reason})")
+                    continue
+
                 content, embed = format_job_message(job, is_updated=is_updated, query_label=label)
 
                 try:

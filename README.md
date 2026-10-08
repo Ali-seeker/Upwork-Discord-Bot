@@ -642,20 +642,18 @@ All platforms poll the freshest, most recently posted jobs first:
 
 ---
 
-## 🛡️ Compulsory Job Fields & Quality Filters
+## 🛡️ Zain's Freelancing Client-Winning Filter & Quality Rules
 
-Before any freelance job is broadcast to Discord, it is validated by `utils.job_filter.is_job_eligible(job, platform)` against mandatory quality rules:
-1. 💰 **Budget <= 100:** Budget ceiling must be numeric and `<= 100` (e.g. `$50`, `$15-$45/hr`, `£80`, `$100`). Unspecified or higher budgets are rejected.
-2. 📬 **Proposals < 5:** Strictly fewer than 5 bids / quotes / applicants (`0`, `1`, `2`, `3`, or `4`).
-3. 🎯 **Skill Level == Intermediate:** Only Intermediate / Mid-Level jobs are eligible (`intermediate`, `intermediário`, `mid-level`, `pleno`).
-4. 💳 **Client Payment Verified:** The client must have a verified payment method, pre-funded deposit, or escrow on file.
-5. 👤 **Client Information Present:** Client location / country, client name, rating, or spend history must be present and verified.
-6. 📝 **Full Description Present:** Meaningful, substantive project description (>= 20 characters) must be present.
+Before any freelance job is broadcast to Discord, it is validated by `utils.job_filter.is_job_eligible(job, platform)` against Zain's **Client-Winning Plan**:
+1. 🚫 **Scam & Red Flag Elimination:** Unpaid test work (*"free sample"*, *"unpaid test"*), off-platform contact scams (*"telegram"*, *"whatsapp"*, *"@gmail.com"*, *"skype"*), and absurd enterprise scope for micro budgets are automatically rejected.
+2. 🎯 **11 Target Service Categories:** Matches active starter categories: AI & Workflow Automation, Web Development, Data Analysis, Graphic Design, Video Editing, Data Entry & Research, Virtual Assistance, SEO, Content Writing, E-Commerce, and Social Media. Easily toggled in `utils/job_filter.py`!
+3. 💰 **Dynamic Category Budget Guardrails:** Enforces category-specific starter budgets with modest leeway ($10–$200 max) to focus on winnable starter contracts and reject enterprise scope.
+4. 📬 **Competition Shield (< 5 Proposals):** Prioritizes jobs with strictly fewer than 5 bids/proposals to avoid bidding wars.
+5. 📝 **Full Scope Present:** Meaningful, substantive project description (>= 20 characters) must be present.
 
-### 📢 Full Untruncated Discord Data Forwarding
-Every piece of information extracted from the platform is forwarded to Discord:
-- **Discord Embed:** Displays `💰 Budget`, `📬 Proposals`, `🎯 Skill Level`, `👤 Client Info` (Location/Country + Payment Verification), `Exact & Relative Timestamps`, `🏷️ Keyword`, and `🛠️ Skills / Category`.
-- **Detail Discussion Thread:** Auto-created under the post, containing the **100% Full, Untruncated Job Description** (chunked cleanly via `utils.discord_helpers.split_message`), **Complete Client Details** (Name, Location, Spend, Rating, Reviews, Payment status), and **Full Job Specifications** (Budget, Type, Duration, Skills, URL).
+### 📢 Discord Embed & Auto-Generated Proposal Starter
+- **Discord Embed:** Displays `🎯 Plan Category`, `💰 Budget`, `📬 Proposals`, `Exact & Relative Timestamps`, `🏷️ Keyword`, and `🛠️ Skills / Category`.
+- **Detail Discussion Thread:** Auto-created under the post, containing the **100% Full, Untruncated Job Description**, **Complete Client Details**, **Full Job Specifications**, and **Zain's Tailored Proposal Starter (Section 6 Plan Template)** pre-formatted inside a 1-click copy-paste code block!
 
 ---
 
