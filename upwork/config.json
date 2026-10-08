@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://www.upwork.com/nx/search/jobs/?q=E-Commerce&sort=recency"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://www.upwork.com/nx/search/jobs/?q=Automation&sort=recency"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://www.upwork.com/nx/search/jobs/?q=Python&sort=recency"
         }
     ],
     "fetch_interval": 1200,

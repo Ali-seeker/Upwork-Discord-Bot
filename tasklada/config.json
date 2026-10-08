@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://www.tasklada.com/jobs?q=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://www.tasklada.com/jobs?q=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://www.tasklada.com/jobs?q=Python"
         }
     ],
     "fetch_interval": 1200,

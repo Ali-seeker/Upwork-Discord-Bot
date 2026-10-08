@@ -58,16 +58,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://workchest.com/online-jobs"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://workchest.com/online-jobs"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://workchest.com/online-jobs"
         }
     ]
 }

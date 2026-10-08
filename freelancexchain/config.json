@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://www.freelancexchain.works/projects?q=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://www.freelancexchain.works/projects?q=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://www.freelancexchain.works/projects?q=Python"
         }
     ],
     "fetch_interval": 1200,

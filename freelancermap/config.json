@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://www.freelancermap.com/projects?query=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://www.freelancermap.com/projects?query=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://www.freelancermap.com/projects?query=Python"
         }
     ],
     "fetch_interval": 1200,

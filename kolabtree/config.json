@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://www.kolabtree.com/projects?search=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://www.kolabtree.com/projects?search=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://www.kolabtree.com/projects?search=Python"
         }
     ],
     "fetch_interval": 1200,

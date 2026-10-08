@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://hourspent.com/marketplace?search=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://hourspent.com/marketplace?search=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://hourspent.com/marketplace?search=Python"
         }
     ],
     "fetch_interval": 1200,

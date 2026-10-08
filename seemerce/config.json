@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://seemerce.com/projects/?s=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://seemerce.com/projects/?s=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://seemerce.com/projects/?s=Python"
         }
     ],
     "fetch_interval": 1200,

@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://www.microworkers.com/jobs.php"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://www.microworkers.com/jobs.php"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://www.microworkers.com/jobs.php"
         }
     ],
     "fetch_interval": 1200,

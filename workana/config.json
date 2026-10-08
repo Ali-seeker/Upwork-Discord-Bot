@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://www.workana.com/jobs?query=E-Commerce&format=json"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://www.workana.com/jobs?query=Automation&format=json"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://www.workana.com/jobs?query=Python&format=json"
         }
     ],
     "fetch_interval": 1200,

@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://zeerk.com/search-requests/?term=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://zeerk.com/search-requests/?term=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://zeerk.com/search-requests/?term=Python"
         }
     ],
     "fetch_interval": 1200,

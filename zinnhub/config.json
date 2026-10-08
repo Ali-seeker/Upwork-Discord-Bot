@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://zinnhub.com/projects/?q=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://zinnhub.com/projects/?q=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://zinnhub.com/projects/?q=Python"
         }
     ],
     "fetch_interval": 1200,

@@ -328,13 +328,11 @@ def sync_all_platform_configs(force: bool = False) -> dict:
             logger.error(f"[CONFIG_SYNC] Failed to read {plat_config_path}: {e}")
             plat_data = {"channel_name": platform, "channel_id": ""}
 
-        # Build platform-specific root queries and merge with existing custom queries
+        # Build platform-specific root queries directly from root config.json
         root_queries = build_platform_queries(platform, root_data)
-        existing_queries = plat_data.get("tracked_queries", [])
-        merged_queries = merge_platform_queries(existing_queries, root_queries, platform=platform)
 
-        # Update fields while preserving channel_name, channel_id, and custom settings
-        plat_data["tracked_queries"] = merged_queries
+        # Strictly align tracked_queries to root config.json (no stale or extra queries)
+        plat_data["tracked_queries"] = root_queries
         if "fetch_interval" in plat_data:
             plat_data["fetch_interval"] = fetch_interval
         if "jobs_per_page" in plat_data:

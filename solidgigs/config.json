@@ -58,21 +58,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://solidgigs.com/freelance-jobs/e-commerce/"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://solidgigs.com/freelance-jobs/automation/"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://solidgigs.com/freelance-jobs/python/"
-        },
-        {
-            "query": "software",
-            "label": "Software & Tech",
-            "url": "https://solidgigs.com/freelance-jobs/software/"
         }
     ]
 }

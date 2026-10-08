@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://www.99freelas.com.br/projects?q=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://www.99freelas.com.br/projects?q=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://www.99freelas.com.br/projects?q=Python"
         }
     ],
     "fetch_interval": 1200,

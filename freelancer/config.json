@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://www.freelancer.com/jobs/?keyword=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://www.freelancer.com/jobs/?keyword=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://www.freelancer.com/jobs/?keyword=Python"
         }
     ],
     "fetch_interval": 1200,

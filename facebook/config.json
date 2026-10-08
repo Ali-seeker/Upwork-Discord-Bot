@@ -45,14 +45,6 @@
         {
             "query": "E-Commerce",
             "label": "E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python"
         }
     ],
     "tracked_groups": [],

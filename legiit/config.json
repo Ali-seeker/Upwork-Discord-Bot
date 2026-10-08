@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://legiit.com/job"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://legiit.com/job"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://legiit.com/job"
         }
     ],
     "fetch_interval": 1200,

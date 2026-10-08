@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://www.seoclerks.com/want?s=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://www.seoclerks.com/want?s=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://www.seoclerks.com/want?s=Python"
         }
     ],
     "fetch_interval": 1200,

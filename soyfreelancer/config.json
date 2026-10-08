@@ -56,16 +56,6 @@
             "query": "E-Commerce",
             "label": "E-Commerce",
             "url": "https://www.soyfreelancer.com/proyectos-freelance?q=E-Commerce"
-        },
-        {
-            "query": "Automation",
-            "label": "Automation",
-            "url": "https://www.soyfreelancer.com/proyectos-freelance?q=Automation"
-        },
-        {
-            "query": "Python",
-            "label": "Python",
-            "url": "https://www.soyfreelancer.com/proyectos-freelance?q=Python"
         }
     ],
     "fetch_interval": 1200,
