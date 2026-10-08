@@ -3,6 +3,61 @@
     "channel_id": "1557386726148808765",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://legiit.com/job"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://legiit.com/job"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://legiit.com/job"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://legiit.com/job"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://legiit.com/job"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://legiit.com/job"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://legiit.com/job"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://legiit.com/job"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://legiit.com/job"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://legiit.com/job"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://legiit.com/job"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://legiit.com/job"
@@ -13,6 +68,6 @@
             "url": "https://legiit.com/job"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

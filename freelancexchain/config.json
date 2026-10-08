@@ -3,6 +3,61 @@
     "channel_id": "1556976759876886552",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://www.freelancexchain.works/projects?q=AI+automation"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://www.freelancexchain.works/projects?q=Web+development"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://www.freelancexchain.works/projects?q=WordPress"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://www.freelancexchain.works/projects?q=Data+analysis"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://www.freelancexchain.works/projects?q=Graphic+design"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://www.freelancexchain.works/projects?q=Video+editing"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://www.freelancexchain.works/projects?q=Data+entry"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://www.freelancexchain.works/projects?q=Virtual+assistant"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://www.freelancexchain.works/projects?q=SEO"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://www.freelancexchain.works/projects?q=Content+writing"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://www.freelancexchain.works/projects?q=E-Commerce"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://www.freelancexchain.works/projects?q=Automation"
@@ -13,6 +68,6 @@
             "url": "https://www.freelancexchain.works/projects?q=Python"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

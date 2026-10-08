@@ -3,6 +3,61 @@
     "channel_id": "1555463182116720694",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://www.threads.net/search?q=AI+automation&serp_type=default&filter=recent"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://www.threads.net/search?q=Web+development&serp_type=default&filter=recent"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://www.threads.net/search?q=WordPress&serp_type=default&filter=recent"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://www.threads.net/search?q=Data+analysis&serp_type=default&filter=recent"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://www.threads.net/search?q=Graphic+design&serp_type=default&filter=recent"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://www.threads.net/search?q=Video+editing&serp_type=default&filter=recent"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://www.threads.net/search?q=Data+entry&serp_type=default&filter=recent"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://www.threads.net/search?q=Virtual+assistant&serp_type=default&filter=recent"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://www.threads.net/search?q=SEO&serp_type=default&filter=recent"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://www.threads.net/search?q=Content+writing&serp_type=default&filter=recent"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://www.threads.net/search?q=E-Commerce&serp_type=default&filter=recent"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://www.threads.net/search?q=Automation&serp_type=default&filter=recent"
@@ -13,6 +68,6 @@
             "url": "https://www.threads.net/search?q=Python&serp_type=default&filter=recent"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

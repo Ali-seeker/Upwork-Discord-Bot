@@ -1,9 +1,64 @@
 {
     "channel_name": "workchest",
     "channel_id": "1557403673041047662",
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15,
     "tracked_queries": [
+        {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://workchest.com/online-jobs"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://workchest.com/online-jobs"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://workchest.com/online-jobs"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://workchest.com/online-jobs"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://workchest.com/online-jobs"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://workchest.com/online-jobs"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://workchest.com/online-jobs"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://workchest.com/online-jobs"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://workchest.com/online-jobs"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://workchest.com/online-jobs"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://workchest.com/online-jobs"
+        },
         {
             "query": "Automation",
             "label": "Automation",

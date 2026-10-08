@@ -3,6 +3,50 @@
     "channel_id": "1557300592404070431",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce"
+        },
+        {
             "query": "Automation",
             "label": "Automation"
         },
@@ -11,6 +55,6 @@
             "label": "Python"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

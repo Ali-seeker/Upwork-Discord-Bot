@@ -3,6 +3,61 @@
     "channel_id": "1555521027533049926",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://www.workana.com/jobs?query=AI+automation&format=json"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://www.workana.com/jobs?query=Web+development&format=json"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://www.workana.com/jobs?query=WordPress&format=json"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://www.workana.com/jobs?query=Data+analysis&format=json"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://www.workana.com/jobs?query=Graphic+design&format=json"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://www.workana.com/jobs?query=Video+editing&format=json"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://www.workana.com/jobs?query=Data+entry&format=json"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://www.workana.com/jobs?query=Virtual+assistant&format=json"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://www.workana.com/jobs?query=SEO&format=json"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://www.workana.com/jobs?query=Content+writing&format=json"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://www.workana.com/jobs?query=E-Commerce&format=json"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://www.workana.com/jobs?query=Automation&format=json"
@@ -13,6 +68,6 @@
             "url": "https://www.workana.com/jobs?query=Python&format=json"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

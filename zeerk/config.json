@@ -3,6 +3,61 @@
     "channel_id": "1557340636678463528",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://zeerk.com/search-requests/?term=AI+automation"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://zeerk.com/search-requests/?term=Web+development"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://zeerk.com/search-requests/?term=WordPress"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://zeerk.com/search-requests/?term=Data+analysis"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://zeerk.com/search-requests/?term=Graphic+design"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://zeerk.com/search-requests/?term=Video+editing"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://zeerk.com/search-requests/?term=Data+entry"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://zeerk.com/search-requests/?term=Virtual+assistant"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://zeerk.com/search-requests/?term=SEO"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://zeerk.com/search-requests/?term=Content+writing"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://zeerk.com/search-requests/?term=E-Commerce"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://zeerk.com/search-requests/?term=Automation"
@@ -13,6 +68,6 @@
             "url": "https://zeerk.com/search-requests/?term=Python"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

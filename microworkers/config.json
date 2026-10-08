@@ -3,6 +3,61 @@
     "channel_id": "1557347269445951583",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://www.microworkers.com/jobs.php"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://www.microworkers.com/jobs.php"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://www.microworkers.com/jobs.php"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://www.microworkers.com/jobs.php"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://www.microworkers.com/jobs.php"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://www.microworkers.com/jobs.php"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://www.microworkers.com/jobs.php"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://www.microworkers.com/jobs.php"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://www.microworkers.com/jobs.php"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://www.microworkers.com/jobs.php"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://www.microworkers.com/jobs.php"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://www.microworkers.com/jobs.php"
@@ -13,6 +68,6 @@
             "url": "https://www.microworkers.com/jobs.php"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

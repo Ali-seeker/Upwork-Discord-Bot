@@ -1,16 +1,52 @@
 {
-    "search_keyword": "automation",
-    "search_label": "Automation",
+    "search_keyword": "ai automation",
+    "search_label": "AI Automation",
     "tracked_queries": [
         {
-            "query": "Automation",
-            "label": "Automation"
+            "query": "AI automation",
+            "label": "AI Automation"
         },
         {
-            "query": "Python",
-            "label": "Python"
+            "query": "Web development",
+            "label": "Web Development"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

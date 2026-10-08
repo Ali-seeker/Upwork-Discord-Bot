@@ -3,6 +3,61 @@
     "channel_id": "1557283246004502528",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://www.freelancermap.com/projects?query=AI+automation"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://www.freelancermap.com/projects?query=Web+development"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://www.freelancermap.com/projects?query=WordPress"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://www.freelancermap.com/projects?query=Data+analysis"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://www.freelancermap.com/projects?query=Graphic+design"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://www.freelancermap.com/projects?query=Video+editing"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://www.freelancermap.com/projects?query=Data+entry"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://www.freelancermap.com/projects?query=Virtual+assistant"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://www.freelancermap.com/projects?query=SEO"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://www.freelancermap.com/projects?query=Content+writing"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://www.freelancermap.com/projects?query=E-Commerce"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://www.freelancermap.com/projects?query=Automation"
@@ -13,6 +68,6 @@
             "url": "https://www.freelancermap.com/projects?query=Python"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

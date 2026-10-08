@@ -3,6 +3,61 @@
     "channel_id": "1552992039178731550",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://www.freelancer.com/jobs/?keyword=AI+automation"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://www.freelancer.com/jobs/?keyword=Web+development"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://www.freelancer.com/jobs/?keyword=WordPress"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://www.freelancer.com/jobs/?keyword=Data+analysis"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://www.freelancer.com/jobs/?keyword=Graphic+design"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://www.freelancer.com/jobs/?keyword=Video+editing"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://www.freelancer.com/jobs/?keyword=Data+entry"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://www.freelancer.com/jobs/?keyword=Virtual+assistant"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://www.freelancer.com/jobs/?keyword=SEO"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://www.freelancer.com/jobs/?keyword=Content+writing"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://www.freelancer.com/jobs/?keyword=E-Commerce"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://www.freelancer.com/jobs/?keyword=Automation"
@@ -13,6 +68,6 @@
             "url": "https://www.freelancer.com/jobs/?keyword=Python"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

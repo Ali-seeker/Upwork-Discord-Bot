@@ -3,6 +3,61 @@
     "channel_id": "1557376381996896258",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://www.kolabtree.com/projects?search=AI+automation"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://www.kolabtree.com/projects?search=Web+development"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://www.kolabtree.com/projects?search=WordPress"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://www.kolabtree.com/projects?search=Data+analysis"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://www.kolabtree.com/projects?search=Graphic+design"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://www.kolabtree.com/projects?search=Video+editing"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://www.kolabtree.com/projects?search=Data+entry"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://www.kolabtree.com/projects?search=Virtual+assistant"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://www.kolabtree.com/projects?search=SEO"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://www.kolabtree.com/projects?search=Content+writing"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://www.kolabtree.com/projects?search=E-Commerce"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://www.kolabtree.com/projects?search=Automation"
@@ -13,6 +68,6 @@
             "url": "https://www.kolabtree.com/projects?search=Python"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

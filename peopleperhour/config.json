@@ -3,6 +3,61 @@
     "channel_id": "1553000951772618752",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://www.peopleperhour.com/freelance-ai-automation-jobs?sort=latest"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://www.peopleperhour.com/freelance-web-development-jobs?sort=latest"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://www.peopleperhour.com/freelance-wordpress-jobs?sort=latest"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://www.peopleperhour.com/freelance-data-analysis-jobs?sort=latest"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://www.peopleperhour.com/freelance-graphic-design-jobs?sort=latest"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://www.peopleperhour.com/freelance-video-editing-jobs?sort=latest"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://www.peopleperhour.com/freelance-data-entry-jobs?sort=latest"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://www.peopleperhour.com/freelance-virtual-assistant-jobs?sort=latest"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://www.peopleperhour.com/freelance-seo-jobs?sort=latest"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://www.peopleperhour.com/freelance-content-writing-jobs?sort=latest"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://www.peopleperhour.com/freelance-e-commerce-jobs?sort=latest"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://www.peopleperhour.com/freelance-automation-jobs?sort=latest"
@@ -13,6 +68,6 @@
             "url": "https://www.peopleperhour.com/freelance-python-jobs?sort=latest"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

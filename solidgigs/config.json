@@ -1,9 +1,64 @@
 {
     "channel_name": "solidgigs",
     "channel_id": "1557403868755923016",
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15,
     "tracked_queries": [
+        {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://solidgigs.com/freelance-jobs/ai-automation/"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://solidgigs.com/freelance-jobs/web-development/"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://solidgigs.com/freelance-jobs/wordpress/"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://solidgigs.com/freelance-jobs/data-analysis/"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://solidgigs.com/freelance-jobs/graphic-design/"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://solidgigs.com/freelance-jobs/video-editing/"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://solidgigs.com/freelance-jobs/data-entry/"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://solidgigs.com/freelance-jobs/virtual-assistant/"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://solidgigs.com/freelance-jobs/seo/"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://solidgigs.com/freelance-jobs/content-writing/"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://solidgigs.com/freelance-jobs/e-commerce/"
+        },
         {
             "query": "Automation",
             "label": "Automation",

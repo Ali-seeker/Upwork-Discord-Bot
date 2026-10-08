@@ -3,6 +3,61 @@
     "channel_id": "1552924263022075904",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=AI+automation&sort=recency"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=Web+development&sort=recency"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=WordPress&sort=recency"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=Data+analysis&sort=recency"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=Graphic+design&sort=recency"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=Video+editing&sort=recency"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=Data+entry&sort=recency"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=Virtual+assistant&sort=recency"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=SEO&sort=recency"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=Content+writing&sort=recency"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://www.upwork.com/nx/search/jobs/?q=E-Commerce&sort=recency"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://www.upwork.com/nx/search/jobs/?q=Automation&sort=recency"
@@ -13,6 +68,6 @@
             "url": "https://www.upwork.com/nx/search/jobs/?q=Python&sort=recency"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

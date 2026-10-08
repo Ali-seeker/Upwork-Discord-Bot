@@ -3,6 +3,61 @@
     "channel_id": "1556996943543271445",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://seemerce.com/projects/?s=AI+automation"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://seemerce.com/projects/?s=Web+development"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://seemerce.com/projects/?s=WordPress"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://seemerce.com/projects/?s=Data+analysis"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://seemerce.com/projects/?s=Graphic+design"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://seemerce.com/projects/?s=Video+editing"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://seemerce.com/projects/?s=Data+entry"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://seemerce.com/projects/?s=Virtual+assistant"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://seemerce.com/projects/?s=SEO"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://seemerce.com/projects/?s=Content+writing"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://seemerce.com/projects/?s=E-Commerce"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://seemerce.com/projects/?s=Automation"
@@ -13,6 +68,6 @@
             "url": "https://seemerce.com/projects/?s=Python"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }

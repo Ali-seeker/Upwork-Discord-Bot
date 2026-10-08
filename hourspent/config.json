@@ -3,6 +3,61 @@
     "channel_id": "1557278061391511602",
     "tracked_queries": [
         {
+            "query": "AI automation",
+            "label": "AI Automation",
+            "url": "https://hourspent.com/marketplace?search=AI+automation"
+        },
+        {
+            "query": "Web development",
+            "label": "Web Development",
+            "url": "https://hourspent.com/marketplace?search=Web+development"
+        },
+        {
+            "query": "WordPress",
+            "label": "WordPress",
+            "url": "https://hourspent.com/marketplace?search=WordPress"
+        },
+        {
+            "query": "Data analysis",
+            "label": "Data Analysis",
+            "url": "https://hourspent.com/marketplace?search=Data+analysis"
+        },
+        {
+            "query": "Graphic design",
+            "label": "Graphic Design",
+            "url": "https://hourspent.com/marketplace?search=Graphic+design"
+        },
+        {
+            "query": "Video editing",
+            "label": "Video Editing",
+            "url": "https://hourspent.com/marketplace?search=Video+editing"
+        },
+        {
+            "query": "Data entry",
+            "label": "Data Entry",
+            "url": "https://hourspent.com/marketplace?search=Data+entry"
+        },
+        {
+            "query": "Virtual assistant",
+            "label": "Virtual Assistant",
+            "url": "https://hourspent.com/marketplace?search=Virtual+assistant"
+        },
+        {
+            "query": "SEO",
+            "label": "SEO",
+            "url": "https://hourspent.com/marketplace?search=SEO"
+        },
+        {
+            "query": "Content writing",
+            "label": "Content Writing",
+            "url": "https://hourspent.com/marketplace?search=Content+writing"
+        },
+        {
+            "query": "E-Commerce",
+            "label": "E-Commerce",
+            "url": "https://hourspent.com/marketplace?search=E-Commerce"
+        },
+        {
             "query": "Automation",
             "label": "Automation",
             "url": "https://hourspent.com/marketplace?search=Automation"
@@ -13,6 +68,6 @@
             "url": "https://hourspent.com/marketplace?search=Python"
         }
     ],
-    "fetch_interval": 900,
+    "fetch_interval": 1200,
     "jobs_per_page": 15
 }
