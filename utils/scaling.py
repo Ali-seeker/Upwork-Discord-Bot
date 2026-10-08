@@ -37,14 +37,34 @@ PLATFORM_CLUSTERS = {
 }
 
 
+GLOBAL_ORDERED_PLATFORMS = [
+    # Cluster 1 (Platforms 1–6)
+    "upwork", "guru", "freelancer", "peopleperhour", "truelancer", "99freelas",
+    # Cluster 2 (Platforms 7–12)
+    "facebook", "threads", "workana", "zinnhub", "devoffer", "iworkfreelancer",
+    # Cluster 3 (Platforms 13–18)
+    "freelancexchain", "seemerce", "tasklada", "indeelancer", "hourspent", "freelancermap",
+    # Cluster 4 (Platforms 19–24)
+    "20pila", "soyfreelancer", "zeerk", "microworkers", "seoclerks", "kolabtree",
+    # Cluster 5 (Platforms 25–30)
+    "cadcrowd", "designcrowd", "99designs", "legiit", "workchest", "solidgigs",
+]
+
+
 def register_platform_for_scaling(platform_name: str) -> int:
     """
-    Registers a platform and returns its zero-based index in the boot sequence.
+    Returns the globally coordinated zero-based index across all 30 platforms.
+    Ensures that multi-cluster / PM2 execution remains perfectly staggered across
+    all processes without cluster collisions.
     """
     clean = platform_name.strip().lower()
+    if clean == "designs99":
+        clean = "99designs"
+    if clean in GLOBAL_ORDERED_PLATFORMS:
+        return GLOBAL_ORDERED_PLATFORMS.index(clean)
     if clean not in _PLATFORM_REGISTRY:
         _PLATFORM_REGISTRY.append(clean)
-    return _PLATFORM_REGISTRY.index(clean)
+    return len(GLOBAL_ORDERED_PLATFORMS) + _PLATFORM_REGISTRY.index(clean)
 
 
 def get_platform_stagger_delay(platform_name: str, interval: int = DEFAULT_STAGGER_INTERVAL_SECONDS) -> int:
