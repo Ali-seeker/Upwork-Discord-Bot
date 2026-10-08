@@ -70,17 +70,5 @@ module.exports = {
         PYTHONUNBUFFERED: "1",
       },
     },
-    {
-      name: "freelance-bot-cluster-6",
-      script: "main.py",
-      args: "--cluster 6",
-      interpreter: "python",
-      autorestart: true,
-      max_memory_restart: "400M",
-      restart_delay: 10000,
-      env: {
-        PYTHONUNBUFFERED: "1",
-      },
-    },
   ],
 };
