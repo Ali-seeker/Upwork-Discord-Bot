@@ -13,7 +13,8 @@ from utils.job_filter import is_job_eligible
 from utils.discord_helpers import (
     get_or_create_platform_channel,
     send_with_retry,
-    split_message
+    split_message,
+    post_details_thread
 )
 from utils.scaling import (
     wait_for_platform_stagger,
@@ -113,13 +114,14 @@ class WorkChestPoller(commands.Cog):
                         continue
 
                     thread_name = f"📦 {job.get('title', 'WorkChest Job')}"
-                    thread_name = thread_name[:100].replace(":", " - ")
-                    thread = await msg.create_thread(name=thread_name)
-
                     thread_body = format_thread_details(job)
-                    chunks = split_message(thread_body, max_length=1900)
-                    for chunk in chunks:
-                        await send_with_retry(thread, content=chunk)
+
+                    await post_details_thread(
+                        parent=msg,
+                        thread_name=thread_name,
+                        thread_text=thread_body,
+                        archive_immediately=True
+                    )
 
                     db.save_job(job, query, content_hash, platform="workchest")
                     new_count += 1

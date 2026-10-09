@@ -3,6 +3,7 @@ utils/discord_helpers.py — Shared Discord utilities across all freelancing pla
 """
 
 import asyncio
+import re
 from datetime import datetime, timezone
 import discord
 from logger import get_logger
@@ -58,6 +59,24 @@ async def archive_thread_safely(thread: discord.Thread | None):
         logger.debug(f"Could not auto-archive thread {getattr(thread, 'id', '?')}: {e}")
 
 
+def sanitize_thread_name(name: str, max_length: int = 100) -> str:
+    """
+    Sanitizes a thread name for Discord:
+    - Replaces colons with hyphens
+    - Replaces newlines/tabs
+    - Strips excess whitespace
+    - Clamps strictly to 100 characters (Discord limit)
+    - Fallback to 'Project Details' if empty
+    """
+    if not name:
+        return "Project Details"
+    clean = str(name).replace(":", " - ").replace("\n", " ").replace("\r", " ").replace("\t", " ").strip()
+    clean = re.sub(r"\s+", " ", clean)
+    if len(clean) > max_length:
+        clean = clean[:max_length - 3].rstrip() + "..."
+    return clean if clean else "Project Details"
+
+
 async def send_with_retry(coro_func, *args, max_retries: int = 3, **kwargs):
     """
     Execute a Discord API coroutine with automatic retry on rate limiting (HTTP 429)
@@ -66,6 +85,10 @@ async def send_with_retry(coro_func, *args, max_retries: int = 3, **kwargs):
     """
     if hasattr(coro_func, "send") and callable(getattr(coro_func, "send")):
         coro_func = coro_func.send
+
+    # Auto-sanitize thread name if passed to create_thread
+    if "name" in kwargs and isinstance(kwargs["name"], str):
+        kwargs["name"] = sanitize_thread_name(kwargs["name"], max_length=100)
 
     for attempt in range(max_retries):
         try:
@@ -120,6 +143,8 @@ async def post_details_thread(
     Discord's 1,000 active thread limit.
     """
     thread = None
+    thread_name = sanitize_thread_name(thread_name, max_length=100)
+
     if isinstance(parent, discord.ForumChannel):
         thread_with_msg = await send_with_retry(
             parent.create_thread,

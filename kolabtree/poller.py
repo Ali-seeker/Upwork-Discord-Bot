@@ -13,7 +13,8 @@ from utils.discord_helpers import (
     get_or_create_platform_channel,
     send_with_retry,
     split_message,
-    post_details_thread
+    post_details_thread,
+    sanitize_thread_name
 )
 from utils.scaling import (
     wait_for_platform_stagger,
@@ -107,8 +108,7 @@ class KolabtreePoller(commands.Cog):
                     if not msg:
                         continue
 
-                    thread_name = f"🔬 {job.get('title', 'Kolabtree Project')}"
-                    thread_name = thread_name[:100].replace(":", " - ")
+                    thread_name = sanitize_thread_name(f"🔬 {job.get('title', 'Kolabtree Project')}")
                     thread_body = format_thread_details(job)
 
                     await post_details_thread(
