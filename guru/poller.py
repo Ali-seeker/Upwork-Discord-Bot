@@ -18,7 +18,7 @@ from guru.config import (
 from guru.scraper import GuruScraper
 from guru.formatter import format_guru_job_message, format_guru_thread_details
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
-from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
+from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel, archive_thread_safely
 from utils.job_filter import is_job_eligible
 from utils.scaling import wait_for_platform_stagger
 from utils.resilience import wait_for_internet_connection, handle_loop_exception
@@ -192,6 +192,7 @@ class GuruPoller(commands.Cog):
                                 await send_with_retry(thread.send, part)
                         else:
                             await send_with_retry(thread.send, thread_text)
+                        await archive_thread_safely(thread)
                     logger.info(f"[GURU] [Step 5/5] 💬 Sent to #{channel.name} with details thread")
 
                 except Exception as e:

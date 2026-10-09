@@ -102,7 +102,7 @@ Before ANY freelance job is sent to Discord, it MUST satisfy **ALL COMPULSORY FI
 ### Compulsory Discord Data Transmission Rule:
 - 📢 **Every single piece of data provided by the platform MUST be forwarded to Discord**:
   - **Discord Embed**: Prominently shows `💰 Budget`, `📬 Proposals`, `🎯 Skill Level`, `👤 Client Info` (Location/Country + Verification badge), `Exact & Relative Posted Time`, `🏷️ Keyword Tag`, and `🛠️ Skills / Category`.
-  - **Detail Discussion Thread**: Automatically created under every job post, contains the **Full Job Description (100% complete, UNTRUNCATED)** chunked cleanly via `utils.discord_helpers.split_message`, **Complete Client Details** (Name, Country, Spent, Rating, Reviews, Payment status), and **Full Job Specifications** (Budget, Type, Duration, Skills, URL).
+  - **Detail Discussion Thread**: Automatically created under every job post, contains the **Full Job Description (100% complete, UNTRUNCATED)** chunked cleanly via `utils.discord_helpers.split_message`, **Complete Client Details** (Name, Country, Spent, Rating, Reviews, Payment status), and **Full Job Specifications** (Budget, Type, Duration, Skills, URL). Detail threads are auto-archived immediately upon delivery via `archive_thread_safely` so they do not count against Discord's 1,000 active thread limit (`160006`).
 
 ### Critical Platform Rules:
 - 🔒 **ALL CHECKS MANDATORY**: Every check must evaluate to `True`. If even one check fails, the job **MUST be ignored** and never sent to Discord.

@@ -21,7 +21,7 @@ from threads.formatter import (
     format_threads_thread_details,
 )
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash, is_job_duplicate, deduplicate_platform_table
-from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
+from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel, archive_thread_safely
 from utils.translator import translate_job_to_english
 from utils.scaling import wait_for_platform_stagger
 from utils.resilience import wait_for_internet_connection, handle_loop_exception
@@ -191,6 +191,7 @@ class ThreadsPoller(commands.Cog):
                         chunks = split_message(thread_text, 1900)
                         for chunk in chunks:
                             await send_with_retry(thread.send, content=chunk)
+                        await archive_thread_safely(thread)
 
                     logger.info(f"[THREADS] [Step 5/5] 💬 Sent to #{channel.name} with details thread")
 

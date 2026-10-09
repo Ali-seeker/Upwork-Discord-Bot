@@ -243,8 +243,9 @@ E:\Upwork-Discord-Bot\
 │
 ├── utils/                         # 🧰 GLOBAL SHARED UTILITIES
 │   ├── __init__.py                #   Exports common utilities.
-│   ├── discord_helpers.py         #   send_with_retry (429 handling), split_message, format_relative_time,
-│   │                              #   get_or_create_platform_channel (single channel management).
+│   ├── discord_helpers.py         #   send_with_retry (429 rate limit & 160006 thread limit auto-recovery),
+│   │                              #   archive_thread_safely (0 active thread quota consumption),
+│   │                              #   split_message, format_relative_time, get_or_create_platform_channel.
 │   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget <= 100, Intermediate, Verified, Proposals < 5).
 │   ├── config_sync.py             #   🔄 Centralized configuration synchronization engine (syncs root config.json to all platforms).
 │   ├── translator.py              #   🌐 Global auto-translation engine (GTX endpoint via curl_cffi Chrome 124).
@@ -581,3 +582,5 @@ All freelance jobs scraped across platforms are evaluated via `utils.job_filter.
 - 🔒 **ALL CHECKS MANDATORY**: Every check must evaluate to `True`. If even one check fails, the job is ignored.
 - 🚫 **EXCLUDED PLATFORMS**: These filters apply to freelance marketplaces. Social platforms (`facebook`, `threads`) monitor open community discussions.
 - 🔑 **SEARCH QUERIES**: Managed centrally via root `config.json` or customized per-platform in `{platform}/config.json`.
+- 📁 **CLUSTER LOG ISOLATION (`logger.py`)**: PM2 clusters write to distinct log files (`logs/bot_cluster_{id}.log`) with `SafeRotatingFileHandler` to prevent Windows `WinError 32` file locking collisions and keep CPU < 5%.
+- 🧵 **DISCORD ACTIVE THREAD RECOVERY (`utils/discord_helpers.py`)**: Automatic error `160006` catch-and-recovery that mass-archives the oldest 75-100 threads when reaching Discord's 1,000 active thread limit. Detail threads are archived immediately upon posting.

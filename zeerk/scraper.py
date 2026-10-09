@@ -16,7 +16,7 @@ logger = get_logger(__name__)
 class ZeerkScraper:
     """Client for fetching and normalizing buyer project requests from Zeerk."""
 
-    def __init__(self, timeout: int = 15):
+    def __init__(self, timeout: int = 30):
         self.timeout = timeout
         self.headers = {
             "User-Agent": (
@@ -38,7 +38,10 @@ class ZeerkScraper:
             )
             if r.status_code == 200:
                 return r.text
-            logger.warning(f"[ZEERK] ⚠️ HTTP {r.status_code} from {url}")
+            elif r.status_code == 520:
+                logger.info(f"[ZEERK] ℹ️ Origin server returned transient HTTP 520 for {url}. Attempting fallback...")
+            else:
+                logger.warning(f"[ZEERK] ⚠️ HTTP {r.status_code} from {url}")
         except Exception as e:
             logger.debug(f"[ZEERK] curl_cffi error for {url}: {e}. Trying fallback requests...")
 
@@ -46,8 +49,10 @@ class ZeerkScraper:
             r = requests.get(url, headers=self.headers, timeout=self.timeout)
             if r.status_code == 200:
                 return r.text
+            elif r.status_code == 520:
+                logger.info(f"[ZEERK] ℹ️ Fallback requests also received transient HTTP 520 for {url}.")
         except Exception as e2:
-            logger.error(f"[ZEERK] ❌ Fallback request error for {url}: {e2}")
+            logger.debug(f"[ZEERK] Fallback request error for {url}: {e2}")
 
         return ""
 

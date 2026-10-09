@@ -137,7 +137,7 @@ class AuthManager:
     headless Selenium browser.
     """
 
-    def __init__(self, user_agent: str = UA_STRING, session_lifetime: int = 39600):
+    def __init__(self, user_agent: str = UA_STRING, session_lifetime: int = 3600):
         self.user_agent = user_agent
         self.session_lifetime = session_lifetime
         self.session_timestamp: datetime | None = datetime.now()

@@ -125,7 +125,7 @@ def fetch_jobs(query: str = "") -> list[dict]:
     for url in JOBS_URLS:
         try:
             logger.info(f"[DESIGNCROWD] 🌐 Fetching jobs from: {url}")
-            r = requests.get(url, headers=HEADERS, impersonate="chrome110", timeout=15)
+            r = requests.get(url, headers=HEADERS, impersonate="chrome110", timeout=30)
             if r.status_code != 200:
                 continue
 

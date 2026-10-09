@@ -108,7 +108,10 @@ def fetch_jobs(query: str = "") -> list[dict]:
     """
     logger.info(f"[WORKCHEST] 🌐 Fetching jobs from {JOBS_URL}...")
     try:
-        r = requests.get(JOBS_URL, headers=HEADERS, impersonate="chrome124", timeout=20)
+        r = requests.get(JOBS_URL, headers=HEADERS, impersonate="chrome124", timeout=25)
+        if r.status_code == 403:
+            logger.warning("[WORKCHEST] ⚠️ WorkChest returned HTTP 403 (Cloudflare challenge). Backing off.")
+            return []
         if r.status_code != 200:
             logger.warning(f"[WORKCHEST] ⚠️ WorkChest returned HTTP {r.status_code}")
             return []

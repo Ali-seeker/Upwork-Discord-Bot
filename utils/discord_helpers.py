@@ -10,9 +10,58 @@ from logger import get_logger
 logger = get_logger(__name__)
 
 
+async def recover_active_threads_limit(guild: discord.Guild, target_archive_count: int = 100) -> int:
+    """
+    Recovers from Discord error 160006 (Maximum active threads reached)
+    by archiving the oldest active threads in the guild.
+    Archived threads remain readable and unarchive if replied to,
+    but count as 0 against Discord's 1,000 active thread limit.
+    """
+    if not guild:
+        return 0
+    archived_count = 0
+    try:
+        active = list(guild.active_threads)
+        if not active:
+            for ch in guild.text_channels:
+                active.extend(ch.threads)
+
+        # Sort by ID (oldest snowflakes first)
+        active.sort(key=lambda t: t.id)
+
+        for thread in active[:target_archive_count]:
+            try:
+                if not thread.archived:
+                    await thread.edit(archived=True)
+                    archived_count += 1
+            except Exception as te:
+                logger.debug(f"Could not archive thread {thread.id}: {te}")
+        logger.info(
+            f"🧹 [JANITOR] Archived {archived_count} active threads in guild '{guild.name}' to recover active thread capacity."
+        )
+    except Exception as e:
+        logger.error(f"Error during active threads recovery on guild '{guild.name}': {e}")
+    return archived_count
+
+
+async def archive_thread_safely(thread: discord.Thread | None):
+    """
+    Archives a thread immediately after posting details so it does not count
+    towards Discord's 1,000 active thread limit.
+    """
+    if not thread:
+        return
+    try:
+        if not getattr(thread, "archived", False):
+            await thread.edit(archived=True)
+    except Exception as e:
+        logger.debug(f"Could not auto-archive thread {getattr(thread, 'id', '?')}: {e}")
+
+
 async def send_with_retry(coro_func, *args, max_retries: int = 3, **kwargs):
     """
-    Execute a Discord API coroutine with automatic retry on rate limiting (HTTP 429).
+    Execute a Discord API coroutine with automatic retry on rate limiting (HTTP 429)
+    and automatic recovery on active thread limit (HTTP 400 / error code 160006).
     Accepts either a coroutine function (e.g. channel.send) or a channel/thread object directly.
     """
     if hasattr(coro_func, "send") and callable(getattr(coro_func, "send")):
@@ -28,11 +77,79 @@ async def send_with_retry(coro_func, *args, max_retries: int = 3, **kwargs):
                     f"Discord 429 rate limit -- waiting {retry_after:.1f}s (attempt {attempt + 1}/{max_retries})"
                 )
                 await asyncio.sleep(retry_after)
+            elif e.status == 400 and (
+                getattr(e, "code", None) == 160006
+                or "160006" in str(e)
+                or "maximum number of active threads" in str(e).lower()
+            ):
+                guild = None
+                self_obj = getattr(coro_func, "__self__", None)
+                if self_obj:
+                    guild = getattr(self_obj, "guild", None)
+                if not guild:
+                    for arg in args:
+                        if hasattr(arg, "guild"):
+                            guild = arg.guild
+                            break
+                if guild:
+                    logger.warning(
+                        f"🚨 Discord 160006 limit hit on '{guild.name}'. Auto-recovering by archiving oldest threads (attempt {attempt + 1}/{max_retries})..."
+                    )
+                    await recover_active_threads_limit(guild, target_archive_count=75)
+                    await asyncio.sleep(1.5)
+                else:
+                    logger.error("Discord 160006 active thread limit reached, but could not determine guild to auto-prune.")
+                    return None
             else:
                 logger.error(f"Discord HTTP error {e.status}: {e.text}")
                 return None
     logger.error("Max retries reached for Discord API call.")
     return None
+
+
+async def post_details_thread(
+    parent: discord.Message | discord.TextChannel | discord.ForumChannel,
+    thread_name: str,
+    thread_text: str,
+    auto_archive_duration: int = 60,
+    archive_immediately: bool = True,
+) -> discord.Thread | None:
+    """
+    Creates a thread under a message or channel, sends chunked thread_text,
+    and automatically archives the thread immediately so it does not count against
+    Discord's 1,000 active thread limit.
+    """
+    thread = None
+    if isinstance(parent, discord.ForumChannel):
+        thread_with_msg = await send_with_retry(
+            parent.create_thread,
+            name=thread_name,
+            content=thread_text[:1900] if thread_text else None,
+            auto_archive_duration=auto_archive_duration,
+        )
+        if thread_with_msg:
+            thread = thread_with_msg.thread
+            # If text exceeds 1900, send remaining chunks
+            if len(thread_text) > 1900:
+                chunks = split_message(thread_text[1900:])
+                for chunk in chunks:
+                    await send_with_retry(thread.send, chunk)
+    elif hasattr(parent, "create_thread"):
+        thread = await send_with_retry(
+            parent.create_thread,
+            name=thread_name,
+            auto_archive_duration=auto_archive_duration,
+        )
+        if thread and thread_text:
+            chunks = split_message(thread_text)
+            for chunk in chunks:
+                await send_with_retry(thread.send, chunk)
+
+    if thread and archive_immediately:
+        await archive_thread_safely(thread)
+
+    return thread
+
 
 
 def split_message(text: str, limit: int = 1900, **kwargs) -> list[str]:

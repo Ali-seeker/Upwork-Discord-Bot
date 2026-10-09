@@ -423,11 +423,41 @@ def create_bot(target_platforms: list[str]) -> commands.Bot:
         except Exception as e:
             logger.debug(f"Root config sync check error: {e}")
 
+    @tasks.loop(minutes=20)
+    async def thread_janitor_watcher():
+        """
+        Background maintenance loop aligning with the 20-minute scaling cycle.
+        Scans guild active threads and archives older active threads if count exceeds 80,
+        ensuring the server stays safely under Discord's 1,000 active thread limit.
+        """
+        try:
+            from utils.discord_helpers import recover_active_threads_limit
+            for guild in bot.guilds:
+                active = list(guild.active_threads)
+                if len(active) > 80:
+                    logger.info(
+                        f"🧹 [JANITOR] Guild '{guild.name}' has {len(active)} active threads. Auto-pruning to maintain headroom..."
+                    )
+                    await recover_active_threads_limit(guild, target_archive_count=len(active) - 30)
+        except Exception as e:
+            logger.debug(f"Thread janitor error: {e}")
+
     @bot.event
     async def on_ready():
         start_dashboard()
         if not root_config_sync_watcher.is_running():
             root_config_sync_watcher.start()
+        if not thread_janitor_watcher.is_running():
+            thread_janitor_watcher.start()
+        # Immediate startup thread check
+        try:
+            from utils.discord_helpers import recover_active_threads_limit
+            for guild in bot.guilds:
+                if len(guild.active_threads) > 100:
+                    logger.info(f"🧹 [JANITOR-BOOT] Guild '{guild.name}' has {len(guild.active_threads)} active threads. Running initial cleanup...")
+                    await recover_active_threads_limit(guild, target_archive_count=len(guild.active_threads) - 50)
+        except Exception as e:
+            logger.debug(f"Startup thread janitor check skipped: {e}")
         global_state["platform"] = ",".join(target_platforms)
 
         # Automatically rename bot display name/nickname to "Bot" across all joined servers

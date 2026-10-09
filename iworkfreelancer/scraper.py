@@ -29,7 +29,7 @@ class IWorkFreelancerScraper:
     Direct client for iWork Freelancer project listings via REST API.
     """
 
-    def __init__(self, timeout: int = 15):
+    def __init__(self, timeout: int = 30):
         self.timeout = timeout
         self.headers = {
             "Accept": "application/json, text/plain, */*",

@@ -13,12 +13,24 @@ import requests
 from typing import Optional
 from bs4 import BeautifulSoup
 
+import time
+import random
 from logger import get_logger
 
 logger = get_logger(__name__)
 
 PROXY_FEED_URL = "https://www-vintepila-com-br.translate.goog/trabalhos-freelance/?order=desc&sort=50&_x_tr_sl=auto&_x_tr_tl=pt&_x_tr_hl=pt-BR"
-USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+USER_AGENTS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0",
+]
+
+# In-memory feed cache to prevent hitting Google Translate on every query iteration
+_FEED_CACHE: list[dict] = []
+_FEED_CACHE_TIME: float = 0.0
+FEED_CACHE_TTL: int = 240  # 4 minutes cache
 
 
 class VintePilaScraper:
@@ -26,11 +38,11 @@ class VintePilaScraper:
     Client for 20Pila / VintePila Brazilian freelance marketplace.
     """
 
-    def __init__(self, timeout: int = 15):
+    def __init__(self, timeout: int = 25):
         self.timeout = timeout
         self.session = requests.Session()
         self.session.headers.update({
-            "User-Agent": USER_AGENT,
+            "User-Agent": random.choice(USER_AGENTS),
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
         })
@@ -141,34 +153,64 @@ class VintePilaScraper:
     def fetch_jobs(self, query: str = "", limit: int = 20) -> list[dict]:
         """
         Fetches the live public job feed from VintePila via proxy, parses jobs,
-        and optionally filters for matching keywords.
+        and optionally filters for matching keywords. Uses caching to prevent 429 rate limits.
         """
-        logger.info(f"[20PILA] 🌐 Fetching live projects feed (query: '{query}', limit: {limit})...")
-        try:
-            resp = self.session.get(PROXY_FEED_URL, timeout=self.timeout)
-            resp.raise_for_status()
-        except Exception as e:
-            logger.error(f"[20PILA] ❌ HTTP error fetching feed: {e}")
-            return []
+        global _FEED_CACHE, _FEED_CACHE_TIME
 
-        soup = BeautifulSoup(resp.content, "html.parser")
-        items = soup.find_all(
-            "div",
-            class_=lambda c: c and "item" in c.split() and any(x.startswith("h_p_") for x in c.split())
-        )
+        now = time.time()
+        all_parsed = []
 
-        if not items:
-            logger.warning("[20PILA] ⚠️ No job items found in feed container.")
-            return []
+        # Check if cached feed is still valid
+        if _FEED_CACHE and (now - _FEED_CACHE_TIME) < FEED_CACHE_TTL:
+            remaining = int(FEED_CACHE_TTL - (now - _FEED_CACHE_TIME))
+            logger.info(f"[20PILA] 📦 Serving {len(_FEED_CACHE)} projects from cache ({remaining}s TTL remaining)")
+            all_parsed = _FEED_CACHE
+        else:
+            logger.info(f"[20PILA] 🌐 Fetching live projects feed (query: '{query}', limit: {limit})...")
+            resp = None
+            for attempt in range(1, 3):
+                try:
+                    self.session.headers["User-Agent"] = random.choice(USER_AGENTS)
+                    resp = self.session.get(PROXY_FEED_URL, timeout=self.timeout)
+                    if resp.status_code == 200:
+                        break
+                    elif resp.status_code == 429:
+                        logger.warning(f"[20PILA] ⚠️ Google Translate 429 rate limit. Backing off 5s (attempt {attempt}/2)...")
+                        time.sleep(5)
+                except Exception as e:
+                    logger.warning(f"[20PILA] Request attempt {attempt} failed: {e}")
+                    time.sleep(2)
+
+            if not resp or resp.status_code != 200:
+                if _FEED_CACHE:
+                    logger.info(f"[20PILA] ℹ️ Returning {len(_FEED_CACHE)} stale cached jobs due to fetch failure.")
+                    all_parsed = _FEED_CACHE
+                else:
+                    logger.error(f"[20PILA] ❌ Could not fetch feed from proxy.")
+                    return []
+            else:
+                soup = BeautifulSoup(resp.content, "html.parser")
+                items = soup.find_all(
+                    "div",
+                    class_=lambda c: c and "item" in c.split() and any(x.startswith("h_p_") for x in c.split())
+                )
+
+                if not items:
+                    logger.warning("[20PILA] ⚠️ No job items found in feed container.")
+                    return []
+
+                for it in items:
+                    job = self.parse_job_element(it)
+                    if job:
+                        all_parsed.append(job)
+
+                _FEED_CACHE = all_parsed
+                _FEED_CACHE_TIME = now
 
         parsed_jobs = []
         q_tokens = [t.lower() for t in query.strip().split() if len(t) > 1]
 
-        for it in items:
-            job = self.parse_job_element(it)
-            if not job:
-                continue
-
+        for job in all_parsed:
             # Check keyword match if query is specified
             if q_tokens:
                 combined_text = f"{job['title']} {job['description']} {job['skills']}".lower()
@@ -179,5 +221,5 @@ class VintePilaScraper:
             if len(parsed_jobs) >= limit:
                 break
 
-        logger.info(f"[20PILA] ✅ Retrieved {len(parsed_jobs)} matching projects (total scan pool: {len(items)}).")
+        logger.info(f"[20PILA] ✅ Retrieved {len(parsed_jobs)} matching projects (total scan pool: {len(all_parsed)}).")
         return parsed_jobs

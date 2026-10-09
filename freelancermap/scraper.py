@@ -241,7 +241,7 @@ def fetch_jobs(query: str = "automation", limit: int = 20) -> List[Dict[str, Any
             target_url,
             headers=headers,
             impersonate="chrome124",
-            timeout=20,
+            timeout=35,
         )
         if resp.status_code != 200:
             logger.warning(f"[FREELANCERMAP] HTTP {resp.status_code} for query: '{query}'")
@@ -268,7 +268,7 @@ def fetch_jobs(query: str = "automation", limit: int = 20) -> List[Dict[str, Any
             logger.info(f"[FREELANCERMAP] Fallback DOM parser extracted {len(dom_jobs)} projects.")
             return dom_jobs[:limit]
 
-        logger.warning(f"[FREELANCERMAP] No projects found in page for query '{query}'")
+        logger.info(f"[FREELANCERMAP] No projects found in page for query '{query}'")
         return []
 
     except Exception as e:

@@ -5,6 +5,7 @@ kolabtree/scraper.py — High-speed scraper for Kolabtree scientific & technical
 from curl_cffi import requests
 from bs4 import BeautifulSoup
 import re
+import time
 from logger import get_logger
 
 logger = get_logger(__name__)
@@ -129,12 +130,25 @@ def fetch_jobs(query: str = "") -> list[dict]:
     url = f"{PROJECTS_URL}?search={query}" if query else PROJECTS_URL
     logger.info(f"[KOLABTREE] 🌐 Fetching projects from: {url}")
 
-    try:
-        r = requests.get(url, headers=HEADERS, impersonate="chrome124", timeout=25)
-        if r.status_code != 200:
-            logger.warning(f"[KOLABTREE] ⚠️ Kolabtree responded with HTTP {r.status_code}")
-            return []
+    r = None
+    for attempt in range(1, 3):
+        try:
+            r = requests.get(url, headers=HEADERS, impersonate="chrome124", timeout=35)
+            if r.status_code == 200:
+                break
+            logger.warning(f"[KOLABTREE] ⚠️ Kolabtree responded with HTTP {r.status_code} (attempt {attempt}/2)")
+        except Exception as e:
+            if attempt == 1:
+                logger.warning(f"[KOLABTREE] ⚠️ Request timed out or network glitch ({e}). Retrying in 2 seconds...")
+                time.sleep(2)
+            else:
+                logger.error(f"[KOLABTREE] ❌ Error scraping Kolabtree after retry: {e}")
+                return []
 
+    if not r or r.status_code != 200:
+        return []
+
+    try:
         soup = BeautifulSoup(r.text, "html.parser")
         cards = soup.select(".ProjectCard")
         if not cards:

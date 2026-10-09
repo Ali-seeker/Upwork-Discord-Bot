@@ -22,7 +22,13 @@ from upwork.scraper import UpworkScraper
 from upwork.auth_manager import AuthManager, SessionExpiredError
 from upwork.formatter import format_job_message, format_thread_details
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash, is_job_duplicate
-from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
+import random
+from utils.discord_helpers import (
+    send_with_retry,
+    split_message,
+    get_or_create_platform_channel,
+    archive_thread_safely,
+)
 from utils.job_filter import is_job_eligible
 from utils.scaling import wait_for_platform_stagger
 from utils.resilience import wait_for_internet_connection, handle_loop_exception
@@ -274,6 +280,7 @@ class UpworkPoller(commands.Cog):
                                 await send_with_retry(thread.send, part)
                         else:
                             await send_with_retry(thread.send, thread_text)
+                        await archive_thread_safely(thread)
                     logger.info(f"[UPWORK] [Step 5/5] 💬 Sent to #{channel.name} with details thread")
 
                 except Exception as e:
@@ -286,8 +293,9 @@ class UpworkPoller(commands.Cog):
             else:
                 logger.info(f"[UPWORK] ⏭️ Cycle complete for '{label}': No new unposted jobs.")
 
-            # Pause briefly between queries to avoid slamming API
-            await asyncio.sleep(2)
+            # Apply polite jitter delay between queries to avoid Cloudflare burst rate detection
+            jitter_delay = random.uniform(3.0, 5.0)
+            await asyncio.sleep(jitter_delay)
 
         if total_new_count > 0:
             logger.info(

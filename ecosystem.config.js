@@ -22,6 +22,8 @@ module.exports = {
       restart_delay: 10000,
       env: {
         PYTHONUNBUFFERED: "1",
+        PYTHONIOENCODING: "utf-8",
+        BOT_CLUSTER: "1",
       },
     },
     {
@@ -32,6 +34,8 @@ module.exports = {
       autorestart: true,
       env: {
         PYTHONUNBUFFERED: "1",
+        PYTHONIOENCODING: "utf-8",
+        BOT_CLUSTER: "2",
       },
     },
     {
@@ -44,6 +48,8 @@ module.exports = {
       restart_delay: 10000,
       env: {
         PYTHONUNBUFFERED: "1",
+        PYTHONIOENCODING: "utf-8",
+        BOT_CLUSTER: "3",
       },
     },
     {
@@ -56,6 +62,8 @@ module.exports = {
       restart_delay: 10000,
       env: {
         PYTHONUNBUFFERED: "1",
+        PYTHONIOENCODING: "utf-8",
+        BOT_CLUSTER: "4",
       },
     },
     {
@@ -68,6 +76,8 @@ module.exports = {
       restart_delay: 10000,
       env: {
         PYTHONUNBUFFERED: "1",
+        PYTHONIOENCODING: "utf-8",
+        BOT_CLUSTER: "5",
       },
     },
   ],

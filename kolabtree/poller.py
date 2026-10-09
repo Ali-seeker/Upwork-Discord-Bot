@@ -12,7 +12,8 @@ from logger import get_logger
 from utils.discord_helpers import (
     get_or_create_platform_channel,
     send_with_retry,
-    split_message
+    split_message,
+    post_details_thread
 )
 from utils.scaling import (
     wait_for_platform_stagger,
@@ -108,18 +109,26 @@ class KolabtreePoller(commands.Cog):
 
                     thread_name = f"🔬 {job.get('title', 'Kolabtree Project')}"
                     thread_name = thread_name[:100].replace(":", " - ")
-                    thread = await msg.create_thread(name=thread_name)
-
                     thread_body = format_thread_details(job)
-                    chunks = split_message(thread_body, max_length=1900)
-                    for chunk in chunks:
-                        await send_with_retry(thread, content=chunk)
+
+                    await post_details_thread(
+                        parent=msg,
+                        thread_name=thread_name,
+                        thread_text=thread_body,
+                        archive_immediately=True
+                    )
 
                     db.save_job(job, query, content_hash, platform="kolabtree")
                     new_count += 1
                     status_lbl = "UPDATED" if is_updated else "NEW"
                     logger.info(f"[KOLABTREE] 💾 ✨ [{status_lbl}] Saved and posted: {job_id} | {job.get('title', '')[:40]}")
 
+                except discord.HTTPException as e:
+                    if e.code == 50035 or e.status == 400:
+                        logger.error(f"[KOLABTREE] ❌ Discord 50035/400 for job '{job_id}': {e}. Marking as seen to prevent retry loop.")
+                        db.save_job(job, query, content_hash, platform="kolabtree")
+                    else:
+                        logger.error(f"[KOLABTREE] ❌ Discord HTTP error dispatching job '{job_id}': {e}")
                 except Exception as e:
                     logger.error(f"[KOLABTREE] ❌ Error dispatching job '{job_id}' to Discord: {e}")
 

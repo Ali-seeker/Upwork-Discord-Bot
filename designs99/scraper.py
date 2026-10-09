@@ -5,14 +5,27 @@ designs99/scraper.py — Scraper for 99designs creative contests & projects.
 from curl_cffi import requests
 from bs4 import BeautifulSoup
 import re
+import time
+import random
 from logger import get_logger
 
 logger = get_logger(__name__)
 
 PROXY_URL = "https://translate.google.com/website?sl=auto&tl=en&u=https://99designs.com/contests"
 
+USER_AGENTS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0",
+]
+
+_FEED_CACHE: list[dict] = []
+_FEED_CACHE_TIME: float = 0.0
+FEED_CACHE_TTL: int = 240  # 4 minutes
+
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "User-Agent": USER_AGENTS[0],
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
 }
@@ -100,42 +113,75 @@ def parse_contest_link(link) -> dict | None:
 
 def fetch_jobs(query: str = "") -> list[dict]:
     """
-    Fetches open design contests from 99designs.
+    Fetches open design contests from 99designs. Uses caching to prevent 429 rate limits.
     """
-    logger.info(f"[99DESIGNS] 🌐 Fetching contests from 99designs feed...")
-    try:
-        r = requests.get(PROXY_URL, headers=HEADERS, impersonate="chrome124", timeout=20)
-        if r.status_code != 200:
-            logger.warning(f"[99DESIGNS] ⚠️ 99designs feed returned HTTP {r.status_code}")
-            return []
+    global _FEED_CACHE, _FEED_CACHE_TIME
 
-        soup = BeautifulSoup(r.text, "html.parser")
-        links = soup.find_all("a", href=re.compile(r"/contests/|/brief/"))
-        parsed_jobs = []
-        seen_ids = set()
+    now = time.time()
+    parsed_jobs = []
 
-        for l in links:
-            job = parse_contest_link(l)
-            if job and job["job_id"] not in seen_ids:
-                seen_ids.add(job["job_id"])
-                parsed_jobs.append(job)
+    # Check if cached feed is still valid
+    if _FEED_CACHE and (now - _FEED_CACHE_TIME) < FEED_CACHE_TTL:
+        remaining = int(FEED_CACHE_TTL - (now - _FEED_CACHE_TIME))
+        logger.info(f"[99DESIGNS] 📦 Serving {len(_FEED_CACHE)} active contests from cache ({remaining}s TTL remaining)")
+        parsed_jobs = _FEED_CACHE
+    else:
+        logger.info(f"[99DESIGNS] 🌐 Fetching contests from 99designs feed...")
+        r = None
+        for attempt in range(1, 3):
+            try:
+                headers = dict(HEADERS)
+                headers["User-Agent"] = random.choice(USER_AGENTS)
+                r = requests.get(PROXY_URL, headers=headers, impersonate="chrome124", timeout=25)
+                if r.status_code == 200:
+                    break
+                elif r.status_code == 429:
+                    logger.warning(f"[99DESIGNS] ⚠️ 99designs feed returned HTTP 429. Backing off 5s (attempt {attempt}/2)...")
+                    time.sleep(5)
+            except Exception as e:
+                logger.warning(f"[99DESIGNS] Fetch attempt {attempt} failed: {e}")
+                time.sleep(2)
 
-        logger.info(f"[99DESIGNS] 📦 Extracted {len(parsed_jobs)} active contests from 99designs")
+        if not r or r.status_code != 200:
+            if _FEED_CACHE:
+                logger.info(f"[99DESIGNS] ℹ️ Returning {len(_FEED_CACHE)} stale cached contests due to fetch failure.")
+                parsed_jobs = _FEED_CACHE
+            else:
+                return []
+        else:
+            try:
+                soup = BeautifulSoup(r.text, "html.parser")
+                links = soup.find_all("a", href=re.compile(r"/contests/|/brief/"))
+                extracted = []
+                seen_ids = set()
 
-        if query and query.strip():
-            q_clean = query.strip().lower()
-            matching = [
-                j for j in parsed_jobs
-                if q_clean in j["title"].lower()
-                or q_clean in j["description"].lower()
-                or q_clean in j["category"].lower()
-            ]
-            if matching:
-                return matching
-            logger.info(f"[99DESIGNS] ℹ️ Zero exact hits for '{query}', falling back to {len(parsed_jobs)} active contests")
+                for l in links:
+                    job = parse_contest_link(l)
+                    if job and job["job_id"] not in seen_ids:
+                        seen_ids.add(job["job_id"])
+                        extracted.append(job)
 
-        return parsed_jobs
+                logger.info(f"[99DESIGNS] 📦 Extracted {len(extracted)} active contests from 99designs")
+                _FEED_CACHE = extracted
+                _FEED_CACHE_TIME = now
+                parsed_jobs = extracted
+            except Exception as e:
+                logger.error(f"[99DESIGNS] ❌ Error parsing 99designs: {e}")
+                if _FEED_CACHE:
+                    parsed_jobs = _FEED_CACHE
+                else:
+                    return []
 
-    except Exception as e:
-        logger.error(f"[99DESIGNS] ❌ Error scraping 99designs: {e}")
-        return []
+    if query and query.strip():
+        q_clean = query.strip().lower()
+        matching = [
+            j for j in parsed_jobs
+            if q_clean in j["title"].lower()
+            or q_clean in j["description"].lower()
+            or q_clean in j["category"].lower()
+        ]
+        if matching:
+            return matching
+        logger.info(f"[99DESIGNS] ℹ️ Zero exact hits for '{query}', falling back to {len(parsed_jobs)} active contests")
+
+    return parsed_jobs
