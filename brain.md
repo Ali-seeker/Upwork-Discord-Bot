@@ -584,3 +584,4 @@ All freelance jobs scraped across platforms are evaluated via `utils.job_filter.
 - 🔑 **SEARCH QUERIES**: Managed centrally via root `config.json` or customized per-platform in `{platform}/config.json`.
 - 📁 **CLUSTER LOG ISOLATION (`logger.py`)**: PM2 clusters write to distinct log files (`logs/bot_cluster_{id}.log`) with `SafeRotatingFileHandler` to prevent Windows `WinError 32` file locking collisions and keep CPU < 5%.
 - 🧵 **DISCORD ACTIVE THREAD RECOVERY (`utils/discord_helpers.py`)**: Automatic error `160006` catch-and-recovery that mass-archives the oldest 75-100 threads when reaching Discord's 1,000 active thread limit. Detail threads are archived immediately upon posting.
+- ⚡ **TRUELANCER BURST & 429 COOLDOWN (`truelancer/`)**: Automatic session rotation, 4s inter-query pacing, and 90s rate-limit cooldown preventing cascading HTTP 429 errors across query cycles.

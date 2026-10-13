@@ -6,6 +6,7 @@ Sends all scraped jobs to a single dedicated #truelancer channel.
 import asyncio
 import hashlib
 import re
+import time
 import discord
 from discord.ext import commands, tasks
 
@@ -22,7 +23,12 @@ from truelancer.formatter import (
     format_truelancer_thread_details,
 )
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
-from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
+from utils.discord_helpers import (
+    send_with_retry,
+    split_message,
+    get_or_create_platform_channel,
+    post_details_thread,
+)
 from utils.job_filter import is_job_eligible
 from utils.scaling import wait_for_platform_stagger
 from utils.resilience import wait_for_internet_connection, handle_loop_exception
@@ -88,6 +94,10 @@ class TruelancerPoller(commands.Cog):
             if self.bot.is_closed():
                 break
 
+            if getattr(self.scraper, "rate_limited_until", 0) > time.time():
+                logger.info("[TRUELANCER] ⏳ Truelancer cooldown active. Ending query batch for this cycle.")
+                break
+
             search_query = query_config.get("query", "")
             url_source = query_config.get("url", f"https://www.truelancer.com/freelance-jobs?q={search_query}")
             label = query_config.get("label", search_query or "Truelancer")
@@ -104,7 +114,7 @@ class TruelancerPoller(commands.Cog):
 
             if not jobs:
                 logger.info(f"[TRUELANCER] [Step 2/5] ℹ️ No jobs returned for '{label}'.")
-                await asyncio.sleep(1)
+                await asyncio.sleep(2)
                 continue
 
             logger.info(f"[TRUELANCER] [Step 2/5] 🌐 Received {len(jobs)} jobs from Truelancer")
@@ -179,17 +189,16 @@ class TruelancerPoller(commands.Cog):
 
                         # Create detail thread under the job message
                         try:
-                            thread_title = f"{'🔄 ' if is_update else ''}{title}"[:100]
-                            thread = await job_msg.create_thread(
-                                name=thread_title,
-                                auto_archive_duration=1440,
-                            )
+                            thread_title = f"{'🔄 ' if is_update else ''}{title}"
                             full_details = format_truelancer_thread_details(job)
-                            chunks = split_message(full_details, 2000)
-                            for chunk in chunks:
-                                await send_with_retry(thread.send, chunk)
+                            await post_details_thread(
+                                parent=job_msg,
+                                thread_name=thread_title,
+                                thread_text=full_details,
+                                archive_immediately=True,
+                            )
                         except Exception as te:
-                            logger.warning(f"[TRUELANCER] Could not create thread for '{title[:30]}': {te}")
+                            logger.warning(f"[TRUELANCER] Could not post details thread for '{title[:30]}': {te}")
 
                     logger.info(f"[TRUELANCER] [Step 5/5] 💬 Sent to #{channel.name} with details thread")
 
@@ -203,7 +212,7 @@ class TruelancerPoller(commands.Cog):
             else:
                 logger.info(f"[TRUELANCER] ⏭️ Cycle complete for '{label}': No new unposted jobs.")
 
-            await asyncio.sleep(2)
+            await asyncio.sleep(4.0)
 
         if total_new_count > 0:
             logger.info(

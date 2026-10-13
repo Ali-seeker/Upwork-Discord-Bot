@@ -30,6 +30,10 @@ class TruelancerScraper:
     """
 
     def __init__(self):
+        self._init_session()
+        self.rate_limited_until = 0.0
+
+    def _init_session(self):
         self.session = requests.Session(impersonate="chrome124")
         self.session.headers.update({
             "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
@@ -53,6 +57,12 @@ class TruelancerScraper:
         Returns:
             List of standardized job dictionaries.
         """
+        now = time.time()
+        if now < self.rate_limited_until:
+            rem = int(self.rate_limited_until - now)
+            logger.info(f"[TRUELANCER] ⏳ Rate-limit cooldown active ({rem}s left). Skipping '{search_query}'.")
+            return []
+
         raw_query = search_query.strip()
         query_param = raw_query
 
@@ -72,31 +82,40 @@ class TruelancerScraper:
 
             max_retries = 3
             html = ""
+            last_resp_code = 0
             for attempt in range(max_retries):
                 try:
                     response = self.session.get(search_url, timeout=25)
+                    last_resp_code = response.status_code
                     if response.status_code == 200:
                         html = response.text
                         break
                     elif response.status_code == 429:
-                        wait_sec = 2 ** (attempt + 1)
+                        wait_sec = 5 * (attempt + 1)
                         logger.warning(
-                            f"Truelancer rate-limited (429) on page {page} -- waiting {wait_sec}s before retry (attempt {attempt + 1}/{max_retries})"
+                            f"Truelancer rate-limited (429) on page {page} -- rotating session and waiting {wait_sec}s before retry (attempt {attempt + 1}/{max_retries})"
                         )
+                        self._init_session()
                         time.sleep(wait_sec)
                     else:
                         logger.warning(
                             f"Truelancer returned HTTP {response.status_code} on page {page} (attempt {attempt + 1}/{max_retries})"
                         )
-                        time.sleep(1)
+                        time.sleep(2)
                 except Exception as e:
                     logger.warning(
                         f"Error requesting Truelancer on page {page}: {e} (attempt {attempt + 1}/{max_retries})"
                     )
-                    time.sleep(1)
+                    time.sleep(2)
 
             if not html:
-                logger.error(f"Failed to fetch Truelancer jobs for '{search_query}' on page {page}.")
+                if last_resp_code == 429:
+                    self.rate_limited_until = time.time() + 90
+                    logger.warning(
+                        f"[TRUELANCER] ⚠️ Truelancer rate-limited (429) across {max_retries} attempts for '{search_query}'. Imposing 90s cooldown across queries."
+                    )
+                else:
+                    logger.warning(f"Failed to fetch Truelancer jobs for '{search_query}' on page {page}.")
                 break
 
             remaining = limit - len(all_jobs)
