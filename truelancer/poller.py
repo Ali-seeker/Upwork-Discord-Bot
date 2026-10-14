@@ -23,6 +23,7 @@ from truelancer.formatter import (
     format_truelancer_thread_details,
 )
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash, is_job_duplicate
+from utils.translator import translate_job_to_english
 from utils.discord_helpers import (
     send_with_retry,
     split_message,
@@ -142,6 +143,11 @@ class TruelancerPoller(commands.Cog):
 
                     if stored_hash is not None and stored_hash == current_hash:
                         continue
+
+                    # Auto-translate foreign projects to English
+                    job = await asyncio.to_thread(translate_job_to_english, job)
+                    title = job.get("title", title)
+                    description = job.get("description", description)
 
                     is_update = stored_hash is not None and stored_hash != current_hash
                     save_job(job, url_source, current_hash, platform="truelancer")

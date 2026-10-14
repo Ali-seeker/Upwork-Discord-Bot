@@ -248,8 +248,8 @@ E:\Upwork-Discord-Bot\
 │   │                              #   split_message, format_relative_time, get_or_create_platform_channel.
 │   ├── job_filter.py              #   🛡️ Centralized freelance quality filter (Budget <= 100, Intermediate, Verified, Proposals < 5).
 │   ├── config_sync.py             #   🔄 Centralized configuration synchronization engine (syncs root config.json to all platforms).
-│   ├── translator.py              #   🌐 Global auto-translation engine (GTX endpoint via curl_cffi Chrome 124).
-│   │                              #   Translates non-English posts (PT, JA, ES, etc.) to English before posting.
+│   ├── translator.py              #   🌐 Global multi-engine auto-translation engine (MyMemory autodetect + GTX fallback).
+│   │                              #   Translates non-English posts (PT, ES, JA, DE, FR, UR, AR, etc.) to English across all 30 platforms.
 │   ├── browser_lock.py            #   🔒 Global mutex lock for headless Chromium/Selenium (keeps RAM < 1.5GB across 30+ platforms).
 │   ├── scaling.py                 #   ⚡ Centralized scaling engine (startup stagger jitter, clusters, dynamic intervals).
 │   ├── resilience.py              #   🛡️ Network resilience engine (DNS socket probes, internet drop auto-pause & resume).
@@ -588,3 +588,4 @@ All freelance jobs scraped across platforms are evaluated via `utils.job_filter.
 - 🔌 **SOCKET & DISCORD INTERRUPT AUTO-RETRY (`utils/discord_helpers.py`)**: `send_with_retry` catches transient socket drops (`ConnectionResetError`, `[WinError 64]`, `discord.ConnectionClosed`, `asyncio.TimeoutError`) and retries seamlessly without dumping unhandled tracebacks.
 - 🛡️ **WAF / IMUNIFY360 COOLDOWN (`iworkfreelancer/`) & HTTP RETRY (`seemerce/`)**: Automatic 30-minute quiet cooldown on 403 / Imunify360 blocks to eliminate repeated log noise, and increased 35-second timeout with auto-retry for Seemerce.
 - 🛡️ **FOOLPROOF CROSS-QUERY DEDUPLICATION (`db.py` & All Pollers)**: `db.get_job_hash` and `db.job_exists` check `job_id` platform-wide instead of per `url_source`. All pollers check `is_job_duplicate` before processing, guaranteeing zero duplicate alerts even when a single job matches multiple keywords.
+- 🌐 **UNIVERSAL MULTI-ENGINE ENGLISH AUTO-TRANSLATION (`utils/translator.py` & All 30 Pollers)**: Every non-English job post (Spanish, Portuguese, French, Japanese, German, Urdu, Hindi, Arabic, Russian, etc.) is automatically translated to English via a high-speed multi-engine system (MyMemory autodetect with sentence-boundary chunking + Google Translate GTX fallback via `curl_cffi` + in-memory cache). Discord posts, embeds, titles, and detail threads strictly display in English across all 30 platform channels.

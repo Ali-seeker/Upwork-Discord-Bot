@@ -10,6 +10,7 @@ from discord.ext import commands, tasks
 import db
 from logger import get_logger
 from utils.job_filter import is_job_eligible
+from utils.translator import translate_job_to_english
 from utils.discord_helpers import (
     get_or_create_platform_channel,
     send_with_retry,
@@ -104,6 +105,9 @@ class WorkChestPoller(commands.Cog):
 
                 if existing_hash == content_hash:
                     continue
+
+                # Auto-translate foreign projects to English
+                job = await asyncio.to_thread(translate_job_to_english, job)
 
                 is_updated = existing_hash is not None
                 eligible, reason = is_job_eligible(job, platform="workchest")

@@ -9,6 +9,7 @@ from discord.ext import commands, tasks
 
 import db
 from logger import get_logger
+from utils.translator import translate_job_to_english
 from utils.discord_helpers import (
     get_or_create_platform_channel,
     send_with_retry,
@@ -104,6 +105,9 @@ class KolabtreePoller(commands.Cog):
 
                 if existing_hash == content_hash:
                     continue
+
+                # Auto-translate foreign projects to English
+                job = await asyncio.to_thread(translate_job_to_english, job)
 
                 is_updated = existing_hash is not None
                 content, embed = format_job_message(job, is_updated=is_updated, query_label=label)

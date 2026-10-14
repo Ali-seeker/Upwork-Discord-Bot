@@ -22,6 +22,7 @@ from microworkers.formatter import (
     format_microworkers_thread_details,
 )
 from db import save_job, get_job_count, cleanup_old_jobs, is_job_duplicate
+from utils.translator import translate_job_to_english
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
 from utils.job_filter import is_job_eligible
 from utils.scaling import wait_for_platform_stagger, INTER_QUERY_DELAY_SECONDS
@@ -125,6 +126,11 @@ class MicroworkersPollerCog(commands.Cog):
 
                 if is_job_duplicate(job_id, current_hash, platform="microworkers"):
                     continue
+
+                # Auto-translate foreign projects to English
+                job = await asyncio.to_thread(translate_job_to_english, job)
+                title = job.get("title", title)
+                desc = job.get("description", desc)
 
                 # Quality filter check
                 eligible, reason = is_job_eligible(job, platform="microworkers")

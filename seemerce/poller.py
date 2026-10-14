@@ -21,6 +21,7 @@ from seemerce.formatter import (
     format_seemerce_thread_details,
 )
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash, is_job_duplicate
+from utils.translator import translate_job_to_english
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel
 from utils.job_filter import is_job_eligible
 from utils.scaling import wait_for_platform_stagger
@@ -132,6 +133,11 @@ class SeemercePoller(commands.Cog):
 
                     if not is_new and not is_updated:
                         continue
+
+                    # Auto-translate foreign projects to English
+                    job = await asyncio.to_thread(translate_job_to_english, job)
+                    title = job.get("title", title)
+                    description = job.get("description", description)
 
                     # Centralized quality filter
                     eligible, reason = is_job_eligible(job, platform="seemerce")

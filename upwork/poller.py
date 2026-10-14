@@ -23,6 +23,7 @@ from upwork.auth_manager import AuthManager, SessionExpiredError
 from upwork.formatter import format_job_message, format_thread_details
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash, is_job_duplicate
 import random
+from utils.translator import translate_job_to_english
 from utils.discord_helpers import (
     send_with_retry,
     split_message,
@@ -203,6 +204,11 @@ class UpworkPoller(commands.Cog):
                         # Legacy job: update hash silently and skip
                         save_job(job, url_source, current_hash, platform="upwork")
                         continue
+
+                    # Auto-translate foreign projects to English
+                    job = await asyncio.to_thread(translate_job_to_english, job)
+                    title = job.get("title", title)
+                    description = job.get("description", description)
 
                     is_updated = stored_hash is not None
                     prefix = "🔄 [UPDATED]" if is_updated else "✨ [NEW]"
