@@ -4,6 +4,7 @@ Sends all scraped projects to a single dedicated #iworkfreelancer channel.
 """
 
 import asyncio
+import time
 import hashlib
 import discord
 from discord.ext import commands, tasks
@@ -93,6 +94,10 @@ class IWorkFreelancerPoller(commands.Cog):
                 global_state["errors_last_hour"] += 1
                 await wait_for_internet_connection(check_interval=10.0)
                 continue
+
+            if getattr(self.scraper, "rate_limited_until", 0) > time.time():
+                logger.info("[IWORKFREELANCER] ⏳ Scraper entered WAF cooldown; skipping remaining queries this cycle.")
+                break
 
             if not jobs:
                 logger.info(f"[IWORKFREELANCER] [Step 2/5] ℹ️ No jobs returned for '{label}'.")

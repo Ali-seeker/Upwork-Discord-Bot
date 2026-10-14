@@ -698,8 +698,10 @@ Every polling cycle outputs numbered, platform-tagged log lines in the terminal:
 
 ---
 
-## 🛡️ Clustered Logging Isolation & Discord Thread Management
+## 🛡️ Clustered Logging Isolation & Discord Resilience
 
 - **Isolated Cluster Logs (`logger.py`)**: PM2 clusters run isolated logging streams to `logs/bot_cluster_{id}.log` using a Windows-safe `SafeRotatingFileHandler`. Rollover collisions (`WinError 32`) are completely prevented, ensuring minimal CPU (< 5%) and rock-solid 24/7 reliability.
 - **Discord 160006 Auto-Recovery (`utils/discord_helpers.py`)**: Discord enforces a 1,000 active thread limit per guild. If limit `160006` is encountered, the bot immediately auto-recovers by archiving the oldest 75-100 inactive threads and retrying thread creation so zero job broadcasts are lost.
+- **Socket & Network Interruption Auto-Retry (`utils/discord_helpers.py`)**: `send_with_retry` automatically catches transient OS socket resets (`ConnectionResetError`, `[WinError 64]`, `discord.ConnectionClosed`, `asyncio.TimeoutError`) and retries seamlessly without dumping unhandled tracebacks.
+- **WAF & Scraper Cooldown Protection (`iworkfreelancer`, `seemerce`)**: Imunify360 / Cloudflare 403 blocks trigger automatic 30-minute quiet cooldowns to avoid log spam, and Iranian/remote platform request timeouts (Seemerce) are expanded to 35 seconds with auto-retry resilience.
 

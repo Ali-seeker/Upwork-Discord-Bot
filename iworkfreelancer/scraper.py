@@ -8,6 +8,7 @@ client info, and skill tags with 0 tokens, 0 cookies, and 0 Selenium.
 """
 
 import os
+import time
 import base64
 import re
 from typing import Optional
@@ -31,6 +32,7 @@ class IWorkFreelancerScraper:
 
     def __init__(self, timeout: int = 30):
         self.timeout = timeout
+        self.rate_limited_until: float = 0.0
         self.headers = {
             "Accept": "application/json, text/plain, */*",
             "x-api-key": IWORK_API_KEY,
@@ -152,6 +154,12 @@ class IWorkFreelancerScraper:
         """
         Retrieves active projects from iWork Freelancer REST API and filters by query keywords.
         """
+        now = time.time()
+        if self.rate_limited_until > now:
+            remaining = int(self.rate_limited_until - now)
+            logger.debug(f"[IWORKFREELANCER] In WAF cooldown ({remaining}s remaining), skipping fetch.")
+            return []
+
         try:
             response = requests.get(
                 IWORK_SEARCH_JOBS_URL,
@@ -164,9 +172,15 @@ class IWorkFreelancerScraper:
             raise
 
         if response.status_code != 200:
-            logger.warning(
-                f"[IWORKFREELANCER] Backend returned HTTP {response.status_code}: {response.text[:200]}"
-            )
+            if response.status_code == 403 or "imunify360" in response.text.lower():
+                self.rate_limited_until = time.time() + 1800  # 30-minute cooldown
+                logger.warning(
+                    f"[IWORKFREELANCER] 🛡️ Backend returned HTTP {response.status_code} (WAF / Imunify360 protection). Entering 30m cooldown."
+                )
+            else:
+                logger.warning(
+                    f"[IWORKFREELANCER] Backend returned HTTP {response.status_code}: {response.text[:200]}"
+                )
             return []
 
         try:

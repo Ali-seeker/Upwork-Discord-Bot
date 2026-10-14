@@ -5,6 +5,7 @@ Auto-translates Persian content to English with preserved original text.
 """
 
 import re
+import time
 import hashlib
 import urllib.parse
 from bs4 import BeautifulSoup
@@ -121,32 +122,37 @@ class SeemerceScraper:
         return jobs[:limit]
 
     def _scrape_url(self, url: str, limit: int = 20) -> list[dict]:
-        """Performs HTTP GET on target URL and extracts project cards."""
-        try:
-            resp = self.session.get(url, timeout=20)
-            if resp.status_code != 200:
-                logger.warning(f"[SEEMERCE] HTTP {resp.status_code} fetching {url}")
+        """Performs HTTP GET on target URL and extracts project cards with retry resilience."""
+        for attempt in range(2):
+            try:
+                resp = self.session.get(url, timeout=35)
+                if resp.status_code != 200:
+                    logger.warning(f"[SEEMERCE] HTTP {resp.status_code} fetching {url}")
+                    return []
+
+                soup = BeautifulSoup(resp.text, "html.parser")
+                cards = soup.find_all("article", class_=lambda c: c and "rgbf-project-card" in c)
+                if not cards:
+                    # Fallback selector in case of theme variation
+                    cards = soup.find_all("article", class_=lambda c: c and ("project-card" in c or "post" in c))
+
+                results = []
+                for card in cards[:limit]:
+                    try:
+                        job = self._parse_card(card)
+                        if job:
+                            results.append(job)
+                    except Exception as ex:
+                        logger.debug(f"[SEEMERCE] Error parsing project card: {ex}")
+
+                return results
+            except Exception as e:
+                if attempt == 0:
+                    time.sleep(2.0)
+                    continue
+                logger.warning(f"[SEEMERCE] Request failed for {url}: {e}")
                 return []
-
-            soup = BeautifulSoup(resp.text, "html.parser")
-            cards = soup.find_all("article", class_=lambda c: c and "rgbf-project-card" in c)
-            if not cards:
-                # Fallback selector in case of theme variation
-                cards = soup.find_all("article", class_=lambda c: c and ("project-card" in c or "post" in c))
-
-            results = []
-            for card in cards[:limit]:
-                try:
-                    job = self._parse_card(card)
-                    if job:
-                        results.append(job)
-                except Exception as ex:
-                    logger.debug(f"[SEEMERCE] Error parsing project card: {ex}")
-
-            return results
-        except Exception as e:
-            logger.error(f"[SEEMERCE] Request failed for {url}: {e}")
-            return []
+        return []
 
     def _parse_card(self, card) -> dict | None:
         """Parses a single HTML project card into standard normalized format."""

@@ -93,6 +93,12 @@ async def send_with_retry(coro_func, *args, max_retries: int = 3, **kwargs):
     for attempt in range(max_retries):
         try:
             return await coro_func(*args, **kwargs)
+        except (ConnectionResetError, OSError, discord.ConnectionClosed, asyncio.TimeoutError) as ne:
+            logger.warning(
+                f"Discord network/socket interruption ({type(ne).__name__}: {ne}) -- retrying in 2.0s (attempt {attempt + 1}/{max_retries})..."
+            )
+            await asyncio.sleep(2.0)
+            continue
         except discord.HTTPException as e:
             if e.status == 429:
                 retry_after = getattr(e, "retry_after", 5.0)
