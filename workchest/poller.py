@@ -95,6 +95,11 @@ class WorkChestPoller(commands.Cog):
                     continue
 
                 content_hash = compute_content_hash(job)
+
+                # Deduplication check across all queries for the platform
+                if db.is_job_duplicate(job_id=job_id, content_hash=content_hash, platform="workchest"):
+                    continue
+
                 existing_hash = db.get_job_hash(job_id, query, platform="workchest")
 
                 if existing_hash == content_hash:

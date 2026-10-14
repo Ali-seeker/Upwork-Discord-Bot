@@ -143,6 +143,14 @@ def save_job(job_dict: dict, url_source: str, content_hash: str = "", platform: 
         else:
             skills_val = str(skills_val or "")
 
+        # Enforce single record per job_id across different search queries
+        j_id = str(job_dict.get("job_id", "")).strip()
+        if j_id:
+            conn.execute(
+                f"DELETE FROM [{table_name}] WHERE job_id = ? AND url_source != ?",
+                (j_id, str(url_source or "")),
+            )
+
         conn.execute(
             f"""
             INSERT OR REPLACE INTO [{table_name}] (
@@ -200,36 +208,61 @@ def is_job_duplicate(job_id: str = "", content_hash: str = "", platform: str = "
         conn.close()
 
 
-def job_exists(job_id: str, url_source: str, platform: str = "upwork") -> bool:
+def job_exists(job_id: str, url_source: str = "", platform: str = "upwork") -> bool:
     """
-    Check if a job with this ID and URL source is already in the platform table.
+    Check if a job with this ID already exists anywhere in the platform table.
     """
     table_name = get_platform_table(platform)
     conn = _get_connection()
     try:
-        row = conn.execute(
-            f"SELECT 1 FROM [{table_name}] WHERE job_id = ? AND url_source = ?",
-            (str(job_id), url_source),
-        ).fetchone()
-        return row is not None
+        j_id = str(job_id).strip() if job_id is not None else ""
+        if j_id:
+            row = conn.execute(
+                f"SELECT 1 FROM [{table_name}] WHERE job_id = ? LIMIT 1",
+                (j_id,),
+            ).fetchone()
+            return row is not None
+
+        u_source = str(url_source).strip() if url_source is not None else ""
+        if u_source:
+            row = conn.execute(
+                f"SELECT 1 FROM [{table_name}] WHERE url_source = ? LIMIT 1",
+                (u_source,),
+            ).fetchone()
+            return row is not None
+
+        return False
     finally:
         conn.close()
 
 
-def get_job_hash(job_id: str, url_source: str, platform: str = "upwork") -> str | None:
+def get_job_hash(job_id: str, url_source: str = "", platform: str = "upwork") -> str | None:
     """
-    Returns the content_hash of the job if it exists, otherwise None.
+    Returns the content_hash of the job if it exists anywhere in the platform table,
+    preventing duplicate alerts across different search queries.
     If the job exists but has no hash (legacy data), returns an empty string.
     """
     table_name = get_platform_table(platform)
     conn = _get_connection()
     try:
-        row = conn.execute(
-            f"SELECT content_hash FROM [{table_name}] WHERE job_id = ? AND url_source = ?",
-            (str(job_id), url_source),
-        ).fetchone()
-        if row:
-            return row["content_hash"] if row["content_hash"] is not None else ""
+        j_id = str(job_id).strip() if job_id is not None else ""
+        if j_id:
+            row = conn.execute(
+                f"SELECT content_hash FROM [{table_name}] WHERE job_id = ? ORDER BY fetched_at DESC LIMIT 1",
+                (j_id,),
+            ).fetchone()
+            if row:
+                return row["content_hash"] if row["content_hash"] is not None else ""
+
+        u_source = str(url_source).strip() if url_source is not None else ""
+        if u_source:
+            row = conn.execute(
+                f"SELECT content_hash FROM [{table_name}] WHERE url_source = ? ORDER BY fetched_at DESC LIMIT 1",
+                (u_source,),
+            ).fetchone()
+            if row:
+                return row["content_hash"] if row["content_hash"] is not None else ""
+
         return None
     finally:
         conn.close()
@@ -286,7 +319,7 @@ def deduplicate_platform_table(platform: str) -> int:
         deleted = cur.rowcount
         conn.commit()
         if deleted > 0:
-            logger.info(f"🧹 Cleaned up {deleted} duplicate records from [{table_name}].")
+            logger.info(f"[DB] Cleaned up {deleted} duplicate records from [{table_name}].")
         return deleted
     finally:
         conn.close()

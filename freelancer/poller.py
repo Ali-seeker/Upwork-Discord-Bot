@@ -20,7 +20,7 @@ from freelancer.formatter import (
     format_freelancer_job_message,
     format_freelancer_thread_details,
 )
-from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
+from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash, is_job_duplicate
 from utils.discord_helpers import send_with_retry, split_message, get_or_create_platform_channel, archive_thread_safely
 from utils.job_filter import is_job_eligible
 from utils.scaling import wait_for_platform_stagger
@@ -122,6 +122,10 @@ class FreelancerPoller(commands.Cog):
                 try:
                     hash_input = f"{title}|{description}|{budget}".encode("utf-8")
                     current_hash = hashlib.sha256(hash_input).hexdigest()
+
+                    # Deduplication check across all queries for the platform
+                    if is_job_duplicate(job_id=job_id, content_hash=current_hash, platform="freelancer"):
+                        continue
 
                     stored_hash = get_job_hash(job_id, url_source, platform="freelancer")
 

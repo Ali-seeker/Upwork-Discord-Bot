@@ -22,7 +22,7 @@ from truelancer.formatter import (
     format_truelancer_job_message,
     format_truelancer_thread_details,
 )
-from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash
+from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash, is_job_duplicate
 from utils.discord_helpers import (
     send_with_retry,
     split_message,
@@ -133,6 +133,10 @@ class TruelancerPoller(commands.Cog):
                 try:
                     hash_input = f"{title}|{description}|{budget}".encode("utf-8")
                     current_hash = hashlib.sha256(hash_input).hexdigest()
+
+                    # Deduplication check across all queries for the platform
+                    if is_job_duplicate(job_id=job_id, content_hash=current_hash, platform="truelancer"):
+                        continue
 
                     stored_hash = get_job_hash(job_id, url_source, platform="truelancer")
 
