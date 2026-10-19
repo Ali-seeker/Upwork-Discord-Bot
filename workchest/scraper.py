@@ -107,15 +107,32 @@ def fetch_jobs(query: str = "") -> list[dict]:
     Fetches active online jobs from WorkChest.
     """
     logger.info(f"[WORKCHEST] 🌐 Fetching jobs from {JOBS_URL}...")
-    try:
-        r = requests.get(JOBS_URL, headers=HEADERS, impersonate="chrome124", timeout=25)
-        if r.status_code == 403:
-            logger.warning("[WORKCHEST] ⚠️ WorkChest returned HTTP 403 (Cloudflare challenge). Backing off.")
-            return []
-        if r.status_code != 200:
-            logger.warning(f"[WORKCHEST] ⚠️ WorkChest returned HTTP {r.status_code}")
-            return []
+    import time
+    resp = None
+    for attempt in range(2):
+        try:
+            r = requests.get(JOBS_URL, headers=HEADERS, impersonate="chrome124", timeout=35)
+            if r.status_code == 200:
+                resp = r
+                break
+            elif r.status_code == 403:
+                logger.warning("[WORKCHEST] ⚠️ WorkChest returned HTTP 403 (Cloudflare challenge). Backing off.")
+                return []
+            elif attempt == 0:
+                time.sleep(2)
+        except Exception as err:
+            if attempt == 0:
+                time.sleep(2)
+            else:
+                raise err
 
+    if not resp or resp.status_code != 200:
+        if resp and resp.status_code != 403:
+            logger.warning(f"[WORKCHEST] ⚠️ WorkChest returned HTTP {resp.status_code}")
+        return []
+
+    try:
+        r = resp
         soup = BeautifulSoup(r.text, "html.parser")
         h3_elements = soup.find_all("h3")
         parsed_jobs = []

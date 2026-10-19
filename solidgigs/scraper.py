@@ -109,15 +109,30 @@ def fetch_jobs(query: str = "") -> list[dict]:
     target_url = f"{BASE_URL}/freelance-jobs/{category}/"
     logger.info(f"[SOLIDGIGS] 🌐 Fetching jobs from {target_url}...")
 
-    try:
-        r = requests.get(target_url, headers=HEADERS, impersonate="chrome124", timeout=20)
-        if r.status_code != 200:
-            logger.warning(f"[SOLIDGIGS] ⚠️ SolidGigs returned HTTP {r.status_code} for {category}")
-            # Try default category fallback if custom category returned 404
-            if category != DEFAULT_CATEGORY:
-                return fetch_jobs(DEFAULT_CATEGORY)
-            return []
+    import time
+    resp = None
+    for attempt in range(2):
+        try:
+            r = requests.get(target_url, headers=HEADERS, impersonate="chrome124", timeout=35)
+            if r.status_code == 200:
+                resp = r
+                break
+            elif attempt == 0:
+                time.sleep(2)
+        except Exception as err:
+            if attempt == 0:
+                time.sleep(2)
+            else:
+                raise err
 
+    if not resp or resp.status_code != 200:
+        logger.warning(f"[SOLIDGIGS] ⚠️ SolidGigs returned HTTP {resp.status_code if resp else 'no response'} for {category}")
+        if category != DEFAULT_CATEGORY:
+            return fetch_jobs(DEFAULT_CATEGORY)
+        return []
+
+    try:
+        r = resp
         soup = BeautifulSoup(r.text, "html.parser")
         tiles = soup.find_all("div", class_="freelance-job-tile")
         parsed_jobs = []

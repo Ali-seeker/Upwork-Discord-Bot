@@ -178,22 +178,14 @@ def save_job(job_dict: dict, url_source: str, content_hash: str = "", platform: 
 def is_job_duplicate(job_id: str = "", content_hash: str = "", platform: str = "upwork") -> bool:
     """
     Multi-level deduplication check across the platform table:
-    1. Checks if job_id already exists anywhere in the platform table (regardless of url_source).
-    2. Checks if content_hash already exists anywhere in the platform table (prevents identical reposts/duplicates).
-    Returns True if either check matches an existing record.
+    1. Checks if content_hash already exists anywhere in the platform table (exact identical job content).
+    2. Checks if job_id exists AND its stored content_hash equals content_hash (job already posted and unchanged).
+    Returns True if either check matches an existing unchanged record.
+    If job_id exists but content_hash has changed (job updated by client), returns False so it can be handled as an update.
     """
     table_name = get_platform_table(platform)
     conn = _get_connection()
     try:
-        j_id = str(job_id).strip() if job_id is not None else ""
-        if j_id:
-            row = conn.execute(
-                f"SELECT 1 FROM [{table_name}] WHERE job_id = ? LIMIT 1",
-                (j_id,),
-            ).fetchone()
-            if row:
-                return True
-
         c_hash = str(content_hash).strip() if content_hash is not None else ""
         if c_hash:
             row = conn.execute(
@@ -202,6 +194,18 @@ def is_job_duplicate(job_id: str = "", content_hash: str = "", platform: str = "
             ).fetchone()
             if row:
                 return True
+
+        j_id = str(job_id).strip() if job_id is not None else ""
+        if j_id:
+            row = conn.execute(
+                f"SELECT content_hash FROM [{table_name}] WHERE job_id = ? LIMIT 1",
+                (j_id,),
+            ).fetchone()
+            if row:
+                stored = row["content_hash"] or ""
+                # If stored hash matches current hash or no hash provided, it's an unchanged duplicate
+                if stored == c_hash or not c_hash:
+                    return True
 
         return False
     finally:
@@ -224,7 +228,7 @@ def job_exists(job_id: str, url_source: str = "", platform: str = "upwork") -> b
             return row is not None
 
         u_source = str(url_source).strip() if url_source is not None else ""
-        if u_source:
+        if u_source and "search" not in u_source.lower() and "?" not in u_source:
             row = conn.execute(
                 f"SELECT 1 FROM [{table_name}] WHERE url_source = ? LIMIT 1",
                 (u_source,),
@@ -240,7 +244,9 @@ def get_job_hash(job_id: str, url_source: str = "", platform: str = "upwork") ->
     """
     Returns the content_hash of the job if it exists anywhere in the platform table,
     preventing duplicate alerts across different search queries.
-    If the job exists but has no hash (legacy data), returns an empty string.
+    If the job does not exist in the table, returns None.
+    NEVER falls back to url_source when job_id is provided, because url_source
+    is often a shared search query URL across hundreds of different jobs.
     """
     table_name = get_platform_table(platform)
     conn = _get_connection()
@@ -253,15 +259,18 @@ def get_job_hash(job_id: str, url_source: str = "", platform: str = "upwork") ->
             ).fetchone()
             if row:
                 return row["content_hash"] if row["content_hash"] is not None else ""
+            return None  # CRITICAL: If job_id is specified and not found, this is a BRAND NEW job!
 
         u_source = str(url_source).strip() if url_source is not None else ""
         if u_source:
-            row = conn.execute(
-                f"SELECT content_hash FROM [{table_name}] WHERE url_source = ? ORDER BY fetched_at DESC LIMIT 1",
-                (u_source,),
-            ).fetchone()
-            if row:
-                return row["content_hash"] if row["content_hash"] is not None else ""
+            # Only use url_source if job_id was NOT provided AND url_source is not a generic search query
+            if "search" not in u_source.lower() and "query" not in u_source.lower() and "?" not in u_source:
+                row = conn.execute(
+                    f"SELECT content_hash FROM [{table_name}] WHERE url_source = ? ORDER BY fetched_at DESC LIMIT 1",
+                    (u_source,),
+                ).fetchone()
+                if row:
+                    return row["content_hash"] if row["content_hash"] is not None else ""
 
         return None
     finally:

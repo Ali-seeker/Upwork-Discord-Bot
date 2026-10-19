@@ -144,12 +144,28 @@ def fetch_jobs(query: str = "") -> list[dict]:
     url = f"{SEARCH_URL}?keyword={query}" if query else SEARCH_URL
     logger.info(f"[CADCROWD] 🌐 Fetching jobs from: {url}")
 
-    try:
-        r = requests.get(url, headers=HEADERS, impersonate="chrome124", timeout=20)
-        if r.status_code != 200:
-            logger.warning(f"[CADCROWD] ⚠️ Cad Crowd responded with HTTP {r.status_code}")
-            return []
+    import time
+    resp = None
+    for attempt in range(2):
+        try:
+            r = requests.get(url, headers=HEADERS, impersonate="chrome124", timeout=35)
+            if r.status_code == 200:
+                resp = r
+                break
+            elif attempt == 0:
+                time.sleep(2)
+        except Exception as err:
+            if attempt == 0:
+                time.sleep(2)
+            else:
+                raise err
 
+    if not resp or resp.status_code != 200:
+        logger.warning(f"[CADCROWD] ⚠️ Cad Crowd responded with HTTP {resp.status_code if resp else 'no response'}")
+        return []
+
+    try:
+        r = resp
         soup = BeautifulSoup(r.text, "html.parser")
         items = soup.select(".job-search-job-item")
         if not items:

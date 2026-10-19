@@ -1,6 +1,7 @@
 """
-utils/translator.py — High-speed, zero-dependency translation utility.
-Translates non-English posts into English using MyMemory and Google Translate.
+utils/translator.py — High-speed, resilient multi-engine translation utility.
+Translates non-English posts into English using Google Translate Mobile App client (status 200, no captcha),
+with MyMemory and Google Translate GTX fallbacks.
 If text is already English, it returns immediately without alteration.
 """
 
@@ -11,8 +12,13 @@ from logger import get_logger
 
 logger = get_logger(__name__)
 
-TRANSLATE_ENDPOINT = "https://translate.googleapis.com/translate_a/single"
+GOOGLE_MOBILE_ENDPOINT = "https://translate.google.com/translate_a/single"
+GOOGLE_MOBILE_HEADERS = {
+    "User-Agent": "GoogleTranslate/6.29.0.04.434419266 (Linux; U; Android 12; Pixel 6)",
+}
+
 MYMEMORY_ENDPOINT = "https://api.mymemory.translated.net/get"
+GOOGLE_GTX_ENDPOINT = "https://translate.googleapis.com/translate_a/single"
 
 LANGUAGE_NAMES = {
     "pt": "Portuguese",
@@ -50,13 +56,10 @@ LANGUAGE_NAMES = {
 
 
 class TextTranslator:
-    """Session-managed translator for job and post text."""
+    """Session-managed multi-engine translator for job and post text."""
 
     def __init__(self):
         self.session = requests.Session()
-        self.session.headers.update({
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-        })
         self.cffi_session = cffi_requests.Session(impersonate="chrome124")
         self._cache = {}
 
@@ -106,35 +109,66 @@ class TextTranslator:
             self._cache[clean_text] = res
             return res
 
-        # Strategy 1: MyMemory API with autodetect (clean, fast, no 429)
+        # Strategy 1: Google Translate Mobile App client (Primary - fast, no 429, no captcha)
         try:
             resp = self.session.get(
-                MYMEMORY_ENDPOINT,
-                params={"q": clean_text, "langpair": "autodetect|en"},
-                timeout=8,
+                GOOGLE_MOBILE_ENDPOINT,
+                params={"client": "it", "sl": "auto", "tl": "en", "dt": "t", "q": clean_text},
+                headers=GOOGLE_MOBILE_HEADERS,
+                timeout=6,
             )
             if resp.status_code == 200:
-                data = resp.json().get("responseData", {})
-                t_text = str(data.get("translatedText") or "").strip()
-                d_lang = str(data.get("detectedLanguage") or "en").lower()
+                data = resp.json()
+                detected_lang = str(data[2]).lower() if len(data) > 2 and data[2] else "en"
 
-                # If text is already English
-                if not t_text or "SELECT TWO DISTINCT" in t_text or d_lang in ("en", "en-us", "en-gb"):
+                if detected_lang in ("en", "en-us", "en-gb"):
                     res = (clean_text, "en", False)
                     self._cache[clean_text] = res
                     return res
 
-                # Translation succeeded
-                res = (t_text, d_lang, True)
-                self._cache[clean_text] = res
-                return res
+                segments = []
+                if data and isinstance(data[0], list):
+                    for seg in data[0]:
+                        if seg and isinstance(seg, list) and seg[0]:
+                            segments.append(seg[0])
+                translated_text = "".join(segments).strip()
+                if translated_text:
+                    res = (translated_text, detected_lang, True)
+                    self._cache[clean_text] = res
+                    return res
+        except Exception as e:
+            logger.debug(f"[TRANSLATE] Google Mobile Client attempt: {e}")
+
+        # Strategy 2: MyMemory API (Secondary fallback, verifying quota)
+        try:
+            resp = self.session.get(
+                MYMEMORY_ENDPOINT,
+                params={"q": clean_text, "langpair": "autodetect|en"},
+                timeout=6,
+            )
+            if resp.status_code == 200:
+                json_data = resp.json()
+                data = json_data.get("responseData", {})
+                t_text = str(data.get("translatedText") or "").strip()
+                d_lang = str(data.get("detectedLanguage") or "en").lower()
+
+                # Guard against quota warnings and error messages
+                if "MYMEMORY WARNING" not in t_text and "SELECT TWO DISTINCT" not in t_text:
+                    if d_lang in ("en", "en-us", "en-gb"):
+                        res = (clean_text, "en", False)
+                        self._cache[clean_text] = res
+                        return res
+                    if t_text:
+                        res = (t_text, d_lang, True)
+                        self._cache[clean_text] = res
+                        return res
         except Exception as e:
             logger.debug(f"[TRANSLATE] MyMemory API attempt: {e}")
 
-        # Strategy 2: Google Translate fallback
+        # Strategy 3: Google Translate GTX fallback via Chrome TLS
         try:
             resp = self.cffi_session.post(
-                TRANSLATE_ENDPOINT,
+                GOOGLE_GTX_ENDPOINT,
                 data={
                     "client": "gtx",
                     "sl": "auto",
@@ -142,9 +176,8 @@ class TextTranslator:
                     "dt": "t",
                     "q": clean_text,
                 },
-                timeout=8,
+                timeout=6,
             )
-
             if resp.status_code == 200:
                 data = resp.json()
                 detected_lang = str(data[2]).lower() if len(data) > 2 and data[2] else "en"
@@ -166,36 +199,38 @@ class TextTranslator:
                     self._cache[clean_text] = res
                     return res
         except Exception as e:
-            logger.debug(f"[TRANSLATE] Google Translate attempt: {e}")
+            logger.debug(f"[TRANSLATE] Google GTX attempt: {e}")
 
         # If unable to translate or already English, return clean text
-        res = (clean_text, "unknown", False)
+        res = (clean_text, "en", False)
         self._cache[clean_text] = res
         return res
 
     def translate_job(self, job: dict) -> dict:
         """
         Takes a job dictionary, translates title and description to English if needed,
-        and adds translation metadata.
+        and adds translation metadata. Checks BOTH title and description for foreign content.
         """
         job_copy = dict(job)
         orig_title = str(job_copy.get("title", ""))
         orig_desc = str(job_copy.get("description", ""))
 
-        # Check sample on description or title
-        sample_text = orig_desc[:250] if len(orig_desc) > 30 else orig_title
-        _, detected_lang, is_foreign = self.translate_to_english(sample_text)
+        trans_title, title_lang, title_tr = self.translate_to_english(orig_title)
+        trans_desc, desc_lang, desc_tr = self.translate_to_english(orig_desc)
 
-        if not is_foreign or detected_lang in ("en", "en-us", "en-gb"):
+        is_foreign = (
+            title_tr
+            or desc_tr
+            or (title_lang not in ("en", "en-us", "en-gb", "unknown") and bool(title_lang))
+            or (desc_lang not in ("en", "en-us", "en-gb", "unknown") and bool(desc_lang))
+        )
+
+        if not is_foreign:
             return job_copy
 
+        detected_lang = desc_lang if desc_tr else (title_lang if title_tr else "foreign")
         lang_name = LANGUAGE_NAMES.get(detected_lang, detected_lang.upper())
         logger.info(f"[TRANSLATE] 🌐 Translating post from {lang_name} ({detected_lang}) to English...")
-
-        # Translate title
-        trans_title, _, _ = self.translate_to_english(orig_title)
-        # Translate description
-        trans_desc, _, _ = self.translate_to_english(orig_desc)
 
         job_copy["title"] = trans_title
         job_copy["description"] = trans_desc
@@ -219,4 +254,3 @@ def translate_text(text: str) -> tuple[str, str, bool]:
 def translate_job_to_english(job: dict) -> dict:
     """Convenience helper to translate a job dictionary to English."""
     return default_translator.translate_job(job)
-
