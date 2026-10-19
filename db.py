@@ -178,14 +178,24 @@ def save_job(job_dict: dict, url_source: str, content_hash: str = "", platform: 
 def is_job_duplicate(job_id: str = "", content_hash: str = "", platform: str = "upwork") -> bool:
     """
     Multi-level deduplication check across the platform table:
-    1. Checks if content_hash already exists anywhere in the platform table (exact identical job content).
-    2. Checks if job_id exists AND its stored content_hash equals content_hash (job already posted and unchanged).
-    Returns True if either check matches an existing unchanged record.
-    If job_id exists but content_hash has changed (job updated by client), returns False so it can be handled as an update.
+    1. Checks if job_id already exists anywhere in the platform table.
+       If job_id already exists, this job has already been processed and posted -> DUPLICATE!
+    2. Checks if content_hash already exists anywhere in the platform table.
+       If identical job content was already posted -> DUPLICATE!
+    Returns True if either check matches an existing record.
     """
     table_name = get_platform_table(platform)
     conn = _get_connection()
     try:
+        j_id = str(job_id).strip() if job_id is not None else ""
+        if j_id:
+            row = conn.execute(
+                f"SELECT 1 FROM [{table_name}] WHERE job_id = ? LIMIT 1",
+                (j_id,),
+            ).fetchone()
+            if row:
+                return True
+
         c_hash = str(content_hash).strip() if content_hash is not None else ""
         if c_hash:
             row = conn.execute(
@@ -194,18 +204,6 @@ def is_job_duplicate(job_id: str = "", content_hash: str = "", platform: str = "
             ).fetchone()
             if row:
                 return True
-
-        j_id = str(job_id).strip() if job_id is not None else ""
-        if j_id:
-            row = conn.execute(
-                f"SELECT content_hash FROM [{table_name}] WHERE job_id = ? LIMIT 1",
-                (j_id,),
-            ).fetchone()
-            if row:
-                stored = row["content_hash"] or ""
-                # If stored hash matches current hash or no hash provided, it's an unchanged duplicate
-                if stored == c_hash or not c_hash:
-                    return True
 
         return False
     finally:
