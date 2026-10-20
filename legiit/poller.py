@@ -112,6 +112,7 @@ class LegiitPoller(commands.Cog):
                 is_updated = existing_hash is not None
                 eligible, reason = is_job_eligible(job, platform="legiit")
                 if not eligible:
+                    db.save_job(job, query, content_hash, platform="legiit")
                     logger.info(f"[LEGIIT] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

@@ -135,6 +135,7 @@ class MicroworkersPollerCog(commands.Cog):
                 # Quality filter check
                 eligible, reason = is_job_eligible(job, platform="microworkers")
                 if not eligible:
+                    save_job(job, query, current_hash, platform="microworkers")
                     logger.debug(f"[MICROWORKERS] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

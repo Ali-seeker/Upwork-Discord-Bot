@@ -136,6 +136,7 @@ class FreelanceXchainPoller(commands.Cog):
                     # Centralized quality filter (evaluated via utils.job_filter)
                     eligible, reason = is_job_eligible(job, platform="freelancexchain")
                     if not eligible:
+                        save_job(job, url_source, current_hash, platform="freelancexchain")
                         logger.info(f"[FREELANCEXCHAIN] ⏭️ Ignored project '{job_id}' ({reason})")
                         continue
 

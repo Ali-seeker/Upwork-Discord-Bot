@@ -169,7 +169,8 @@ class IWorkFreelancerScraper:
             )
         except Exception as e:
             logger.warning(f"[IWORKFREELANCER] Connection failure querying backend: {e}")
-            raise
+            self.rate_limited_until = time.time() + 60
+            return []
 
         if response.status_code != 200:
             if response.status_code == 403 or "imunify360" in response.text.lower():

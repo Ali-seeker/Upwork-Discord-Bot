@@ -112,6 +112,7 @@ class CadCrowdPoller(commands.Cog):
                 is_updated = existing_hash is not None
                 eligible, reason = is_job_eligible(job, platform="cadcrowd")
                 if not eligible:
+                    db.save_job(job, query, content_hash, platform="cadcrowd")
                     logger.info(f"[CADCROWD] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

@@ -112,6 +112,7 @@ class WorkChestPoller(commands.Cog):
                 is_updated = existing_hash is not None
                 eligible, reason = is_job_eligible(job, platform="workchest")
                 if not eligible:
+                    db.save_job(job, query, content_hash, platform="workchest")
                     logger.info(f"[WORKCHEST] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

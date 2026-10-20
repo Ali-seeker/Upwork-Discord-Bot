@@ -112,6 +112,7 @@ class DesignCrowdPoller(commands.Cog):
                 is_updated = existing_hash is not None
                 eligible, reason = is_job_eligible(job, platform="designcrowd")
                 if not eligible:
+                    db.save_job(job, query, content_hash, platform="designcrowd")
                     logger.info(f"[DESIGNCROWD] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

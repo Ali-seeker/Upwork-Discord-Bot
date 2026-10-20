@@ -112,6 +112,7 @@ class Designs99Poller(commands.Cog):
                 is_updated = existing_hash is not None
                 eligible, reason = is_job_eligible(job, platform="designs99")
                 if not eligible:
+                    db.save_job(job, query, content_hash, platform="designs99")
                     logger.info(f"[DESIGNS99] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

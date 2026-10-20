@@ -63,6 +63,50 @@ class TextTranslator:
         self.cffi_session = cffi_requests.Session(impersonate="chrome124")
         self._cache = {}
 
+    def _split_into_chunks(self, text: str, max_chunk_size: int = 400) -> list[str]:
+        """
+        Splits text into chunks strictly <= max_chunk_size without any risk of recursion.
+        Uses paragraph and sentence boundaries, falling back to word and character slices.
+        """
+        if len(text) <= max_chunk_size:
+            return [text]
+
+        raw_parts = re.split(r'(\n+|[\.\?\!]\s+)', text)
+        intermediate = []
+        curr = ""
+        for p in raw_parts:
+            if len(p) > max_chunk_size:
+                if curr:
+                    intermediate.append(curr)
+                    curr = ""
+                words = p.split(" ")
+                word_curr = ""
+                for w in words:
+                    if len(w) > max_chunk_size:
+                        if word_curr:
+                            intermediate.append(word_curr)
+                            word_curr = ""
+                        for i in range(0, len(w), max_chunk_size):
+                            intermediate.append(w[i:i + max_chunk_size])
+                    elif len(word_curr) + len(w) + 1 <= max_chunk_size:
+                        word_curr = f"{word_curr} {w}" if word_curr else w
+                    else:
+                        if word_curr:
+                            intermediate.append(word_curr)
+                        word_curr = w
+                if word_curr:
+                    intermediate.append(word_curr)
+            elif len(curr) + len(p) <= max_chunk_size:
+                curr += p
+            else:
+                if curr:
+                    intermediate.append(curr)
+                curr = p
+        if curr:
+            intermediate.append(curr)
+
+        return [c for c in intermediate if c]
+
     def translate_to_english(self, text: str) -> tuple[str, str, bool]:
         """
         Translates text to English if it is in another language.
@@ -76,21 +120,9 @@ class TextTranslator:
         if clean_text in self._cache:
             return self._cache[clean_text]
 
-        # Handle long texts by chunking at sentence or paragraph boundaries (< 450 chars per chunk)
-        if len(clean_text) > 450:
-            sentences = re.split(r'(\n+|[\.\?\!]\s+)', clean_text)
-            chunks = []
-            curr = ""
-            for s in sentences:
-                if len(curr) + len(s) < 450:
-                    curr += s
-                else:
-                    if curr:
-                        chunks.append(curr)
-                    curr = s
-            if curr:
-                chunks.append(curr)
-
+        # Handle long texts by chunking strictly <= 400 chars per chunk without recursion
+        if len(clean_text) > 400:
+            chunks = self._split_into_chunks(clean_text, max_chunk_size=400)
             translated_parts = []
             detected_lang = "en"
             any_translated = False
@@ -99,7 +131,7 @@ class TextTranslator:
                 if not ch.strip():
                     translated_parts.append(ch)
                     continue
-                t_sub, d_lang, was_tr = self.translate_to_english(ch.strip())
+                t_sub, d_lang, was_tr = self._translate_single_chunk(ch.strip())
                 translated_parts.append(t_sub)
                 if was_tr:
                     any_translated = True
@@ -108,6 +140,18 @@ class TextTranslator:
             res = ("".join(translated_parts), detected_lang, any_translated)
             self._cache[clean_text] = res
             return res
+
+        return self._translate_single_chunk(clean_text)
+
+    def _translate_single_chunk(self, clean_text: str) -> tuple[str, str, bool]:
+        """
+        Translates a single short text chunk (<= 400 chars) directly. Never recurses.
+        """
+        if not clean_text or not clean_text.strip():
+            return clean_text, "en", False
+
+        if clean_text in self._cache:
+            return self._cache[clean_text]
 
         # Strategy 1: Google Translate Mobile App client (Primary - fast, no 429, no captcha)
         try:
@@ -210,36 +254,41 @@ class TextTranslator:
         """
         Takes a job dictionary, translates title and description to English if needed,
         and adds translation metadata. Checks BOTH title and description for foreign content.
+        Safe against any unhandled exceptions.
         """
         job_copy = dict(job)
-        orig_title = str(job_copy.get("title", ""))
-        orig_desc = str(job_copy.get("description", ""))
+        try:
+            orig_title = str(job_copy.get("title", ""))
+            orig_desc = str(job_copy.get("description", ""))
 
-        trans_title, title_lang, title_tr = self.translate_to_english(orig_title)
-        trans_desc, desc_lang, desc_tr = self.translate_to_english(orig_desc)
+            trans_title, title_lang, title_tr = self.translate_to_english(orig_title)
+            trans_desc, desc_lang, desc_tr = self.translate_to_english(orig_desc)
 
-        is_foreign = (
-            title_tr
-            or desc_tr
-            or (title_lang not in ("en", "en-us", "en-gb", "unknown") and bool(title_lang))
-            or (desc_lang not in ("en", "en-us", "en-gb", "unknown") and bool(desc_lang))
-        )
+            is_foreign = (
+                title_tr
+                or desc_tr
+                or (title_lang not in ("en", "en-us", "en-gb", "unknown") and bool(title_lang))
+                or (desc_lang not in ("en", "en-us", "en-gb", "unknown") and bool(desc_lang))
+            )
 
-        if not is_foreign:
+            if not is_foreign:
+                return job_copy
+
+            detected_lang = desc_lang if desc_tr else (title_lang if title_tr else "foreign")
+            lang_name = LANGUAGE_NAMES.get(detected_lang, detected_lang.upper())
+            logger.info(f"[TRANSLATE] 🌐 Translating post from {lang_name} ({detected_lang}) to English...")
+
+            job_copy["title"] = trans_title
+            job_copy["description"] = trans_desc
+            job_copy["original_language"] = lang_name
+            job_copy["original_title"] = orig_title
+            job_copy["original_description"] = orig_desc
+            job_copy["is_translated"] = True
+
             return job_copy
-
-        detected_lang = desc_lang if desc_tr else (title_lang if title_tr else "foreign")
-        lang_name = LANGUAGE_NAMES.get(detected_lang, detected_lang.upper())
-        logger.info(f"[TRANSLATE] 🌐 Translating post from {lang_name} ({detected_lang}) to English...")
-
-        job_copy["title"] = trans_title
-        job_copy["description"] = trans_desc
-        job_copy["original_language"] = lang_name
-        job_copy["original_title"] = orig_title
-        job_copy["original_description"] = orig_desc
-        job_copy["is_translated"] = True
-
-        return job_copy
+        except Exception as e:
+            logger.warning(f"[TRANSLATE] ⚠️ Failed translating job '{job_copy.get('job_id', '')}': {e}")
+            return job_copy
 
 
 # Global singleton instance

@@ -139,6 +139,7 @@ class IWorkFreelancerPoller(commands.Cog):
                     # Check mandatory freelance filter criteria
                     eligible, reason = is_job_eligible(job, platform="iworkfreelancer")
                     if not eligible:
+                        save_job(job, url_source, current_hash, platform="iworkfreelancer")
                         logger.info(f"[IWORKFREELANCER] ⏭️ Ignored project '{job_id}' ({reason})")
                         continue
 

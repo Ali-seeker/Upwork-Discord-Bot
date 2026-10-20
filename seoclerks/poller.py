@@ -135,6 +135,7 @@ class SEOClerksPollerCog(commands.Cog):
                 # Freelance quality filter
                 eligible, reason = is_job_eligible(job, platform="seoclerks")
                 if not eligible:
+                    save_job(job, query, current_hash, platform="seoclerks")
                     logger.debug(f"[SEOCLERKS] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

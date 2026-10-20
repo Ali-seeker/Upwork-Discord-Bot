@@ -135,6 +135,7 @@ class VintePilaPollerCog(commands.Cog):
                 # Freelance Job Quality Filter
                 eligible, reason = is_job_eligible(job, platform="20pila")
                 if not eligible:
+                    save_job(job, query, current_hash, platform="20pila")
                     logger.debug(f"[20PILA] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

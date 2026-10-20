@@ -112,6 +112,7 @@ class SolidGigsPoller(commands.Cog):
                 is_updated = existing_hash is not None
                 eligible, reason = is_job_eligible(job, platform="solidgigs")
                 if not eligible:
+                    db.save_job(job, query, content_hash, platform="solidgigs")
                     logger.info(f"[SOLIDGIGS] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

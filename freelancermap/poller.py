@@ -133,6 +133,7 @@ class FreelancermapPollerCog(commands.Cog):
                 # Freelance Job Quality Filter
                 eligible, reason = is_job_eligible(job, platform="freelancermap")
                 if not eligible:
+                    save_job(job, query, current_hash, platform="freelancermap")
                     logger.debug(f"[FREELANCERMAP] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

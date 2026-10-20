@@ -134,6 +134,7 @@ class DevOfferPoller(commands.Cog):
                     # Check mandatory freelance filter criteria
                     eligible, reason = is_job_eligible(job, platform="devoffer")
                     if not eligible:
+                        save_job(job, url_source, current_hash, platform="devoffer")
                         logger.info(f"[DEVOFFER] ⏭️ Ignored project '{job_id}' ({reason})")
                         continue
 

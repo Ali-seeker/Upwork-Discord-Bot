@@ -135,6 +135,7 @@ class SoyFreelancerPollerCog(commands.Cog):
                 # Freelance Job Quality Filter
                 eligible, reason = is_job_eligible(job, platform="soyfreelancer")
                 if not eligible:
+                    save_job(job, query, current_hash, platform="soyfreelancer")
                     logger.debug(f"[SOYFREELANCER] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

@@ -135,6 +135,7 @@ class ZeerkPollerCog(commands.Cog):
                 # Freelance Job Quality Filter
                 eligible, reason = is_job_eligible(job, platform="zeerk")
                 if not eligible:
+                    save_job(job, query, current_hash, platform="zeerk")
                     logger.debug(f"[ZEERK] ⏭️ Ignored job '{job_id}' ({reason})")
                     continue
 

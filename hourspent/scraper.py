@@ -110,7 +110,14 @@ class HourspentScraper:
             return parsed_jobs
 
         except Exception as e:
-            logger.error(f"[HOURSPENT] ❌ Error querying Hourspent API: {e}", exc_info=True)
+            if "reset" in str(e).lower() or "connection" in str(e).lower() or "ssl" in str(e).lower():
+                logger.warning(f"[HOURSPENT] ⚠️ Transient network issue querying Hourspent API: {e}. Reinitializing session...")
+                try:
+                    self._init_session()
+                except Exception:
+                    pass
+            else:
+                logger.warning(f"[HOURSPENT] ⚠️ Error querying Hourspent API: {e}")
             return []
 
     def parse_job(self, raw: Dict[str, Any]) -> Optional[Dict[str, Any]]:
