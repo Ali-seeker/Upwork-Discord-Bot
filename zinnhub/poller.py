@@ -138,6 +138,7 @@ class ZinnHubPoller(commands.Cog):
                     # Check mandatory freelance filter criteria
                     eligible, reason = is_job_eligible(job, platform="zinnhub")
                     if not eligible:
+                        save_job(job, url_source, current_hash, platform="zinnhub")
                         logger.info(f"[ZINNHUB] ⏭️ Ignored project '{job_id}' ({reason})")
                         continue
 
