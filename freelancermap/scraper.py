@@ -272,5 +272,9 @@ def fetch_jobs(query: str = "automation", limit: int = 20) -> List[Dict[str, Any
         return []
 
     except Exception as e:
-        logger.error(f"[FREELANCERMAP] Fetch error for query '{query}': {e}", exc_info=True)
+        err_msg = str(e)
+        if any(term in err_msg.lower() for term in ("resolve host", "connection", "reset", "timeout", "timed out", "ssl")):
+            logger.warning(f"[FREELANCERMAP] ⚠️ Network issue fetching '{query}': {e}")
+        else:
+            logger.warning(f"[FREELANCERMAP] ⚠️ Fetch error for query '{query}': {e}")
         return []

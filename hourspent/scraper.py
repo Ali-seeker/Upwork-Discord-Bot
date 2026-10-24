@@ -30,6 +30,7 @@ class HourspentScraper:
         self.session = requests.Session(impersonate="chrome124")
         self.cached_nonce: str = ""
         self.nonce_expiry: float = 0.0
+        self.cooldown_until: float = 0.0
 
     def _get_fresh_nonce(self) -> str:
         """
@@ -50,6 +51,8 @@ class HourspentScraper:
                     logger.info(f"[HOURSPENT] 🔑 Extracted fresh app-nonce: {self.cached_nonce[:12]}...")
                     return self.cached_nonce
         except Exception as e:
+            if "resolve host" in str(e).lower() or "connection" in str(e).lower():
+                self.cooldown_until = time.time() + 60
             logger.warning(f"[HOURSPENT] ⚠️ Failed to extract fresh nonce: {e}")
 
         return self.cached_nonce
@@ -65,6 +68,12 @@ class HourspentScraper:
         Returns:
             List of normalized job dictionaries.
         """
+        now = time.time()
+        if now < self.cooldown_until:
+            rem = int(self.cooldown_until - now)
+            logger.debug(f"[HOURSPENT] In cooldown ({rem}s left). Skipping fetch.")
+            return []
+
         nonce = self._get_fresh_nonce()
         clean_query = query.strip()
         search_text = clean_query if clean_query.lower() not in ("all", "*") else ""
@@ -110,7 +119,8 @@ class HourspentScraper:
             return parsed_jobs
 
         except Exception as e:
-            if "reset" in str(e).lower() or "connection" in str(e).lower() or "ssl" in str(e).lower():
+            if any(term in str(e).lower() for term in ("reset", "connection", "ssl", "resolve host")):
+                self.cooldown_until = time.time() + 60
                 logger.warning(f"[HOURSPENT] ⚠️ Transient network issue querying Hourspent API: {e}. Reinitializing session...")
                 try:
                     self._init_session()

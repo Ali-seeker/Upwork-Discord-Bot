@@ -25,6 +25,7 @@ class IndeelancerScraper:
     def __init__(self, timeout: int = 30):
         self.timeout = timeout
         self.session = requests.Session(impersonate="chrome124")
+        self.rate_limited_until: float = 0.0
         self.session.headers.update(
             {
                 "Accept": "application/json, text/plain, */*",
@@ -47,6 +48,12 @@ class IndeelancerScraper:
         Returns:
             List of normalized job dictionaries.
         """
+        now = time.time()
+        if now < self.rate_limited_until:
+            rem = int(self.rate_limited_until - now)
+            logger.debug(f"[INDEELANCER] In cooldown ({rem}s left). Skipping fetch.")
+            return []
+
         params: Dict[str, Any] = {
             "sortBy": "createdAt",
             "sortOrder": "desc",
@@ -79,7 +86,8 @@ class IndeelancerScraper:
                     timeout=self.timeout,
                 )
             except Exception as fallback_err:
-                logger.warning(f"[INDEELANCER] ⚠️ Primary and fallback requests failed: {fallback_err}")
+                self.rate_limited_until = time.time() + 60
+                logger.warning(f"[INDEELANCER] ⚠️ Primary and fallback requests failed: {fallback_err}. Entering 60s cooldown.")
                 return []
 
         try:

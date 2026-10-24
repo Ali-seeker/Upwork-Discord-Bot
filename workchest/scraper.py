@@ -102,12 +102,23 @@ def parse_job_card(card) -> dict | None:
         return None
 
 
+_workchest_cooldown_until = 0.0
+
+
 def fetch_jobs(query: str = "") -> list[dict]:
     """
     Fetches active online jobs from WorkChest.
     """
-    logger.info(f"[WORKCHEST] 🌐 Fetching jobs from {JOBS_URL}...")
+    global _workchest_cooldown_until
     import time
+
+    now = time.time()
+    if now < _workchest_cooldown_until:
+        rem = int(_workchest_cooldown_until - now)
+        logger.debug(f"[WORKCHEST] In Cloudflare cooldown ({rem}s remaining). Skipping fetch.")
+        return []
+
+    logger.info(f"[WORKCHEST] 🌐 Fetching jobs from {JOBS_URL}...")
     resp = None
     for attempt in range(2):
         try:
@@ -116,7 +127,8 @@ def fetch_jobs(query: str = "") -> list[dict]:
                 resp = r
                 break
             elif r.status_code == 403:
-                logger.warning("[WORKCHEST] ⚠️ WorkChest returned HTTP 403 (Cloudflare challenge). Backing off.")
+                _workchest_cooldown_until = time.time() + 300  # 5-minute cooldown
+                logger.warning("[WORKCHEST] ⚠️ WorkChest returned HTTP 403 (Cloudflare challenge). Entering 5-minute quiet cooldown.")
                 return []
             elif attempt == 0:
                 time.sleep(2)
