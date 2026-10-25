@@ -21,6 +21,7 @@ from upwork.config import (
 from upwork.scraper import UpworkScraper
 from upwork.auth_manager import AuthManager, SessionExpiredError
 from upwork.formatter import format_job_message, format_thread_details
+from upwork.seo_sync import sync_to_seo_bot
 from db import save_job, get_job_count, cleanup_old_jobs, get_job_hash, is_job_duplicate
 import random
 from utils.translator import translate_job_to_english
@@ -227,6 +228,14 @@ class UpworkPoller(commands.Cog):
                             )
                         except Exception as e:
                             logger.debug(f"[UPWORK] Failed to fetch job details for {job_id}: {e}")
+
+                    # Sync newly scraped Python and Automation jobs to Upwork-SEO-Bot DB
+                    job_to_sync = {**job, **details, "content_hash": current_hash}
+                    try:
+                        await asyncio.to_thread(sync_to_seo_bot, job_to_sync, label)
+                    except Exception as seo_err:
+                        logger.warning(f"[UPWORK] ⚠️ [SEO Sync Error]: {seo_err}")
+
                     # Check mandatory freelance filter criteria
                     job_to_evaluate = {**job, **details}
                     eligible, reason = is_job_eligible(job_to_evaluate, platform="upwork")

@@ -13,6 +13,7 @@ from upwork.scraper import UpworkScraper, parse_job
 from upwork.auth_manager import AuthManager, SessionExpiredError
 from upwork.poller import UpworkPoller
 from upwork.formatter import format_job_message, format_thread_details, build_job_url
+from upwork.seo_sync import sync_to_seo_bot
 
 
 async def setup_upwork(bot, scraper: UpworkScraper = None, auth_manager: AuthManager = None):
@@ -37,6 +38,7 @@ __all__ = [
     "build_job_url",
     "parse_job",
     "setup_upwork",
+    "sync_to_seo_bot",
     "TRACKED_QUERIES",
     "TRACKED_URLS",
     "CHANNEL_NAME",

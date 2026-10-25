@@ -10,7 +10,7 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 - **Dedicated Single Channels:** All jobs for a platform (across any tracked search query or keyword) are sent to a single dedicated channel (`#upwork`, `#guru`, `#freelancer`, `#peopleperhour`, `#truelancer`, `#facebook`, `#99freelas`, `#threads`, `#workana`, `#zinnhub`, `#devoffer`, `#iworkfreelancer`, `#freelancexchain`, `#seemerce`, `#tasklada`, `#indeelancer`, `#hourspent`, `#freelancermap`, `#20pila`, `#soyfreelancer`, `#zeerk`, `#microworkers`, `#seoclerks`, `#kolabtree`, `#cadcrowd`, `#designcrowd`, `#99designs`, `#legiit`, `#workchest`, `#solidgigs`). The channel is automatically created in your Discord server if it does not already exist.
 - **Isolated SQLite Storage:** Jobs are stored in platform-specific tables (`upwork_jobs`, `guru_jobs`, `freelancer_jobs`, `peopleperhour_jobs`, `truelancer_jobs`, `facebook_jobs`, `99freelas_jobs`, `threads_jobs`, `workana_jobs`, `zinnhub_jobs`, `devoffer_jobs`, `iworkfreelancer_jobs`, `freelancexchain_jobs`, `seemerce_jobs`, `tasklada_jobs`, `indeelancer_jobs`, `hourspent_jobs`, `freelancermap_jobs`, `20pila_jobs`, `soyfreelancer_jobs`, `zeerk_jobs`, `microworkers_jobs`, `seoclerks_jobs`, `kolabtree_jobs`, `cadcrowd_jobs`, `designcrowd_jobs`, `99designs_jobs`, `legiit_jobs`, `workchest_jobs`, `solidgigs_jobs`) in `jobs.db` using SHA-256 content hashes to prevent duplicate alerts.
 - **Fast, Lightweight Polling:**
-  - **Upwork:** GraphQL search API with automatic headless Selenium visitor token refresh when expired (401/403). Includes resilient headless browser search fallback to bypass Cloudflare Turnstile blocks directly from Upwork's search page DOM. Private job checking with Selenium has been removed for blazing-fast cycles.
+  - **Upwork:** GraphQL search API with automatic headless Selenium visitor token refresh when expired (401/403). Includes resilient headless browser search fallback to bypass Cloudflare Turnstile blocks directly from Upwork's search page DOM. Private job checking with Selenium has been removed for blazing-fast cycles. Automatically synchronizes new Python and Automation jobs to `Upwork-Seo-Bot` (`upwork_jobs.db`) to prevent redundant scraping and IP bans.
   - **Guru:** Fast public HTTP scraping (`curl_cffi` + `BeautifulSoup`) requiring zero tokens, zero cookies, and zero Selenium. Supports multi-page pagination when `jobs_per_page > 20`.
   - **Freelancer.com:** High-speed REST API client querying active projects ordered by `time_submitted` (newest first). Zero tokens, zero cookies, zero Selenium.
   - **PeoplePerHour:** Direct SSR React state extraction (`window.PPHReact.initialState`) via `curl_cffi` (chrome124) with zero tokens, zero cookies, and zero Selenium. Automatically routes keyword searches to PeoplePerHour's `/freelance-{slug}-jobs?sort=latest` with multi-page pagination.
@@ -94,7 +94,8 @@ An intelligent, modular, and fully automated Discord bot system that monitors fr
 │   ├── config.py                  #   Upwork configuration loader
 │   ├── scraper.py                 #   GraphQL scraper
 │   ├── auth_manager.py            #   Cloudflare Turnstile bypass & visitor auth
-│   ├── poller.py                  #   Upwork polling loop (posts to #upwork)
+│   ├── poller.py                  #   Upwork polling loop (posts to #upwork, saves to upwork_jobs)
+│   ├── seo_sync.py                #   🤝 SEO Bot Sync: inserts Python & Automation jobs into Upwork-Seo-Bot
 │   ├── formatter.py               #   Upwork rich embed and thread formatter
 │   └── commands.py                #   Upwork slash commands (/add_tracker, /list_trackers)
 │

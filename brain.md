@@ -256,12 +256,13 @@ E:\Upwork-Discord-Bot\
 │   └── formatter.py               #   Backward-compatible shim re-exporting formatters.
 │
 ├── upwork/                        # 🏢 UPWORK PLATFORM PACKAGE
-│   ├── __init__.py                #   Exports UpworkScraper, AuthManager, UpworkPoller, setup_upwork.
+│   ├── __init__.py                #   Exports UpworkScraper, AuthManager, UpworkPoller, setup_upwork, sync_to_seo_bot.
 │   ├── config.py                  #   Upwork configs, GraphQL queries, headers, mutation helpers.
 │   ├── config.json                #   Upwork tracked queries, single channel (#upwork), fetch interval.
 │   ├── scraper.py                 #   Upwork GraphQL scraper + headless browser search fallback for Cloudflare 403 bypass.
 │   ├── auth_manager.py            #   Headless Selenium Cloudflare Turnstile bypass & visitor auth.
-│   ├── poller.py                  #   Upwork polling cog; routes to #upwork and upwork_jobs table.
+│   ├── poller.py                  #   Upwork polling cog; routes to #upwork, upwork_jobs table, and syncs to SEO bot.
+│   ├── seo_sync.py                #   🤝 SEO Bot Sync: inserts Python & Automation jobs into Upwork-Seo-Bot's upwork_jobs.db.
 │   ├── formatter.py               #   Upwork embed and detail thread layout with keyword tag.
 │   └── commands.py                #   Upwork slash commands (/add_tracker, /delete_tracker, /list_trackers).
 │

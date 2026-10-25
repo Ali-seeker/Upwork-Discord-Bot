@@ -70,7 +70,8 @@ E:\Upwork-Discord-Bot\
     ├── config.json                #   Upwork tracked queries & single channel config (#upwork)
     ├── scraper.py                 #   Upwork GraphQL scraper & parser
     ├── auth_manager.py            #   Upwork Cloudflare bypass & Selenium session refresh
-    ├── poller.py                  #   Upwork polling loop (posts to #upwork, saves to upwork_jobs)
+    ├── poller.py                  #   Upwork polling loop (posts to #upwork, saves to upwork_jobs, syncs to SEO bot)
+    ├── seo_sync.py                #   Upwork-SEO-Bot sync (inserts Python & Automation jobs into upwork_jobs.db)
     ├── formatter.py               #   Upwork embed and detail thread formatter
     └── commands.py                #   Upwork slash commands (/add_tracker, /delete_tracker, /list_trackers)
 ```
