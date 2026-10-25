@@ -28,11 +28,6 @@
             "url": "https://www.workana.com/jobs?query=Graphic+design&format=json"
         },
         {
-            "query": "Video editing",
-            "label": "Video Editing",
-            "url": "https://www.workana.com/jobs?query=Video+editing&format=json"
-        },
-        {
             "query": "Data entry",
             "label": "Data Entry",
             "url": "https://www.workana.com/jobs?query=Data+entry&format=json"

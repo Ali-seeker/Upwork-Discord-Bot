@@ -89,7 +89,7 @@ CATEGORIES = {
         ],
     },
     "video_editing": {
-        "enabled": True,
+        "enabled": False,
         "label": "Video Editing",
         "min_budget": 15.0,
         "max_budget": 100.0,  # $75 plan + modest leeway
