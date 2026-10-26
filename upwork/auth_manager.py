@@ -65,13 +65,16 @@ def _build_options(user_agent: str):
     opts.add_argument("--headless=new")
     opts.add_argument(f"--user-agent={user_agent}")
     opts.add_argument("--disable-blink-features=AutomationControlled")
-    opts.add_argument("--enable-gpu")
-    opts.add_argument("--use-gl=swiftshader")
+    opts.add_argument("--disable-gpu")
+    opts.add_argument("--disable-software-rasterizer")
     opts.add_argument("--disable-features=IsolateOrigins,site-per-process")
     opts.add_argument("--disable-web-security")
     opts.add_argument("--disable-features=BlockInsecurePrivateNetworkRequests")
     opts.add_argument("--no-sandbox")
     opts.add_argument("--disable-dev-shm-usage")
+    opts.add_argument("--disable-crash-reporter")
+    opts.add_argument("--disable-logging")
+    opts.add_argument("--log-level=3")
     opts.add_argument("--window-size=1920,1080")
     opts.add_argument("--lang=en-US")
     opts.add_argument("--accept-lang=en-US,en;q=0.9")
@@ -238,9 +241,19 @@ class AuthManager:
                 return auth_header, cookie_string
 
             except Exception as e:
-                logger.error(
-                    f"Browser launch error (attempt {attempt}): {e}", exc_info=True
-                )
+                err_msg = str(e)
+                if any(x in err_msg for x in ["ERR_NAME_NOT_RESOLVED", "ERR_INTERNET_DISCONNECTED", "ERR_CONNECTION", "ERR_TIMED_OUT", "net::ERR_"]):
+                    logger.warning(
+                        f"[UPWORK] ⚠️ Internet/DNS offline during browser launch (attempt {attempt}): {e}"
+                    )
+                elif "tab crashed" in err_msg:
+                    logger.warning(
+                        f"[UPWORK] ⚠️ Browser tab crashed during session refresh (attempt {attempt})."
+                    )
+                else:
+                    logger.error(
+                        f"[UPWORK] Browser launch error (attempt {attempt}): {e}"
+                    )
                 if driver:
                     try:
                         driver.quit()

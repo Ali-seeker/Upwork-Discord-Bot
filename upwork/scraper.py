@@ -121,7 +121,7 @@ class UpworkScraper:
                     return []
                 time.sleep(2**attempt)
             except requests.exceptions.RequestException as e:
-                logger.error(f"Request failed: {e}", exc_info=True)
+                logger.warning(f"[UPWORK] ⚠️ Request failed: {e}")
                 return []
 
         if response.status_code in (401, 403):
@@ -333,7 +333,13 @@ class UpworkScraper:
             return parsed_jobs
 
         except Exception as e:
-            logger.error(f"[UPWORK] Error in browser search execution: {e}", exc_info=True)
+            err_msg = str(e)
+            if any(x in err_msg for x in ["ERR_NAME_NOT_RESOLVED", "ERR_INTERNET_DISCONNECTED", "ERR_CONNECTION", "ERR_TIMED_OUT", "net::ERR_"]):
+                logger.warning(f"[UPWORK] ⚠️ Internet/DNS offline during browser search: {e}")
+            elif "tab crashed" in err_msg:
+                logger.warning(f"[UPWORK] ⚠️ Browser tab crashed during search. Releasing driver.")
+            else:
+                logger.error(f"[UPWORK] Error in browser search execution: {e}")
             return []
         finally:
             if driver:
