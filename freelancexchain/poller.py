@@ -172,7 +172,11 @@ class FreelanceXchainPoller(commands.Cog):
                     await asyncio.sleep(1.5)
 
                 except Exception as e:
-                    logger.error(f"[FREELANCEXCHAIN] Failed processing job {job_id}: {e}", exc_info=True)
+                    err_msg = str(e)
+                    if any(x in err_msg for x in ["Server disconnected", "ConnectionResetError", "WinError", "TimeoutError"]):
+                        logger.warning(f"[FREELANCEXCHAIN] ⚠️ Network/Discord connection error processing job {job_id}: {e}")
+                    else:
+                        logger.error(f"[FREELANCEXCHAIN] Failed processing job {job_id}: {e}")
                     continue
 
             logger.info(f"[FREELANCEXCHAIN] Finished query '{label}'. New projects posted: {new_count}")

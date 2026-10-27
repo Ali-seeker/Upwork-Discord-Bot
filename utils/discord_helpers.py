@@ -5,6 +5,7 @@ utils/discord_helpers.py — Shared Discord utilities across all freelancing pla
 import asyncio
 import re
 from datetime import datetime, timezone
+import aiohttp
 import discord
 from logger import get_logger
 
@@ -93,7 +94,7 @@ async def send_with_retry(coro_func, *args, max_retries: int = 3, **kwargs):
     for attempt in range(max_retries):
         try:
             return await coro_func(*args, **kwargs)
-        except (ConnectionResetError, OSError, discord.ConnectionClosed, asyncio.TimeoutError) as ne:
+        except (ConnectionResetError, OSError, discord.ConnectionClosed, asyncio.TimeoutError, aiohttp.ClientError) as ne:
             logger.warning(
                 f"Discord network/socket interruption ({type(ne).__name__}: {ne}) -- retrying in 2.0s (attempt {attempt + 1}/{max_retries})..."
             )

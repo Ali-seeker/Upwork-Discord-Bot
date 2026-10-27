@@ -196,7 +196,11 @@ class ThreadsPoller(commands.Cog):
                     logger.info(f"[THREADS] [Step 5/5] 💬 Sent to #{channel.name} with details thread")
 
                 except Exception as e:
-                    logger.error(f"[THREADS] Error processing post {job_id}: {e}", exc_info=True)
+                    err_msg = str(e)
+                    if any(x in err_msg for x in ["Server disconnected", "ConnectionResetError", "WinError", "TimeoutError"]):
+                        logger.warning(f"[THREADS] ⚠️ Network/Discord connection error processing post {job_id}: {e}")
+                    else:
+                        logger.error(f"[THREADS] Error processing post {job_id}: {e}")
                     global_state["errors_last_hour"] += 1
                     continue
 

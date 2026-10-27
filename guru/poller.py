@@ -206,7 +206,11 @@ class GuruPoller(commands.Cog):
                     logger.info(f"[GURU] [Step 5/5] 💬 Sent to #{channel.name} with details thread")
 
                 except Exception as e:
-                    logger.error(f"[GURU] Error processing job {job_id} ({title}): {e}", exc_info=True)
+                    err_msg = str(e)
+                    if any(x in err_msg for x in ["Server disconnected", "ConnectionResetError", "WinError", "TimeoutError"]):
+                        logger.warning(f"[GURU] ⚠️ Network/Discord connection error processing job {job_id}: {e}")
+                    else:
+                        logger.error(f"[GURU] Error processing job {job_id} ({title}): {e}")
                     global_state["errors_last_hour"] += 1
                     continue
 
